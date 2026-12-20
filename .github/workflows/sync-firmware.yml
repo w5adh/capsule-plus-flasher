@@ -47,7 +47,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          gh api "repos/$FIRMWARE_REPO/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
+          # a private firmware repository can't be read with this site's token: say so and wait for the next run
+          if ! gh api "repos/$FIRMWARE_REPO/releases?per_page=30" > "$RUNNER_TEMP/releases.json"; then
+            echo "::warning::Can't read the releases of $FIRMWARE_REPO (a private repository needs to be public, or a token with access to it)"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # the newest published CapsulePlus_v<version> release that holds the DM-32UV manifest
           TAG=$(jq -r '[.[] | select(.draft | not) | select(.tag_name | test("^CapsulePlus_v")) | select(any(.assets[]; .name | test("^capsule-plus-dm32-.*\\.json$")))] | max_by(.created_at) | .tag_name // ""' "$RUNNER_TEMP/releases.json")
           HAVE=$(cat data/w5adh-release.txt 2>/dev/null || true)
