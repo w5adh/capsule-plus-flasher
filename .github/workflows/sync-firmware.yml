@@ -74,13 +74,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 tools/set_firmware.py "$FW"/capsule-plus-dm32-*.json
           echo "$TAG" > data/w5adh-release.txt
+          # the release's startup and programming screens, on the radio pictures (older releases have none)
+          if gh release download "$TAG" --repo "$FIRMWARE_REPO" --pattern "capsule-plus-screen-*.png" --dir "$RUNNER_TEMP/shots"; then
+            cp "$RUNNER_TEMP/shots/capsule-plus-screen-boot.png" static/img/screens/240x320i10x5/boot.png
+            cp "$RUNNER_TEMP/shots/capsule-plus-screen-programming.png" static/img/screens/240x320i10x5/stub_entry.png
+          fi
 
       - name: Commit
         if: steps.latest.outputs.tag != ''
         run: |
           set -eu
           python3 tools/make_pwa.py || true
-          git add -A firmware data sw.js manifest.webmanifest
+          git add -A firmware data sw.js manifest.webmanifest static/img/screens
           git add -u -- "*.html"
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898900+github-actions[bot]@users.noreply.github.com" \
