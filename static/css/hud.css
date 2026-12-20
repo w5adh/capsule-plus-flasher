@@ -107,3 +107,6 @@ html:root .site-nav .nav-release { color: #3fd0ee; font-family: var(--font-displ
 html:root .site-nav .nav-release { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-left: 10px; padding: 2px 8px; line-height: 1.15; border-left: 1px solid rgb(63 208 238 / 30%); }
 html:root .site-nav .nav-release .nav-release-label { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
 html:root .site-nav .nav-release .nav-release-line { font-size: .9rem; }
+/* the newest release and the install count together at the far right of the top menu */
+@media (min-width: 761px) { html:root .site-nav .nav-release:not(.nav-count) { margin-left: auto; } }
+html:root .site-nav .nav-count { margin-left: 0; }
