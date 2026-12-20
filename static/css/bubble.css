@@ -1,0 +1,372 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 W5ADH */
+/* Capsule theme: the radio's Custom style (charcoal bubbles, tan text, on black). Loaded after every other
+ * stylesheet so it wins over station.css's purple theme, in light and dark alike. */
+:root, :root[data-theme="light"], :root[data-theme="dark"], :root:not([data-theme="light"]) {
+	color-scheme: dark;
+	--font-sans: "Saira Semi Condensed", "Segoe UI", system-ui, sans-serif;
+	--font-display: "Saira Semi Condensed", "Segoe UI", system-ui, sans-serif;
+	--radius: 22px;
+	--radius-sm: 14px;
+	--bg: #000000;
+	--surface: #3a3a39;
+	--surface-2: #454543;
+	--text: #c9bf9f;
+	--muted: #a39d88;
+	--faint: #8f8169;
+	--border: #4a4842;
+	--accent: #c9bf9f;
+	--accent-2: #b89b6c;
+	--accent-text: #23231f;
+	--accent-soft: #4a463a;
+	--signal: #e0c48f;
+	--signal-soft: #332d22;
+	--gold: #e0b45a;
+	--link: #e6d2ae;
+	--focus: #f0dcb4;
+	--code-bg: #1e1e1e;
+	--ok: #6fd69a;
+	--ok-soft: #16301f;
+	--warn: #f2c35e;
+	--warn-soft: #362a10;
+	--bad: #ff8a7d;
+	--bad-soft: #3b1716;
+	--info-soft: #2e2a22;
+	--grad: linear-gradient(120deg, #c9bf9f 0%, #b89b6c 100%);
+	--glow: 0 10px 30px -14px rgb(216 195 160 / 35%);
+	--shadow: 0 1px 2px rgb(0 0 0 / 60%), 0 12px 30px -14px rgb(0 0 0 / 80%);
+	--hero-bg: #000000;
+	--hero-text: #e6d2ae;
+	--hero-muted: #b5a283;
+	--hero-line: rgb(216 195 160 / 10%);
+	--footer-bg: #111111;
+	--footer-text: #c9bf9f;
+	--footer-muted: #a8977a;
+}
+body { background: #000; font-weight: 500; letter-spacing: 0.01em; }
+h1, h2, h3, .brand, .btn, b, strong { font-weight: 700; }
+.mode-list b, .release-meta dt, .stepper li, table.grid th, .ed-count { font-family: var(--font-sans); }
+
+/* header and footer: charcoal bars, the brand in tan */
+.site-header { background: #141414; border-bottom: 1px solid var(--border); box-shadow: none; }
+.brand { color: var(--text); }
+.brand b { color: var(--muted); }
+.site-nav a { border-radius: 999px; }
+.site-nav a[aria-current="page"], .site-nav a[aria-current] { background: var(--surface); color: var(--text); }
+.lang-switch summary, .theme-toggle, .nav-toggle { border-radius: 999px; background: var(--surface); }
+.site-footer { background: #111; }
+
+/* hero: black, with the radio standing in a soft tan glow */
+.home-hero, .page-head {
+	background-color: #000;
+	background-image: radial-gradient(ellipse at 74% 70%, rgb(216 195 160 / 16%), transparent 55%);
+	background-size: auto;
+	color: var(--hero-text);
+}
+.home-hero { border-bottom: 1px solid var(--border); }
+.hero-copy h1, .page-head h1, .page-head.compact h1 { color: #e6d2ae; letter-spacing: -0.02em; }
+.hero-copy h1 em { color: #f3e3c4; background: none; -webkit-text-fill-color: currentColor; }
+.hero-copy .eyebrow, .station-model { color: var(--muted); font: 700 0.85rem/1.4 var(--font-sans); letter-spacing: 0.06em; }
+.hero-copy .eyebrow::before, .station-model::before { background: #c9bf9f; box-shadow: none; border-radius: 50%; }
+.hero-copy .lead, .page-head .lead, .page-head.compact .lead { color: var(--hero-muted); }
+.hero-copy .btn-primary { background: #c9bf9f; border-color: #c9bf9f; color: #1a1a1a; }
+.hero-copy .btn-primary:hover { background: #ead8b8; }
+.hero-copy .btn-ghost { border-color: #6b604d; color: var(--hero-text); }
+.station-art img { filter: drop-shadow(0 18px 15px rgb(0 0 0 / 70%)); }
+.signal-field i { border-color: rgb(216 195 160 / 28%); box-shadow: none; }
+.signal-field i:nth-child(2) { border-color: rgb(216 195 160 / 20%); }
+.signal-field i:nth-child(3) { border-color: rgb(216 195 160 / 14%); }
+.signal-field i::after { background: #c9bf9f; box-shadow: none; border-radius: 50%; }
+.page-actions .btn { background: var(--surface); color: var(--text); border-color: var(--border); }
+
+/* every option its own bubble */
+.btn, .choice, .tool-arrow, .release-links .btn { border-radius: 999px; }
+.choice { border-radius: var(--radius); }
+.btn-primary { background: #c9bf9f; border-color: #c9bf9f; color: #1a1a1a; }
+.release-card, .tool-card, .setup-card, .project-credits, .panel, .card { background: var(--surface); border-color: transparent; border-radius: var(--radius); }
+.tool-card { border-top: 0; }
+.tool-card::before { background: #c9bf9f; border-radius: 999px; }
+.tool-card + .tool-card::before { background: #b89b6c; }
+.panel { border-top: 0; }
+.mode-list { gap: 10px; background: none; border: 0; overflow: visible; }
+.mode-list li { background: var(--surface); border-radius: var(--radius); }
+.stepper { background: transparent; border: 0; padding: 0; gap: 8px; }
+.stepper li { border-radius: 999px; background: var(--surface); border: 1px solid transparent; }
+.stepper li[aria-current] { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+.nav-bar, .summary-bar, .ed-toolbar, .ed-head, .ed-view, .ed-tabs { background: var(--surface); border-color: transparent; }
+.notice { border-radius: var(--radius-sm); }
+code { background: #1e1e1e; color: var(--text); }
+
+/* ---- Home page (en/index.html): the radio's own screen as the picture ---- */
+.page-bubble { --rx: #22a322; }
+.bx-logo { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700; font-size: .95rem; }
+.page-bubble .brand b { color: var(--text); font-size: inherit; display: inline; }
+.bx-hero { background: #000; border-bottom: 1px solid var(--border); }
+.bx-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding-block: clamp(36px, 6vw, 80px); }
+.bx-pill { display: inline-block; margin: 0 0 18px; padding: .3rem .9rem; border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 700; font-size: .85rem; }
+.bx-hero h1 { margin: 0 0 18px; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.02em; color: #e3d9bd; }
+.bx-lead { max-width: 34rem; color: var(--muted); font-size: 1.08rem; }
+.bx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 14px; }
+.bx-btn { display: inline-flex; align-items: center; min-height: 46px; padding: .5rem 1.25rem; border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; }
+.bx-btn:hover { background: var(--surface-2); text-decoration: none; }
+.bx-btn-main { background: var(--text); color: var(--accent-text); }
+.bx-btn-main:hover { background: #ddd3b4; }
+.bx-note { margin: 0; color: var(--faint); font-size: .85rem; }
+
+/* the radio screen: the DM-32UV's 240 x 320 home screen, drawn as cu_home() draws it */
+.bx-device { margin: 0; justify-self: center; width: min(100%, 300px); }
+.bx-screen {
+	--box: #3a3a39; --tx: #c9bf9f; --dim: #69665a; --heard: #c9bf9f; --rx: #22a322; --rxink: #23231f; --line: transparent;
+	display: block; width: 100%; height: auto; border-radius: 6px;
+	outline: 12px solid #161616; box-shadow: 0 0 0 13px #2c2c2c, 0 30px 60px -20px rgb(201 191 159 / 25%);
+}
+.bx-screen text { font-family: "Saira Semi Condensed", "Arial Narrow", sans-serif; font-weight: 700; }
+.bx-screen .bub { fill: var(--box); stroke: var(--line); stroke-width: 2; }
+.bx-screen .boxf { fill: var(--box); }
+.bx-screen .bgf { fill: var(--bg, #000); }
+/* Drive Night / Drive Day: parts the other styles draw in the text colour take the dashboard's accents */
+.bx-screen .acz { fill: var(--acz, var(--tx)); } .bx-screen .acm { fill: var(--acm, var(--tx)); }
+.bx-screen .acs { fill: var(--acs, var(--tx)); } .bx-screen .ack { fill: var(--ack, var(--tx)); }
+.bx-screen .acb { fill: var(--acb, var(--tx)); } .bx-screen .heard .ach { fill: var(--ach, var(--heard)); }
+.bx-screen .heard .acd { fill: var(--acd, var(--heard)); }
+.bx-screen .tan, .bx-screen .tanf, .bx-screen .sig rect { fill: var(--tx); }
+.bx-screen .sig .off { fill: var(--dim); }
+.bx-screen .rxf { fill: var(--rx); }
+.bx-screen .rxi { fill: var(--rxink); }
+.bx-screen .rxc { fill: var(--rx); }
+.bx-screen .dimf { fill: var(--dim); }
+.bx-screen .heard text { fill: var(--heard); }
+.bx-screen .t11 { font-size: 11px; } .bx-screen .t13, .bx-screen .heard { font-size: 13px; } .bx-screen .t14 { font-size: 14px; }
+.bx-screen .t16 { font-size: 16px; } .bx-screen .t44 { font-size: 44px; }
+.bx-screen * { transition: fill .35s, stroke .35s; }
+.bx-device figcaption { display: grid; justify-items: center; gap: 2px; margin-top: 26px; text-align: center; }
+#style-name { font-weight: 700; font-size: 1.15rem; color: var(--text); }
+.bx-hint { color: var(--faint); font-size: .82rem; }
+
+.bx-section { margin-block: clamp(36px, 6vw, 64px); }
+.bx-section > h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 14px; }
+.bx-sub { color: var(--muted); margin-top: -6px; }
+.bx-card { position: relative; display: block; padding: 22px 24px; border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; }
+a.bx-card:hover { background: var(--surface-2); text-decoration: none; }
+.bx-card h3 { margin: 4px 0 8px; font-size: 1.5rem; }
+.bx-card p { margin: 0; color: var(--muted); padding-right: 2.4rem; }
+.bx-kicker { color: var(--faint); font-size: .8rem; font-weight: 700; }
+.bx-go { position: absolute; right: 18px; bottom: 18px; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--text); color: var(--accent-text); font-weight: 700; }
+.bx-radios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.bx-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.bx-sw { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px 8px 8px; border: 2px solid transparent; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.bx-sw:hover { background: var(--surface-2); }
+.bx-sw[aria-pressed="true"] { border-color: var(--text); }
+.bx-chip { display: flex; gap: 3px; padding: 4px; border-radius: 999px; background: #000; flex: none; }
+.bx-chip i { width: 16px; height: 22px; border-radius: 7px; background: var(--box); box-shadow: inset 0 0 0 1.5px var(--line); }
+.bx-chip i.s { background: var(--sel); }
+
+.bx-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: n; }
+.bx-steps li { counter-increment: n; display: grid; gap: 6px; padding: 22px 24px; border-radius: var(--radius); background: var(--surface); }
+.bx-steps li::before { content: counter(n); display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--text); color: var(--accent-text); font-weight: 700; }
+.bx-steps b { font-size: 1.2rem; }
+.bx-steps span { color: var(--muted); }
+
+.bx-release { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(13rem, 1.2fr) auto; gap: 18px 28px; align-items: center; padding: 22px 26px; border-radius: var(--radius); background: var(--surface); }
+.bx-release h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
+.bx-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--rx); }
+.bx-release-name { margin: 0; font-size: 1.35rem; font-weight: 700; }
+.bx-release-name code, .bx-meta code { display: block; padding: 0; background: none; font-size: .85rem; overflow-wrap: anywhere; }
+.bx-meta { margin: 0; display: grid; gap: 8px; }
+.bx-meta dt { color: var(--faint); font-size: .75rem; font-weight: 700; }
+.bx-meta dd { margin: 0; font-size: .85rem; }
+.bx-release-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.bx-release-links .bx-btn { background: #000; }
+.bx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bx-two h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.bx-flat p { padding: 0; }
+.bx-credits { grid-column: 1 / -1; }
+.bx-credits summary { font-weight: 700; }
+.bx-credits ul { margin: 10px 0 0; color: var(--muted); }
+
+@media (max-width: 860px) {
+	.bx-hero-grid { grid-template-columns: 1fr; }
+	.bx-device { width: min(100%, 270px); }
+	.bx-radios, .bx-steps, .bx-two { grid-template-columns: 1fr; }
+	.bx-release { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .bx-screen * { transition: none; } }
+
+/* the flasher's heading: the selected radio's Bubble screen (static/js/bubble-screen.js) */
+.bx-screen .hrd { fill: var(--heard); }
+.bx-screen .tanf { fill: var(--tx); }
+.bx-head { display: grid; justify-items: center; align-content: center; gap: 22px; padding-block: 24px; }
+.bx-head .bx-screen { width: auto; max-width: 100%; }
+.bx-head .bx-tall { height: 260px; }
+.bx-head .bx-wide { width: 300px; height: auto; }
+.bx-head figcaption { display: grid; justify-items: center; gap: 0; text-align: center; }
+.bx-head .bx-style { font-weight: 700; color: var(--text); }
+.bx-head .bx-model { font-size: .82rem; color: var(--faint); }
+.page-head.compact .bx-head { gap: 16px; padding-block: 12px; }
+.page-head.compact .bx-head .bx-tall { height: 170px; }
+.page-head.compact .bx-head .bx-wide { width: 210px; }
+@media (max-width: 600px) { .page-head .bx-head { display: none; } }
+
+/* ---- Modes: each one a bubble row, as on the radio's menu, with a pill per radio ---- */
+.bx-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bx-mode, .bx-modes-key { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 7.2rem); gap: 6px; align-items: center; }
+.bx-mode { padding: 10px 10px 10px 20px; border-radius: var(--radius-sm); background: var(--surface); }
+.bx-mode > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.bx-mode b { font-size: 1.12rem; }
+.bx-mode div > span:last-child { flex-basis: 100%; color: var(--muted); font-size: .9rem; }
+.bx-tagx { padding: 0 8px; border-radius: 999px; background: #000; color: var(--gold); font-size: .72rem; font-weight: 700; }
+.bx-has { display: contents; }
+.bx-has > span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border-radius: 999px; font-weight: 700; font-size: .85rem; }
+.bx-has .y { background: var(--text); color: var(--accent-text); }
+.bx-has .n { background: #000; color: var(--border); }
+.bx-has i { font-style: normal; }
+.bx-has em { display: none; font-style: normal; }
+.bx-modes-key { padding: 0 10px 2px 20px; }
+.bx-mk { text-align: center; font-size: .8rem; font-weight: 700; color: var(--faint); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 700px) {
+	.bx-modes-key { display: none; }
+	.bx-mode { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px; }
+	.bx-mode > div:first-child { grid-column: 1 / -1; padding: 0 6px 4px; }
+	.bx-has em { display: inline; }
+	.bx-has > span { font-size: .78rem; }
+}
+
+.bx-disclaimer { margin: 14px 0 0; padding: 14px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border); color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.bx-disclaimer strong { color: var(--text); }
+
+/* ---- the radio's screenshots under the flasher's heading: a row that scrolls sideways ---- */
+.bx-shots { margin-block: 8px 20px; }
+.bx-shots-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 10px; }
+.bx-shots-head h2 { margin: 0; font-size: 1.25rem; }
+.bx-shots-note { flex: 1; color: var(--faint); font-size: .82rem; }
+.bx-shots-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); font: 700 1.4rem/1 var(--font-sans); cursor: pointer; }
+.bx-shots-btn:hover { background: var(--surface-2); }
+.bx-shots-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: thin; }
+.bx-shot { flex: none; margin: 0; scroll-snap-align: start; padding: 10px; border-radius: var(--radius); background: var(--surface); }
+.bx-shot img { display: block; height: 240px; width: auto; max-width: none; border-radius: 6px; background: #000; }
+.bx-shot figcaption { margin-top: 8px; text-align: center; font-weight: 700; font-size: .88rem; color: var(--text); max-width: 100%; }
+@media (max-width: 600px) { .bx-shot img { height: 200px; } }
+@media (prefers-reduced-motion: no-preference) { .bx-shots-row { scroll-behavior: smooth; } }
+
+/* ---- "Try it before you flash": the emulator panel under the screenshots (static/js/emu.js) ---- */
+.bx-emu-box { margin-block: 10px 28px; padding: 22px 24px; border-radius: var(--radius); background: #111; border: 1px solid var(--border); }
+.bx-emu-box > h2, .bx-emu-intro h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.bx-emu-intro p { color: var(--muted); max-width: 60ch; }
+.bx-emu-small { color: var(--faint); font-size: .82rem; margin: 10px 0 0; }
+/* the radio on the left, its controls in a column beside it, the help line under both */
+.bx-emu { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 14px 22px; }
+.bx-emu > .bx-emu-small { grid-column: 1 / -1; justify-self: center; }
+.bx-emu-body { position: relative; max-width: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* cut at the crop: no antenna over the screenshots, no battery pack over the controls */
+.bx-emu-body svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.bx-emu-screen { position: absolute; display: block; background: #000; }
+.bx-emu-screen.pixels { image-rendering: pixelated; }
+.bx-emu-body .bx-key { cursor: pointer; transition: filter .08s; }
+.bx-emu-body .bx-key:hover { filter: brightness(1.25); }
+.bx-emu-body .bx-key.down, .bx-emu-body .bx-key:active { filter: brightness(1.8); }
+.bx-emu-body.talking #key-ptt { filter: brightness(2.2) sepia(1) hue-rotate(-40deg) saturate(6); }
+.bx-emu-sideptt { position: absolute; left: -16px; top: 28%; width: 22px; height: 14%; padding: 0; border: 0; border-radius: 10px 4px 4px 10px;
+	background: linear-gradient(90deg, #111, #2c2c2c); color: #8a8a8a; font: 700 .62rem/1 var(--font-sans); writing-mode: vertical-rl;
+	cursor: pointer; touch-action: none; box-shadow: inset 0 0 0 1px #3a3a3a; }
+.bx-emu-body.talking .bx-emu-sideptt { background: #ff2a1f; color: #fff; }
+.bx-emu-bar { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 136px; }
+.bx-emu-bar button, .bx-emu-style select { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font: 700 .9rem/1 var(--font-sans); cursor: pointer; }
+.bx-emu-bar button:hover { background: var(--surface-2); }
+.bx-emu-style { display: flex; flex-direction: column; align-items: stretch; gap: 4px; font-weight: 700; font-size: .8rem; color: var(--muted); }
+.bx-emu-style select { width: 100%; padding: 0 10px; }
+.bx-emu-style select { font-size: 16px; }
+.bx-emu-box .bx-emu-small { text-align: center; max-width: 60ch; }
+
+/* ---- Capsule: the name as a charcoal-on-tan capsule ---- */
+.cap-logo { display: inline-flex; align-items: center; padding: .18em .85em .22em; border-radius: 999px; background: #c9bf9f; color: #2b2b2a;
+	font: 700 1.15rem/1 var(--font-display); letter-spacing: .02em; }
+.brand { gap: 10px; }
+.cap-sub { color: var(--muted); font-weight: 700; font-size: .95rem; }
+.cap-mark { display: block; height: 30px; width: auto; }
+.cap-hero { margin: 0 0 22px; line-height: 0; }
+.cap-hero img { display: block; height: clamp(48px, 7vw, 76px); width: auto; max-width: 100%; }
+
+/* The Emulator page (en/emulator/): the radio list over the emulator */
+.bx-emu-pick { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 700; color: var(--muted); }
+.bx-emu-pick select { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text);
+	font: 700 16px/1 var(--font-sans); cursor: pointer; max-width: 100%; }
+@media (max-width: 480px) {
+	.bx-emu-box { padding: 16px 12px; }
+	.bx-emu { gap: 12px 12px; }
+	.bx-emu-bar { width: 118px; gap: 8px; }
+	.bx-emu-bar button, .bx-emu-style select { min-height: 40px; padding: 0 10px; font-size: .8rem; }
+	.bx-emu-style select { font-size: 16px; }
+}
+
+/* a radio still in development: the note above its emulator */
+.bx-emu-dev { border-left: 4px solid var(--warn, #e0a030); background: var(--warn-soft, rgba(224, 160, 48, .12));
+	border-radius: 10px; padding: 10px 14px; margin: 10px 0 0; max-width: 60ch; }
+
+/* the install counter bar at the top of every page (static/js/counter.js) */
+.capsule-count-bar { padding: 7px 16px; text-align: center; font-size: 14px; color: var(--muted, #a39d88);
+	background: #141310; border-bottom: 1px solid #2a2823; }
+.capsule-count-bar strong { color: #e6dcc0; font-size: 15px; margin-left: 2px; }
+
+/* the keypad under a radio drawing without keys (static/js/emu.js keypad()) */
+.bx-emu-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(230px, 100%); margin: 10px auto 0; }
+.bx-emu-key { padding: 9px 0; border-radius: 12px; border: 1px solid #3a372f; background: #24221d; color: #e6dcc0;
+	font: 700 15px/1 var(--font-sans, system-ui); cursor: pointer; touch-action: manipulation; }
+.bx-emu-key:active { background: #3a372f; }
+
+/* the codeplug editor's picture: a drawing, not pixel art (static/img/radios/codeplug-programming.svg) */
+.station-art img.station-anim { image-rendering: auto; }
+.page-head .station-art img.station-anim { max-height: 300px; }
+
+/* Pick your radio: each radio with the Capsule startup screen at the card's left, as tall as the card allows (the
+   picture is out of the flow: the card keeps its size) */
+.bx-card-pic { padding-left: 88px; }
+.bx-card-radio { position: absolute; left: 18px; top: 12px; bottom: 12px; height: calc(100% - 24px); width: 56px;
+	object-fit: contain; object-position: center; pointer-events: none; }
+@media (max-width: 600px) {
+	.bx-card-pic { padding-left: 50px; padding-right: 12px; }
+	.bx-card-pic p { padding-right: 2.6rem; }
+	.bx-card-radio { left: 10px; width: 34px; }
+}
+
+/* the newest release after the menu's tabs (static/js/counter.js release()): "Latest Release" over the number and day */
+.site-nav .nav-release { display: inline-flex; cursor: default; flex-direction: column; align-items: flex-start; gap: 1px; margin-left: 4px;
+	padding: 4px 12px; border: 1px solid #4a463d; border-radius: 14px; line-height: 1.1; white-space: nowrap; }
+.site-nav .nav-release .nav-release-label { font-size: 0.62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+	color: var(--muted, #a39d88); }
+.site-nav .nav-release .nav-release-line { font-size: 0.8rem; font-weight: 600; color: var(--muted, #a39d88); }
+.site-nav .nav-release strong { color: var(--text, #e6dcc0); }
+/* a narrower window keeps the tabs on one line: the day goes to the tooltip; the phone menu has room */
+@media (min-width: 761px) and (max-width: 1240px) { .site-nav .nav-release .nav-release-day { display: none; } }
+@media (min-width: 761px) and (max-width: 1140px) { .site-nav a { padding-left: 9px; padding-right: 9px; } }
+
+/* Capsule features: a card per feature with its icon in its own colour */
+.cap-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.cap-feats li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); }
+.cap-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: var(--fc);
+	background: color-mix(in srgb, var(--fc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fc) 35%, transparent); }
+.cap-ico svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cap-feats h3 { margin: 2px 0 6px; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cap-feats p { margin: 0 0 8px; color: var(--muted); line-height: 1.45; }
+.cap-new { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: var(--fc); color: #000; }
+.cap-rad { font-size: .78rem; color: var(--muted); opacity: .8; }
+.cap-feats li:has(.cap-new) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fc) 45%, transparent); }
+
+/* Share Capsule and the feedback cards */
+.cap-share-card { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; padding: 24px 26px; border-radius: var(--radius);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--fc) 14%, var(--surface)), var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fc) 35%, transparent); }
+.cap-share-card .cap-ico { width: 64px; height: 64px; border-radius: 20px; }
+.cap-share-card h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+.cap-share-card p { margin: 0 0 12px; color: var(--muted); max-width: 62ch; }
+.cap-share-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+.cap-fb li .btn { margin-top: 4px; }
+@media (max-width: 560px) { .cap-share-card { grid-template-columns: 1fr; } }
+
+/* Which radios a Capsule feature works on: every radio named, the ones without it faded and struck through */
+.cap-on { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.cap-on span { font-size: .7rem; font-weight: 700; letter-spacing: .02em; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.cap-on .on { color: var(--fc); background: color-mix(in srgb, var(--fc) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fc) 40%, transparent); }
+.cap-on .off { color: var(--muted); opacity: .45; text-decoration: line-through; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 30%, transparent); }
+.cap-note { display: block; margin-top: 6px; font-size: .74rem; color: var(--muted); opacity: .85; }
+.cap-feats + .cap-rad { display: block; margin-top: 14px; }

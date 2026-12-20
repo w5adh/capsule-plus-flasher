@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 Capsule+ (W5ADH) */
+/* The Capsule+ HUD look over the site's components: Michroma headings and keys, cut-corner panels with a lit top
+ * edge, a faint grid behind everything. Only appearance: no layout or behavior changes. */
+@import url("https://fonts.googleapis.com/css2?family=Michroma&display=swap");
+/* Capsule+ theme: the radio's HUD (cyan and amber on deep navy, cut-corner panels, Michroma) in both light and dark.
+ * It comes last so it wins over the palettes above. */
+html:root, html:root[data-theme="light"], :root[data-theme="dark"], :root:not([data-theme="light"]) {
+	color-scheme: dark;
+	--font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-display: "Michroma", "Segoe UI", system-ui, sans-serif;
+	--radius: 4px;
+	--radius-sm: 3px;
+	--cut: 14px;		/* the corners the HUD cuts off panels and buttons */
+	--bg: #061422;
+	--surface: #0a2236;
+	--surface-2: #0f2d45;
+	--text: #e6f6fb;
+	--muted: #9cc4d3;
+	--faint: #6f9aab;
+	--border: #1e4a63;
+	--accent: #3fd0ee;
+	--accent-2: #2aa6c4;
+	--accent-text: #04121c;
+	--accent-soft: #0f3347;
+	--signal: #3fd0ee;
+	--signal-soft: #0d2c40;
+	--gold: #ffa21f;
+	--link: #7fe3f7;
+	--focus: #ffa21f;
+	--code-bg: #071a2b;
+	--ok: #47f58a;
+	--ok-soft: #0b2e1c;
+	--warn: #ffa21f;
+	--warn-soft: #3a2408;
+	--bad: #ff5d6c;
+	--bad-soft: #3b1219;
+	--info-soft: #0d2c40;
+	--grad: linear-gradient(120deg, #3fd0ee 0%, #2aa6c4 100%);
+	--grad-signal: linear-gradient(120deg, #3fd0ee 0%, #ffa21f 100%);
+	--glow: 0 0 0 1px rgb(63 208 238 / 25%), 0 10px 30px -12px rgb(63 208 238 / 35%);
+	--shadow: 3px 4px 0 rgb(0 0 0 / 55%), 0 12px 30px -14px rgb(0 0 0 / 80%);
+	--hero-bg: #04101c;
+	--hero-text: #e6f6fb;
+	--hero-muted: #9cc4d3;
+	--hero-line: rgb(63 208 238 / 10%);
+	--footer-bg: #04101c;
+	--footer-text: #cfe9f2;
+	--footer-muted: #87adbd;
+}
+
+body {
+	background-color: var(--bg);
+	background-image: linear-gradient(rgb(63 208 238 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(63 208 238 / 5%) 1px, transparent 1px);
+	background-size: 24px 24px;
+}
+h1, h2, h3, .brand, .btn, button, .site-nav a, .stepper li, summary, .eyebrow, .tag, .badge {
+	font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+}
+h1 { color: var(--text); }
+h2, h3 { color: var(--accent); }
+h1 + p, .lead { color: var(--muted); }
+/* cut-corner panels with a lit top edge */
+.card, .panel, .tool-card, .setup-card, .project-credits, .help-card, .radio-card, .choice, .notice, .nav-bar, .summary-bar, dialog.confirm {
+	border-radius: 0 !important;
+	clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+	border-color: var(--border);
+	background-image: linear-gradient(180deg, rgb(63 208 238 / 9%), transparent 30%);
+	box-shadow: inset 0 1px 0 rgb(155 241 255 / 35%);
+}
+.choice[aria-checked="true"], .choice.selected, .radio-card[aria-current], .radio-card.selected, .choice:has(input:checked) {
+	border-color: var(--gold) !important;
+	background-image: linear-gradient(180deg, rgb(255 162 31 / 16%), rgb(255 162 31 / 4%));
+	box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* keys: the primary one amber, the rest cyan, both bracketed and cut */
+.btn, button.btn {
+	border-radius: 0 !important;
+	clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+	border: 1px solid var(--accent); background: rgb(63 208 238 / 10%); color: var(--accent); font-size: 0.82rem;
+}
+.btn::before { content: "[ "; opacity: 0.7; }
+.btn::after { content: " ]"; opacity: 0.7; }
+.btn.primary, .btn-primary, button.primary {
+	border-color: var(--gold); background: rgb(255 162 31 / 14%); color: var(--gold);
+}
+.btn:hover { background: rgb(63 208 238 / 20%); }
+.btn.primary:hover, .btn-primary:hover { background: rgb(255 162 31 / 24%); }
+/* the header and the stepper read as a console strip */
+.site-header, header.site { border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #0a2236, #061422); }
+.stepper li[aria-current], .stepper li.current, .stepper li.active { color: var(--gold); }
+.brand { color: var(--accent); }
+a { color: var(--link); }
+:focus-visible { outline-color: var(--gold) !important; }
+
+/* the pages' own header and hero bands, in the HUD colors */
+.site-header { background: linear-gradient(180deg, #0a2236, #061422) !important; box-shadow: none !important; }
+.site-nav a[aria-current="page"] { color: var(--gold) !important; background: rgb(255 162 31 / 12%) !important; }
+.home-hero, .page-head { color: var(--text) !important; background: radial-gradient(ellipse at 70% 30%, rgb(63 208 238 / 12%), transparent 60%) !important; }
+.page-head h1 { color: var(--accent) !important; }

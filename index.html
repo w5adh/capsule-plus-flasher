@@ -1,0 +1,156 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Capsule+ (W5ADH) -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capsule+ · Firmware flasher</title>
+<meta name="description" content="Install Capsule+, tactical HUD firmware for the Baofeng DM-32UV, from your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Capsule+">
+<meta property="og:title" content="Capsule+ · Firmware flasher">
+<meta property="og:description" content="Install Capsule+, tactical HUD firmware for the Baofeng DM-32UV, from your browser.">
+<meta property="og:url" content="https://w5adh.github.io/capsule-plus-flasher/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico?v=1" sizes="any">
+<link rel="stylesheet" href="static/css/tokens.css?v=c5918d4d68">
+<link rel="stylesheet" href="static/css/site.css?v=6276ed067d">
+<link rel="stylesheet" href="static/css/hud.css?v=1">
+<style>
+.cp-hero { padding: clamp(28px, 6vw, 64px) 0 clamp(20px, 4vw, 40px); background: radial-gradient(ellipse at 70% 30%, rgb(63 208 238 / 12%), transparent 60%); }
+.cp-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: center; }
+.cp-tag { display: inline-flex; gap: .6em; align-items: center; font-family: var(--font-display); font-size: .72rem; letter-spacing: .12em; color: var(--gold); border: 1px solid var(--gold); padding: .35em .8em; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.cp-title { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; margin: .35em 0 .25em; color: var(--accent); text-shadow: 0 0 24px rgb(63 208 238 / 35%); }
+.cp-lead { font-size: 1.12rem; color: var(--muted); max-width: 46ch; }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 12px; }
+.cp-actions .btn { min-height: 46px; display: inline-flex; align-items: center; padding: 0 20px; text-decoration: none; }
+.cp-note { font-size: .88rem; color: var(--faint); }
+.cp-device { display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
+.cp-device figure { margin: 0; padding: 10px; background: #000; border: 1px solid var(--border); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.cp-device img { display: block; width: min(240px, 38vw); height: auto; image-rendering: pixelated; }
+.cp-device figure:nth-child(2) { margin-top: 48px; }
+.cp-device figure:nth-child(2) img { width: min(200px, 32vw); }
+.cp-section { padding: clamp(28px, 5vw, 52px) 0; }
+.cp-section h2 { font-size: clamp(1.1rem, 2vw, 1.4rem); margin: 0 0 6px; }
+.cp-section > .wrap > p { color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
+.cp-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.cp-shot { margin: 0; }
+.cp-shot img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
+.cp-shot figcaption { font-family: var(--font-display); font-size: .68rem; letter-spacing: .08em; color: var(--accent); margin-top: 8px; text-transform: uppercase; }
+.cp-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.cp-steps li { counter-increment: s; padding: 18px 18px 18px 60px; position: relative; }
+.cp-steps li::before { content: "0" counter(s); position: absolute; left: 18px; top: 16px; font-family: var(--font-display); color: var(--gold); font-size: 1.05rem; }
+.cp-steps b { display: block; font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text); margin-bottom: 4px; }
+.cp-steps span { color: var(--muted); font-size: .95rem; }
+.cp-release { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 22px; }
+.cp-release dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 8px 0 0; font-size: .9rem; }
+.cp-release dt { color: var(--faint); }
+.cp-release dd { margin: 0; overflow-wrap: anywhere; }
+.cp-release .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.cp-release-name { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
+@media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } .cp-device figure:nth-child(2) { margin-top: 0; } }
+</style>
+</head>
+<body data-root="./" data-home="./">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="index.html">Capsule+</a>
+		<div class="header-tools">
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		</div>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="index.html" aria-current="page">Home</a><a href="flash/index.html">Flasher</a><a href="codeplug/index.html">Codeplug editor</a><a href="emulator/index.html">Emulator</a>
+		</nav>
+	</div>
+</header>
+<main id="main">
+
+<section class="cp-hero">
+	<div class="wrap cp-grid">
+		<div>
+			<span class="cp-tag">DM-32UV // IN DEVELOPMENT</span>
+			<h1 class="cp-title">Capsule+</h1>
+			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV: a Command Center home screen, a pop-up window for every incoming call, a satellite tracker, band scope and nearby repeaters. Install it from this page over your programming cable. Nothing leaves your computer.</p>
+			<div class="cp-actions">
+				<a class="btn primary" href="flash/index.html">Install firmware</a>
+				<a class="btn" href="emulator/index.html">Try the emulator</a>
+			</div>
+			<p class="cp-note">Chrome or Edge on a desktop computer, plus the radio's programming cable. Keep the backup the flasher offers before installing.</p>
+		</div>
+		<div class="cp-device">
+			<figure><img src="static/img/capsule-plus/cmd.png" alt="The Capsule+ Command Center" width="240" height="320"></figure>
+			<figure><img src="static/img/capsule-plus/popup.png" alt="The Incoming RX window over dual watch" width="240" height="320"></figure>
+		</div>
+	</div>
+</section>
+
+<section class="cp-section">
+	<div class="wrap">
+		<h2>The screens</h2>
+		<p>Every screen is drawn for the DM-32UV's 240 × 320 display in Michroma: cut-corner panels with depth, cyan for information, amber for what you can act on, green for a call coming in. These are previews from the emulator.</p>
+		<div class="cp-shots">
+			<figure class="cp-shot"><img src="static/img/capsule-plus/cmd.png" alt="" width="240" height="320" loading="lazy"><figcaption>Command Center</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/single.png" alt="" width="240" height="320" loading="lazy"><figcaption>Single watch</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/singlerx.png" alt="" width="240" height="320" loading="lazy"><figcaption>Receiving</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/dual.png" alt="" width="240" height="320" loading="lazy"><figcaption>Dual watch</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/popup.png" alt="" width="240" height="320" loading="lazy"><figcaption>Incoming RX</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/menu.png" alt="" width="240" height="320" loading="lazy"><figcaption>Main menu</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/sattrack.png" alt="" width="240" height="320" loading="lazy"><figcaption>Sat track</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/scope.png" alt="" width="240" height="320" loading="lazy"><figcaption>Band scope</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/rpt.png" alt="" width="240" height="320" loading="lazy"><figcaption>Nearby RPT</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/quick.png" alt="" width="240" height="320" loading="lazy"><figcaption>Quick HUD</figcaption></figure>
+		</div>
+	</div>
+</section>
+
+<section class="cp-section">
+	<div class="wrap">
+		<h2>Install in three steps</h2>
+		<p>The flasher walks you through each one and checks the radio and the image before it writes anything.</p>
+		<ol class="cp-steps">
+			<li class="card"><b>Connect</b><span>Plug in the DM-32UV's programming cable and open the flasher in Chrome or Edge.</span></li>
+			<li class="card"><b>Back up</b><span>Save the radio's firmware, channels and calibration to a file on your computer.</span></li>
+			<li class="card"><b>Install</b><span>The flasher writes Capsule+ and keeps the radio's own voice codec. It never leaves the radio.</span></li>
+		</ol>
+	</div>
+</section>
+
+<section class="cp-section" id="release">
+	<div class="wrap">
+		<h2>Current release</h2>
+		<div class="card cp-release">
+			<div>
+				<p class="cp-release-name">Capsule+ <code id="fw-version">no release yet</code></p>
+				<dl>
+					<div><dt>Image size</dt><dd id="fw-size">-</dd></div>
+					<div><dt>SHA-256</dt><dd><code id="fw-sha256">-</code></dd></div>
+				</dl>
+			</div>
+			<div class="links">
+				<a class="btn" id="fw-image" href="flash/index.html" download>Download .bin</a>
+				<a id="fw-manifest" href="flash/index.html">Manifest</a>
+				<a id="fw-notes" href="https://github.com/w5adh/capsule-plus/releases">Release notes</a>
+			</div>
+		</div>
+		<p class="cp-note" style="margin-top:12px">Testing a build that isn't released yet? On the flasher's Firmware step, choose <em>Use my own firmware build</em> and select its .json manifest, then its .bin file.</p>
+	</div>
+</section>
+
+</main>
+<footer class="site-footer">
+	<div class="wrap footer-row">
+		<p>Site MIT · firmware MIT · <a href="https://github.com/w5adh/capsule-plus">Firmware source</a> · <a href="https://github.com/w5adh/capsule-plus-flasher">Site source</a> · <a href="https://github.com/w5adh/capsule-plus-flasher/blob/main/NOTICE">Licenses</a></p>
+		<p class="build-stamp"><a href="https://github.com/w5adh/capsule-plus/commits/main">Changelog</a> · Capsule+ - · <time datetime="2026-12-20T00:00Z">2026-12-20 00:00 UTC</time></p>
+	</div>
+</footer>
+<script>
+{
+	const nav = document.getElementById("site-nav"), tog = document.querySelector(".nav-toggle");
+	tog.addEventListener("click", () => { const o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); });
+}
+</script>
+<script type="module" src="static/js/pwa.js?v=0847496d78"></script>
+</body>
+</html>

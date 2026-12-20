@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lyra XE1POC
+"""Keep site editor changes across verified CPS package updates."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+BLUETOOTH_PATCH = ROOT / "generator/bluetooth-cps.patch"
+P25_KEY_ID_PATCH = ROOT / "generator/p25-key-id.patch"
+RT950_PATCH = ROOT / "generator/rt950-cps.patch"
+RFKV_PATCH = ROOT / "generator/rfkv.patch"
+RT10_KEY_PATCH = ROOT / "generator/rt10-keys.patch"
+OVERLAYS = ("dm36-bluetooth", "auto-digital", "serial-cable-filters", "p25-key-id-format", "rt950-native-cps-v1", "rt10-talkaround", "rfkv-channel-continuation")
+PAGES = ("codeplug/index.html", "en/codeplug/index.html")
+CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
+ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
+MODULE_VERSION = re.compile(r'((?:\.\.?/)[^"\'\n?]+)\?v=[a-f0-9]+')
+
+
+def strings(language):
+    values = json.loads((ROOT / f"generator/i18n/{language}.json").read_text())
+    overlay_labels = {"editor.connection", "editor.keys.p25_id_format", "editor.keys.id_hex", "editor.keys.id_decimal"}
+    return {key: value for key, value in values.items() if key in overlay_labels or
+            key.startswith(("editor.connection.", "editor.bluetooth.", "editor.rt950.", "editor.rt10.", "editor.problem.rt950", "editor.radio_err.no_bluetooth",
+                            "editor.radio_err.no_answer_bluetooth", "editor.radio_err.bluetooth_radio"))}
+
+
+def translated(html, language):
+    matches = CATALOG.findall(html)
+    if len(matches) != 1:
+        raise ValueError("Expected one editor translation catalog")
+    values = json.loads(matches[0][1])
+    values.update(strings(language))
+    encoded = json.dumps(values, ensure_ascii=False).replace("<", r"\u003c")
+    return CATALOG.sub(lambda m: m[1] + encoded + m[3], html)
+
+
+def apply(stage):
+    """Apply to a disposable extracted editor. Refuse upstream drift instead of silently losing behavior."""
+    # The enclosing directory is content-addressed. Relative imports need no independently generated query hash,
+    # and removing those hashes lets an identical source patch apply to a freshly stamped upstream package.
+    for path in (stage / "static/js").rglob("*.js"):
+        path.write_text(MODULE_VERSION.sub(r"\1", path.read_text()))
+    app = stage / "static/js/editor/app.js"
+    # The overlay patches are written against an editor that imports CABLES from the adapter, as the first line, so a package
+    # that still defines the list itself gets that import first
+    editor = app.read_text()
+    if 'import { CABLES }' not in editor:
+        cable_list = 'const CABLES = [0x0403, 0x1A86, 0x10C4, 0x067B].map((usbVendorId) => ({ usbVendorId }));'
+        if editor.count(cable_list) != 1:
+            raise ValueError("Unexpected CPS cable list")
+        editor = editor.replace(cable_list + "\n", "")
+        editor = 'import { CABLES } from "../flasher/adapter.js";\n' + editor
+        app.write_text(editor)
+    patches = []
+    if 'import { BluetoothStream, bluetoothSupported }' not in app.read_text():
+        patches.append(BLUETOOTH_PATCH)
+    if '"p25-kid-format"' not in (stage / "static/js/editor/modesview.js").read_text():
+        patches.append(P25_KEY_ID_PATCH)
+    if 'import { blankNative, imageFromNative }' not in app.read_text():
+        patches.append(RT950_PATCH)
+    if 'editor.rt10.talkaround' not in app.read_text():
+        patches.append(RT10_KEY_PATCH)
+    if "export function kvTail(" not in (stage / "static/js/codeplug/kv.js").read_text():
+        patches.append(RFKV_PATCH)
+    for patch_path in patches:
+        # Do not let git discover the enclosing site's repository and reinterpret relative paths.
+        env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(stage.parent))
+        patch = MODULE_VERSION.sub(r"\1", patch_path.read_text()).encode()
+        subprocess.run(["git", "apply", "-C1", "--check", "-"], input=patch, cwd=stage, env=env, check=True)
+        subprocess.run(["git", "apply", "-C1", "-"], input=patch, cwd=stage, env=env, check=True)
+    shutil.copy(ROOT / "static/js/codeplug/bluetooth.js", stage / "static/js/codeplug/bluetooth.js")
+    # Use the same paced macOS Web Serial transport as the flasher. Packaged imports use plain paths.
+    link = (ROOT / "static/js/flasher/link.js").read_text()
+    (stage / "static/js/flasher/link.js").write_text(MODULE_VERSION.sub(r"\1", link))
+    shutil.copy(ROOT / "static/js/flasher/adapter.js", stage / "static/js/flasher/adapter.js")
+    for module in ("rt950-format.js", "rt950-transport.js"):
+        shutil.copy(ROOT / "static/js/codeplug" / module, stage / "static/js/codeplug" / module)
+    modes = stage / "static/js/codeplug/modes.js"
+    registry = modes.read_text()
+    if 'token: "AUTO"' not in registry:
+        anchor = '\t{ id: 1, token: "DMR_TRUNK",'
+        if anchor not in registry or 'id: 11,' in registry:
+            raise ValueError("Unexpected channel mode registry")
+        modes.write_text(registry.replace(anchor, '\t{ id: 11, token: "AUTO", short: "AUTO", feature: "AUTO_DIGITAL", module: { ...amKind, id: 11, feature: "AUTO_DIGITAL" } },\n' + anchor, 1))
+    return module_digest(stage / "static/js")
+
+
+def module_digest(directory):
+    digest = hashlib.sha256()
+    for path in sorted(directory.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
+            digest.update(path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def refresh_current():
+    """Repackage the current editor under its own content digest; preserve the verified source archive digest."""
+    page = ROOT / PAGES[0]
+    match = ENTRY.search(page.read_text())
+    if not match:
+        raise ValueError("Missing editor entry")
+    old_entry = re.search(r'src="([^"]+)"', match[0])[1].split("?")[0]
+    old_modules = (page.parent / old_entry).resolve().parents[1]
+    with tempfile.TemporaryDirectory(prefix="cps-bluetooth-", dir=ROOT) as temporary:
+        stage = Path(temporary)
+        shutil.copytree(old_modules, stage / "static/js")
+        digest = apply(stage)
+        destination = ROOT / "static/cps" / digest
+        shutil.copytree(stage / "static/js", destination / "js", dirs_exist_ok=True)
+    for path in PAGES:
+        target = ROOT / path
+        html = translated(target.read_text(), "en" if path.startswith("en/") else "es")
+        html, count = ENTRY.subn(lambda m: f"{m[1]}static/cps/{digest}/js/editor/app.js?v={digest[:10]}{m[2]}", html)
+        if count != 1:
+            raise ValueError(f"Missing editor entry in {path}")
+        target.write_text(html)
+    state_path = ROOT / "data/cps-release.json"
+    state = json.loads(state_path.read_text())
+    state["editor_digest"] = f"sha256:{digest}"
+    state["overlays"] = OVERLAYS
+    state_path.write_text(json.dumps(state, indent=2) + "\n")
+    for previous in destination.parent.iterdir():
+        if previous != destination and previous.is_dir() and re.fullmatch("[0-9a-f]{64}", previous.name):
+            shutil.rmtree(previous)
+    print(f"Codeplug editor: {digest}")
+
+
+if __name__ == "__main__":
+    refresh_current()

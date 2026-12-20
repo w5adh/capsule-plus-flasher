@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Capsule+ (W5ADH)
+# Installs the newest Capsule+ release from w5adh/capsule-plus on this site. Every image is checked against the
+# release's SHA256SUMS and its manifest, and refused if it carries or reaches the AMBE codec (tools/set_firmware.py).
+# Then the change is committed and GitHub Pages serves it. Runs every 30 minutes, by hand (Actions > Sync firmware), or
+# when capsule-plus sends a "firmware" dispatch.
+#
+# A capsule-plus release (CapsulePlus_v<version>, made by its tools/build.py) carries:
+#   SHA256SUMS
+#   capsule-plus-dm32-<version>.bin / .json     the DM-32UV image and its manifest
+name: Sync firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-firmware.yml', 'tools/set_firmware.py']
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Install the newest release again, even when the site has its tag"
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [firmware]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-firmware
+  cancel-in-progress: false
+
+env:
+  FIRMWARE_REPO: w5adh/capsule-plus
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Newest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$FIRMWARE_REPO/releases?per_page=30" > "$RUNNER_TEMP/releases.json"
+          # the newest published CapsulePlus_v<version> release that holds the DM-32UV manifest
+          TAG=$(jq -r '[.[] | select(.draft | not) | select(.tag_name | test("^CapsulePlus_v")) | select(any(.assets[]; .name | test("^capsule-plus-dm32-.*\\.json$")))] | max_by(.created_at) | .tag_name // ""' "$RUNNER_TEMP/releases.json")
+          HAVE=$(cat data/w5adh-release.txt 2>/dev/null || true)
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then HAVE=; fi
+          echo "tag=$([ -n "$TAG" ] && [ "$TAG" != "$HAVE" ] && echo "$TAG" || true)" >> "$GITHUB_OUTPUT"
+          echo "newest: ${TAG:-none}, on the site: ${HAVE:-none}"
+
+      - name: Install the DM-32UV image
+        if: steps.latest.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -eu
+          FW="$RUNNER_TEMP/dm32"; mkdir -p "$FW"; cd "$FW"
+          gh release download "$TAG" --repo "$FIRMWARE_REPO" --pattern SHA256SUMS \
+            --pattern "capsule-plus-dm32-*.bin" --pattern "capsule-plus-dm32-*.json"
+          sha256sum -c --ignore-missing SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/set_firmware.py "$FW"/capsule-plus-dm32-*.json
+          echo "$TAG" > data/w5adh-release.txt
+
+      - name: Commit
+        if: steps.latest.outputs.tag != ''
+        run: |
+          set -eu
+          python3 tools/make_pwa.py || true
+          git add -A firmware data sw.js manifest.webmanifest
+          git add -u -- "*.html"
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898900+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Firmware from $FIRMWARE_REPO ${{ steps.latest.outputs.tag }}"
+          git push origin HEAD:main

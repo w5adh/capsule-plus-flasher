@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capsule+ emulator</title>
+<meta name="claude:search" content="An interactive emulator previewing the Capsule+ tactical HUD interface for a handheld DMR radio. Start in the Command Center, open the radio's single and dual watch screens, watch an incoming call pop up, and browse the main menu, satellite tracker, band scope, nearby repeaters and Quick HUD. Cut-corner panels in cyan and amber set in the Michroma font, like a cockpit display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04080f;--ink:#dfe9f2;--dim:#7d8c9c;--line:#1a2633;--acc:#3FD0EE;--amb:#FFA21F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#0b1a2b 0,#04080f 60%) fixed;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.mi{font-family:Michroma,sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;letter-spacing:.02em}
+header p{margin:8px 0 0;color:var(--dim);max-width:64ch}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;justify-content:center}
+.radio{flex:none;width:min(560px,100%);background:linear-gradient(160deg,#2a2d33,#121418 55%,#0b0c0f);border-radius:38px 38px 30px 30px;padding:26px 26px 22px;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff22,inset 0 -2px 0 #0008;position:relative}
+.bezel{background:#000;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px #2b2f36,inset 0 4px 14px #000}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;image-rendering:pixelated;border-radius:3px}
+.brand{display:flex;justify-content:space-between;align-items:center;color:#8a929e;font-size:11px;letter-spacing:.18em;margin:14px 6px 12px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:linear-gradient(#2b2e34,#1a1c20);border:1px solid #3a3e46;border-radius:12px;min-height:50px;font-family:Michroma,sans-serif;font-size:12px;letter-spacing:.06em;color:#c9d2dc;box-shadow:0 3px 0 #08090b;transition:transform .05s}
+.k:active,.k.on{transform:translateY(2px);box-shadow:0 1px 0 #08090b}
+.k.wide{grid-column:span 2}
+.k.ptt{grid-column:1/-1;background:linear-gradient(#3a1c1c,#241111);border-color:#5a2a2a;color:#ffb3a6}
+.side{flex:1 1 300px;max-width:420px}
+.side h2{font-size:15px;letter-spacing:.06em;margin:0 0 12px}
+.card{border:1px solid var(--line);background:#07101acc;border-radius:14px;padding:18px;margin-bottom:18px}
+.demo{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #24405a;background:#0c1c2c;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3px}dd{margin:0;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+</style>
+<header>
+<p style="margin:0 0 10px"><a href="../index.html" style="color:#7fe3f7">&larr; Capsule+ Flasher</a></p>
+<h1>Capsule+</h1>
+<p>Tactical HUD interface for the DM-32UV, drawn at the radio's 240 × 320 resolution in Michroma. Stations, satellites, repeaters and signal levels are sample data.</p>
+</header>
+<main>
+<section class="radio" aria-label="Emulated radio">
+<div class="bezel"><canvas id="scr" width="240" height="320" aria-label="Radio screen"></canvas></div>
+<div class="brand mi"><span>DM-32UV</span><span>CAPSULE+</span></div>
+<div class="keys">
+<button class="k wide" id="kMenu">MENU</button>
+<button class="k wide" id="kBack">BACK</button>
+<button class="k" id="kUp" aria-label="Up">▲</button>
+<button class="k" id="kDn" aria-label="Down">▼</button>
+<button class="k" id="kSk1">SK1</button>
+<button class="k" id="kSk2">SK2</button>
+<button class="k" data-n="1">1</button>
+<button class="k" data-n="2">2</button>
+<button class="k" data-n="3">3</button>
+<button class="k" data-n="4">4</button>
+<button class="k ptt" id="kPtt">PTT · HOLD</button>
+</div>
+</section>
+<aside class="side">
+<div class="card">
+<h2>Screens</h2>
+<div class="demo" id="jump"></div>
+</div>
+<div class="card">
+<h2>Try it</h2>
+<div class="demo">
+<button class="btn" id="dCallA">Call on A</button>
+<button class="btn" id="dCallB">Call on B (not in database)</button>
+<button class="btn" id="dEnd">End call</button>
+</div>
+<div class="demo" style="margin-top:8px"><button class="btn" id="dPass">ISS pass: last 40 seconds</button><button class="btn" id="dPass2">ISS pass: restart</button></div>
+<p class="note">In dual watch, and on the Command Center, a call opens the Incoming RX window. It closes when the call ends, unless you press LOCK / HOLD.</p>
+</div>
+<div class="card">
+<h2>Keys</h2>
+<dl>
+<dt>MENU</dt><dd>The left key: Menu, Engage, Lock. Keyboard: Enter</dd>
+<dt>BACK</dt><dd>The right key: Back, Quick, A/B, Dismiss. Keyboard: Esc. Hold it in dual watch to return to the Command Center</dd>
+<dt>▲ ▼</dt><dd>Move, or change channel. Keyboard: arrows</dd>
+<dt>1–4</dt><dd>Command Center shortcuts: Radio, Scan, Sat Track, Band Scope</dd>
+<dt>SK2</dt><dd>Dual / single watch</dd>
+<dt>PTT</dt><dd>Hold to transmit. Keyboard: hold Space</dd>
+</dl>
+</div>
+</aside>
+</main>
+
+<script>
+{
+const C = { bg:'#061422', pn:'#0A2236', p:'#3FD0EE', b:'#9BF1FF', d:'#4A97AF', k:'#12384C', w:'#EAFBFF', a:'#FFA21F', ad:'#3A2408', rx:'#47F58A', rxd:'#0B2E1C', tx:'#FF4D5E', ok:'#47F58A' };
+const cv = document.getElementById('scr'), x = cv.getContext('2d');
+const W = 240, H = 320;
+
+/* ---------- sample data ---------- */
+const CH = [
+  {n:'N TEXAS RPT', mode:'DMR', f:'443.0750', off:'+5.000', cc:1, ts:1, tg:'3100', tgn:'UNITED STATES', zone:'LOCAL', rpt:''},
+  {n:'OKC METRO',   mode:'DMR', f:'444.6500', off:'+5.000', cc:3, ts:1, tg:'3140', tgn:'OKLAHOMA', zone:'LOCAL', rpt:''},
+  {n:'W5NOR RPT',   mode:'FM',  f:'146.7000', off:'-0.600', pl:'141.3', zone:'LOCAL', rpt:'W5NOR'},
+  {n:'TX STATEWIDE',mode:'DMR', f:'442.3250', off:'+5.000', cc:1, ts:2, tg:'3148', tgn:'TEXAS', zone:'LOCAL', rpt:''},
+];
+const CALLERS = [
+  {cs:'W5NOR', name:'JOHN SMITH', loc:'NORMAN, OK', id:'3140912', rssi:-62},
+  {cs:'', name:'', loc:'', id:'3148277', rssi:-88},
+];
+const SATS = [
+  {n:'ISS (ZARYA)', rise:'ACTIVE', set:'6:12', up:'145.990', pl:'67', dn:'437.800', mode:'FM'},
+  {n:'AO-91 (RADFXSAT)', rise:'37M', up:'435.250', pl:'67', dn:'145.960', mode:'FM'},
+  {n:'SO-50 (SAUDISAT)', rise:'1H 10M', up:'145.850', pl:'67', dn:'436.795', mode:'FM'},
+  {n:'PO-101 (DIWATA-2)', rise:'2H 18M', up:'437.500', pl:'141.3', dn:'145.900', mode:'FM'},
+  {n:'AO-27 (EYESAT)', rise:'3H 02M', up:'145.850', pl:'', dn:'436.795', mode:'FM'},
+  {n:'RS-44', rise:'4H 40M', up:'145.965', pl:'', dn:'435.640', mode:'SSB'},
+];
+const RPTS = [
+  {cs:'W5NOR', d:'3.2 MI', dir:'NE', mode:'FM', info:'PL 141.3', up:'146.100', dn:'146.700', off:'-0.6'},
+  {cs:'N5OKC', d:'6.8 MI', dir:'N', mode:'DMR', info:'CC 1', up:'448.475', dn:'443.475', off:'+5.0'},
+  {cs:'K5OK', d:'9.4 MI', dir:'NW', mode:'FM', info:'PL 141.3', up:'147.660', dn:'147.060', off:'+0.6'},
+  {cs:'W5TEX', d:'14.1 MI', dir:'S', mode:'DMR', info:'CC 3', up:'449.800', dn:'444.800', off:'+5.0'},
+  {cs:'KD5OK', d:'18.7 MI', dir:'E', mode:'FM', info:'PL 103.5', up:'145.130', dn:'145.730', off:'-0.6'},
+];
+const MENU = [
+  {t:'SAT TRACKER', s:'ORBITAL PASS // NEXT 10:38', ic:'sat', badge:'1/6', go:'satsel'},
+  {t:'BAND SCOPE', s:'SPECTRUM // 1.2 MHZ', ic:'scope', badge:'FFT', go:'scope'},
+  {t:'NEARBY RPT', s:'CLOSEST REPEATERS // EM15', ic:'rpt', badge:'5', go:'rpt'},
+  {t:'QUICK HUD', s:'TACTICAL QUICK CTRL // VFO A', ic:'gauge', badge:'A', go:'quick'},
+  {t:'CONTACTS', s:'DIRECTORY // 214', ic:'user', badge:'214'},
+  {t:'ZONES', s:'MEMORY BANKS // LOCAL', ic:'grid', badge:'12'},
+  {t:'RECENT', s:'CALLS HEARD // 9', ic:'clock', badge:'9'},
+  {t:'FAVORITES', s:'STARRED // 8', ic:'star', badge:'8'},
+  {t:'LOGBOOK', s:'SESSION LOG // 3', ic:'book', badge:'3'},
+  {t:'SETTINGS', s:'SYSTEM CONFIG // CODEPLUG & RF', ic:'gear', badge:''},
+];
+const st = {
+  scr:'cmd', prev:'cmd', dual:true, side:'A', ch:[0, 2], tx:false, scan:false,
+  call:null, held:false, last:{cs:'N5ABC', name:'ROBERT', loc:'OKLAHOMA CITY, OK', id:'3140123', end:-21*60000},
+  menu:0, menuOff:0, sat:0, rpt:0, quick:0, toast:'', toastT:0,
+  q:{mode:0, pwr:2, slot:0, cc:0, sql:2, zone:0},
+};
+let now = 0;
+const PASS = 600;	// the pass's length in seconds (AOS 10:38 to LOS 10:48)
+let passT0 = -(PASS - 372) * 1000;	// 6:12 to loss of signal at load
+function passLeft() { return PASS - (now - passT0) / 1000; }	// seconds to LOS (< 0: the pass is over)
+function mmss(v) { v = Math.max(0, Math.ceil(v)); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); }
+function losCol(left) { return left <= 30 ? ((Math.floor(now / 400) % 2) ? C.tx : C.w) : left <= 120 ? C.a : C.ok; }
+
+/* ---------- drawing helpers ---------- */
+function path(X, Y, w, h, c, cut) {
+  const [a, b, d, e] = cut.map(k => k ? c : 0);
+  x.beginPath();
+  x.moveTo(X + a, Y); x.lineTo(X + w - b, Y); x.lineTo(X + w, Y + b); x.lineTo(X + w, Y + h - d);
+  x.lineTo(X + w - d, Y + h); x.lineTo(X + e, Y + h); x.lineTo(X, Y + h - e); x.lineTo(X, Y + a); x.closePath();
+}
+function box(X, Y, w, h, c, cut, fill, line, lw = 1) {
+  if (fill) { path(X, Y, w, h, c, cut); x.fillStyle = fill; x.fill(); }
+  if (line) { path(X + .5, Y + .5, w - 1, h - 1, c, cut); x.strokeStyle = line; x.lineWidth = lw; x.stroke(); }
+}
+function hx(h) { h = h.slice(1); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function mix(a, b, t) { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+// a raised panel: shadow, dark side wall, top-lit face, inner rim, outline, lit top edge
+function deep(X, Y, w, h, c, cut, line, lw = 1, fill) {
+  fill = fill || C.pn;
+  path(X + 3, Y + 4, w, h, c, cut); x.fillStyle = 'rgba(0,0,0,.6)'; x.fill();
+  path(X + 1, Y + 2, w, h - 1, c, cut); x.fillStyle = mix(line || fill, '#000000', .6); x.fill();
+  path(X, Y, w, h - 2, c, cut);
+  const g = x.createLinearGradient(0, Y, 0, Y + h);
+  g.addColorStop(0, mix(fill, line || C.p, .25)); g.addColorStop(.15, mix(fill, line || C.p, .08)); g.addColorStop(.55, fill); g.addColorStop(1, mix(fill, '#000000', .5));
+  x.fillStyle = g; x.fill();
+  path(X + 2.5, Y + 2.5, w - 5, h - 7, Math.max(1, c - 2), cut); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 1; x.stroke();
+  if (line) {
+    path(X + .5, Y + .5, w - 1, h - 3, c, cut); x.strokeStyle = line; x.lineWidth = lw; x.stroke();
+    ln([[X + (cut[0] ? c : 0) + 2, Y + 1.5], [X + w - (cut[1] ? c : 0) - 2, Y + 1.5]], mix(line, '#ffffff', .5), 1);
+  }
+}
+function rect(X, Y, w, h, col) { x.fillStyle = col; x.fillRect(X, Y, w, h); }
+function ln(pts, col, lw = 1) { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.strokeStyle = col; x.lineWidth = lw; x.stroke(); }
+function font(px) { x.font = px + 'px Michroma'; x.letterSpacing = '0px'; }
+// text: shrunk a pixel at a time (not below 7) to fit maxW, a light stroke makes it bolder
+function T(s, X, Y, px, col, al = 'left', maxW = 0) {
+  s = String(s); font(px);
+  if (maxW) while (px > 7 && x.measureText(s).width > maxW) font(--px);
+  if (maxW && x.measureText(s).width > maxW) { while (s.length > 1 && x.measureText(s + '..').width > maxW) s = s.slice(0, -1); s += '..'; }
+  x.fillStyle = col; x.textAlign = al; x.textBaseline = 'top'; x.fillText(s, X, Y);
+  x.strokeStyle = col; x.lineWidth = Math.max(.5, px * .065); x.lineJoin = 'round'; x.strokeText(s, X, Y);
+  return x.measureText(s).width;
+}
+function arc(cx, cy, r, a0, a1, col, lw) { x.beginPath(); x.arc(cx, cy, r, a0 * Math.PI / 180, a1 * Math.PI / 180); x.strokeStyle = col; x.lineWidth = lw; x.stroke(); }
+function ticks(cx, cy, r0, r1, a0, a1, n, col, lw = 1) {
+  for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; ln([[cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)], [cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)]], col, lw); }
+}
+function chev(X, Y, h, n, col, left = false, gap = 5, lw = 1.5) {
+  for (let i = 0; i < n; i++) { const xx = X + i * gap; left ? ln([[xx + h / 2, Y], [xx, Y + h / 2], [xx + h / 2, Y + h]], col, lw) : ln([[xx, Y], [xx + h / 2, Y + h / 2], [xx, Y + h]], col, lw); }
+}
+function hatch(X, Y, w, h, col, step = 4) {
+  x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip();
+  for (let i = -h; i < w; i += step) ln([[X + i, Y + h], [X + i + h, Y]], col, 1.3);
+  x.restore();
+}
+function brackets(X, Y, w, h, l, col, lw = 1.2) {
+  ln([[X, Y + l], [X, Y], [X + l, Y]], col, lw); ln([[X + w - l, Y], [X + w, Y], [X + w, Y + l]], col, lw);
+  ln([[X, Y + h - l], [X, Y + h], [X + l, Y + h]], col, lw); ln([[X + w - l, Y + h], [X + w, Y + h], [X + w, Y + h - l]], col, lw);
+}
+function ruler(X, Y, w) {
+  ln([[X, Y + .5], [X + w, Y + .5]], C.k);
+  for (let i = 0; i <= w; i += 8) ln([[X + .5 + i, Y], [X + .5 + i, i % 32 ? Y + 3 : Y + 6]], C.d);
+}
+function tag(X, Y, w, h, s, fill, line, ink) {
+  if (fill) box(X, Y, w, h, 4, [0, 1, 0, 1], fill); else box(X, Y, w, h, 4, [0, 1, 0, 1], null, line);
+  T(s, X + w / 2, Y + (h - 7) / 2, 7, ink, 'center', w - 4);
+}
+// the round meter: n segments climbing clockwise around 270 degrees
+function ring(cx, cy, r, th, n, lit, col) {
+  const seg = 270 / n;
+  for (let i = 0; i < n; i++) arc(cx, cy, r, 135 + i * seg + 1.3, 135 + (i + 1) * seg - 1.3, i < lit ? col : C.k, th);
+  arc(cx, cy, r - th / 2 - 3, 0, 360, C.k, 1);
+}
+function lvl(dbm) { return Math.max(1, Math.min(20, Math.round((dbm + 125) * 20 / 72))); }
+function sunit(dbm) { if (dbm >= -73) return 'S9+' + Math.round((dbm + 73) / 10) * 10; return 'S' + Math.max(0, 9 - Math.round((-73 - dbm) / 6)); }
+
+/* ---------- icons (drawn, 20 x 20) ---------- */
+function icon(k, X, Y, col) {
+  const cx = X + 10, cy = Y + 10;
+  x.save(); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 1.3;
+  if (k === 'sat') { x.beginPath(); x.ellipse(cx, cy, 9, 4, -.5, 0, Math.PI * 2); x.stroke(); rect(cx - 3, cy - 3, 6, 6, col); rect(cx - 9, cy - 1, 4, 2, col); rect(cx + 5, cy - 1, 4, 2, col); }
+  else if (k === 'scope') { ln([[X + 1, Y + 16], [X + 5, Y + 13], [X + 8, Y + 15], [X + 10, Y + 3], [X + 12, Y + 15], [X + 15, Y + 11], [X + 19, Y + 16]], col, 1.3); ln([[X, Y + 18.5], [X + 20, Y + 18.5]], col, 1); }
+  else if (k === 'rpt') { arc(cx, cy, 8, 0, 360, col, 1.2); arc(cx, cy, 4, 0, 360, col, 1.2); ln([[cx, cy], [cx + 7, cy - 5]], col, 1.3); rect(cx - 1, cy - 1, 2, 2, col); }
+  else if (k === 'gauge') { arc(cx, cy + 2, 8, 180, 360, col, 1.4); ticks(cx, cy + 2, 5, 7, 180, 360, 4, col); ln([[cx, cy + 2], [cx + 5, cy - 3]], col, 1.5); }
+  else if (k === 'user') { arc(cx, cy - 4, 4, 0, 360, col, 1.3); arc(cx, cy + 9, 7, 200, 340, col, 1.3); }
+  else if (k === 'grid') { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) box(X + 1 + i * 6.5, Y + 1 + j * 6.5, 5, 5, 1, [0, 0, 0, 0], null, col); }
+  else if (k === 'clock') { arc(cx, cy, 8, 0, 360, col, 1.3); ln([[cx, cy - 5], [cx, cy], [cx + 4, cy + 2]], col, 1.3); }
+  else if (k === 'star') { x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.6 : 8.5, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); x.stroke(); }
+  else if (k === 'book') { box(X + 3, Y + 2, 14, 16, 1, [0, 0, 0, 0], null, col); ln([[X + 6, Y + 7], [X + 14, Y + 7]], col); ln([[X + 6, Y + 11], [X + 14, Y + 11]], col); }
+  else if (k === 'gear') { arc(cx, cy, 4, 0, 360, col, 1.3); ticks(cx, cy, 6, 9, 0, 315, 7, col, 2.4); arc(cx, cy, 6.5, 0, 360, col, 1); }
+  else if (k === 'radio') { box(X + 4, Y + 4, 12, 15, 2, [1, 1, 1, 1], null, col); ln([[X + 7, Y + 4], [X + 7, Y]], col, 1.4); ln([[X + 6, Y + 9], [X + 14, Y + 9]], col); ln([[X + 6, Y + 12], [X + 14, Y + 12]], col); }
+  else if (k === 'radar') { arc(cx, cy, 8, 0, 360, col, 1.2); arc(cx, cy, 4.5, 0, 360, col, 1); ln([[cx, cy], [cx + 6, cy - 5]], col, 1.4); }
+  else if (k === 'cross') { arc(cx, cy, 6, 0, 360, col, 1.2); ln([[cx, Y], [cx, Y + 6]], col); ln([[cx, Y + 14], [cx, Y + 20]], col); ln([[X, cy], [X + 6, cy]], col); ln([[X + 14, cy], [X + 20, cy]], col); rect(cx - 1, cy - 1, 2, 2, col); }
+  x.restore();
+}
+
+/* ---------- shared chrome ---------- */
+function backdrop() {
+  rect(0, 0, W, H, C.bg);
+  for (let i = 0; i < W; i += 20) rect(i, 0, 1, H, '#0A1C2C');
+  for (let j = 0; j < H; j += 20) rect(0, j, W, 1, '#0A1C2C');
+}
+function statusbar() {
+  deep(2, 2, 236, 22, 6, [1, 0, 1, 0], C.d);
+  const rxing = st.call && !st.tx, word = st.tx ? 'TX' : rxing ? 'RX' : 'ONLINE';
+  const col = st.tx ? C.tx : rxing ? C.rx : C.p;
+  brackets(7, 7, 46, 12, 3, col, 1.4);
+  T(word, 30, 9, 7, col, 'center', 40);
+  const ch = CH[st.ch[st.side === 'A' ? 0 : 1]];
+  T(st.scan ? 'SCAN' : ch.mode, 58, 9, 8, C.w, 'left', 34);
+  [1, 1, 1, 1, 0].forEach((on, i) => rect(92 + i * 4, 18 - (i + 1) * 2, 3, (i + 1) * 2, on ? C.p : C.k));
+  const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const tw = T(hm, 234, 9, 8, C.w, 'right');
+  const bx = 234 - tw - 27;
+  box(bx, 9, 20, 9, 1, [0, 0, 0, 0], null, C.p); rect(bx + 20, 11, 2, 5, C.p);
+  [0, 1, 2].forEach(i => rect(bx + 2 + i * 6, 11, 4, 5, C.ok));
+  const pw = T('84%', bx - 3, 10, 6, C.w, 'right');
+  const ox = bx - 3 - pw - 5;
+  T('OK', ox, 10, 6, C.ok, 'right'); T('SYS', ox - 15, 10, 6, C.p, 'right');
+}
+function titlebar(t, sub, right, rcol) {
+  deep(2, 28, 236, 22, 8, [1, 0, 1, 0], C.p);
+  chev(8, 34, 9, 2, C.p);
+  const w = T(t, 22, 34, 9, C.w, 'left', 130);
+  if (sub) T('// ' + sub, 26 + w, 36, 6, C.d, 'left', 160 - w);
+  if (right) T(right, 231, 35, 7, rcol || C.p, 'right', 70);
+}
+// soft keys: the left one amber, the right one cyan (the bracketed command style)
+function softkeys(l, r, lcol, rcol) {
+  lcol = lcol || C.a; rcol = rcol || C.p;
+  if (l) { deep(3, 290, 100, 27, 8, [1, 0, 1, 0], lcol, 1.4, mix(C.pn, lcol, .14)); T('[ ' + l + ' ]', 53, 299, 9, lcol, 'center', 90); }
+  if (r) { deep(136, 290, 100, 27, 8, [0, 1, 0, 1], rcol, 1.4); T('[ ' + r + ' ]', 186, 299, 9, rcol, 'center', 90); }
+}
+function toast() {
+  if (!st.toast || now > st.toastT) return;
+  deep(28, 140, 184, 38, 8, [1, 0, 1, 0], C.a, 1.5, C.bg);
+  T(st.toast, 120, 155, 9, C.a, 'center', 168);
+}
+
+/* ---------- Command Center (the startup screen) ---------- */
+function chanPanel(i, Y, h) {
+  const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
+  const live = st.call && st.call.side === side, tx = st.tx && act;
+  const col = tx ? C.tx : live ? C.rx : act ? C.a : C.p;
+  deep(3, Y, 234, h, 9, i ? [0, 1, 0, 1] : [1, 0, 1, 0], col, act ? 1.6 : 1, act ? mix(C.pn, col, .16) : C.pn);
+  if (act) hatch(200, Y + 2, 30, 4, mix(col, C.bg, .3));
+  box(9, Y + 7, 58, 16, 4, [0, 1, 0, 1], null, col, 1.2);
+  T(side + ': ' + c.mode, 38, Y + 11, 8, col, 'center', 54);
+  T(c.rpt ? 'RPT ' + c.rpt : 'Z01 ' + c.zone, 9, Y + 28, 7, C.w, 'left', 62);
+  ln([[73.5, Y + 6], [73.5, Y + h - 8]], mix(col, C.bg, .4));
+  if (live) {
+    T(st.call.cs || st.call.id, 80, Y + 6, 14, C.rx, 'left', 150);
+    T(st.call.cs ? st.call.name : 'NOT IN DATABASE', 80, Y + 25, 7, C.w, 'left', 150);
+  } else if (c.mode === 'DMR') {
+    T('TG ' + c.tg, 80, Y + 6, 14, C.w, 'left', 112);
+    T(c.tgn, 80, Y + 25, 7, C.p, 'left', 82);
+    T('TS ' + c.ts + ' // CC ' + c.cc, 231, Y + 25, 6, C.a, 'right', 70);
+  } else {
+    T(c.f.replace(/0+$/, '0') + ' MHZ', 80, Y + 6, 13, C.w, 'left', 150);
+    T('PL ' + c.pl + '  OFFSET ' + c.off.replace(/0+$/, ''), 80, Y + 25, 7, C.p, 'left', 112);
+  }
+  T(tx ? 'TX' : live ? 'RX' : act ? 'RX/TX' : '[IDLE]', 231, Y + 9, 7, tx ? C.tx : live ? C.rx : act ? C.a : C.d, 'right', 50);
+  if (act && !live && !tx) [0, 1, 2].forEach(k => rect(204 + k * 7, Y + 20 - 0, 5, 4, mix(C.a, C.bg, .2)));
+}
+function infoTile(X, Y, w, h, head, cut) {
+  deep(X, Y, w, h, 8, cut, C.d);
+  box(X + 1, Y + 1, w - 2, 13, 7, cut, mix(C.pn, C.p, .22));
+  T(head, X + 7, Y + 4, 7, C.p, 'left', w - 26);
+  hatch(X + w - 20, Y + 3, 14, 8, C.d);
+}
+function shortcut(X, Y, w, h, n, t, s, ic) {
+  deep(X, Y, w, h, 8, [1, 0, 1, 0], C.d);
+  brackets(X + 4, Y + 4, w - 11, h - 12, 4, C.k);
+  icon(ic, X + 8, Y + (h - 24) / 2, C.p);
+  T('[' + n + '] ', X + 34, Y + 7, 8, C.p, 'left');
+  T(t, X + 34 + 20, Y + 7, 8, C.w, 'left', w - 60);
+  T(s, X + 34, Y + 21, 7, C.d, 'left', w - 42);
+}
+function cmd(t) {
+  backdrop(); statusbar();
+  titlebar('COMMAND CENTER', 'HOME', 'EM15');
+  chanPanel(0, 54, 42);
+  chanPanel(1, 100, 42);
+  // the GPS and satellite tiles
+  infoTile(3, 147, 114, 54, 'GPS // RPT', [1, 0, 1, 0]);
+  icon('cross', 8, 166, C.p);
+  T('35.14N 97.66W', 32, 166, 7, C.w, 'left', 82);
+  T(RPTS[0].cs + ' ' + RPTS[0].d, 32, 177, 7, C.a, 'left', 82);
+  T(RPTS[1].cs + ' ' + RPTS[1].d, 32, 188, 7, C.w, 'left', 82);
+  infoTile(123, 147, 114, 54, 'SAT: ISS', [0, 1, 0, 1]);
+  { const lf = passLeft(); T(lf > 0 ? 'LOS ' + mmss(lf) : 'NEXT 12:12', 129, 166, 8, lf > 0 ? losCol(lf) : C.ok, 'left', 80); }
+  T('MAX EL 62', 129, 178, 7, C.w, 'left', 78);
+  T('AZ 214', 129, 189, 7, C.w, 'left', 78);
+  ln([[208, 192], [215, 178], [228, 168]], C.d, 1); arc(215, 178, 3, 0, 360, C.p, 1.5);
+  // the four shortcuts
+  shortcut(3, 205, 114, 37, 1, 'RADIO', st.dual ? 'DUAL A/B' : 'SINGLE', 'radio');
+  shortcut(123, 205, 114, 37, 2, 'SCAN', st.scan ? 'ACTIVE: 14' : 'OFF', 'radar');
+  shortcut(3, 245, 114, 37, 3, 'SAT TRK', 'PASS: ISS', 'sat');
+  shortcut(123, 245, 114, 37, 4, 'SCOPE', '1.2 MHZ', 'scope');
+  softkeys('MENU', 'QUICK');
+  if (st.call) rxPopup(t);
+}
+
+/* ---------- the radio: single and dual watch ---------- */
+function zoneLine(right, rcol) {
+  rect(5, 31, 3, 8, C.a); T('ZONE:', 12, 32, 7, C.d); T(CH[st.ch[0]].zone, 46, 32, 7, C.p, 'left', 80);
+  T(right, 235, 32, 7, rcol || C.d, 'right', 100);
+}
+function single(t) {
+  const c = CH[st.ch[st.side === 'A' ? 0 : 1]], live = st.call, tx = st.tx;
+  backdrop(); statusbar();
+  zoneLine(tx ? 'TRANSMITTING' : live ? 'RECEIVING' : 'SINGLE WATCH', tx ? C.tx : live ? C.rx : C.d);
+  const col = tx ? C.tx : live ? C.rx : C.p;
+  deep(3, 44, 234, 150, 14, [1, 0, 1, 0], col, 1.5, live ? mix(C.pn, C.rx, .1) : C.pn);
+  box(12, 52, 38, 14, 3, [1, 0, 1, 0], C.p); T('CH 0' + (st.ch[0] + 1), 31, 55, 7, C.bg, 'center', 34);
+  T(c.n, 56, 55, 8, C.w, 'left', 116);
+  tag(184, 51, 44, 15, tx ? 'TX' : live ? 'RX' : 'STBY', tx ? C.tx : live ? C.rx : null, C.d, tx || live ? C.bg : C.d);
+  ruler(12, 72, 216);
+  if (tx) {
+    T('TRANSMITTING', 12, 84, 7, C.tx); T('W5ADH', 12, 96, 24, C.tx, 'left', 214);
+    T('TG ' + c.tg + ' ' + c.tgn, 12, 128, 10, C.w, 'left', 214); T('TS ' + c.ts + '  CC ' + c.cc, 12, 146, 7, C.d);
+  } else if (live) {
+    T('RECEIVING', 12, 84, 7, C.rx); T('ID ' + live.id, 228, 84, 7, C.d, 'right');
+    T(live.cs || live.id, 12, 96, 24, C.rx, 'left', 214);
+    T(live.cs ? live.name : 'NOT IN DATABASE', 12, 128, 10, live.cs ? C.w : C.d, 'left', 214);
+    T(live.loc, 12, 146, 7, C.d, 'left', 214);
+  } else {
+    T('LISTENING', 12, 84, 7, C.p);
+    if (c.mode === 'DMR') { T('TS ' + c.ts + '  CC ' + c.cc, 228, 84, 7, C.d, 'right'); T('TG ' + c.tg, 12, 96, 24, C.w, 'left', 214); T(c.tgn, 12, 128, 10, C.p, 'left', 214); }
+    else { T(c.n, 12, 98, 20, C.w, 'left', 214); T('PL ' + c.pl + '  ' + c.off, 12, 128, 10, C.p, 'left', 214); }
+    T(c.zone, 12, 146, 7, C.d);
+  }
+  ln([[12, 162.5], [228, 162.5]], C.k);
+  T(tx ? 'TX' : 'RX', 12, 172, 7, C.d);
+  T(tx ? (+c.f + +c.off).toFixed(4) : c.f, 32, 169, 13, tx ? C.tx : C.p, 'left', 120);
+  T('MHZ', 154, 172, 7, C.d); T('PWR', 186, 172, 7, C.d); T('H', 228, 171, 8, C.a, 'right');
+  // bottom: last heard (listening) or the talkgroup and timer (busy); the round signal meter
+  deep(3, 200, 148, 84, 10, [0, 1, 0, 1], C.d);
+  if (live || tx) {
+    chev(10, 210, 10, 2, C.a);
+    T('TG ' + c.tg, 26, 208, 12, C.w, 'left', 116); T(c.tgn, 26, 226, 7, C.d, 'left', 116);
+    ln([[10, 242.5], [142, 242.5]], C.k);
+    const s = live ? Math.floor((now - live.t0) / 1000) : 0;
+    T('TIME', 10, 252, 7, C.d); T('00:' + String(s % 60).padStart(2, '0'), 142, 251, 9, tx ? C.tx : C.rx, 'right');
+    T('TS ' + (c.ts || 1) + '  CC ' + (c.cc || 1), 10, 266, 7, C.d);
+  } else {
+    const L = st.last, ago = Math.max(0, Math.floor((now - L.end) / 60000));
+    T('LAST HEARD:', 10, 208, 7, C.p); T(ago + 'M AGO', 142, 208, 7, C.d, 'right');
+    T(L.cs, 10, 222, 14, C.w, 'left', 132); T(L.name, 10, 244, 8, C.w, 'left', 132); T(L.loc, 10, 260, 7, C.d, 'left', 132);
+  }
+  deep(155, 200, 82, 84, 10, [1, 0, 1, 0], C.d);
+  meterBig(196, 242, 26, tx, live, t);
+  softkeys(live ? 'LOG' : 'MENU', 'BACK');
+}
+function meterBig(cx, cy, r, tx, live, t) {
+  const j = Math.sin(t / 220);
+  ticks(cx, cy, r + 5, r + 8, 135, 405, 10, C.d);
+  if (tx) { ring(cx, cy, r, 7, 20, 20, C.tx); T('TX', cx, cy - 9, 11, C.tx, 'center'); T('5 W', cx, cy + 5, 6, C.d, 'center'); }
+  else if (live) { const d = live.rssi + Math.round(j * 2); ring(cx, cy, r, 7, 20, lvl(d), C.rx); T(sunit(d), cx, cy - 9, 10, C.w, 'center', 34); T(d + ' DBM', cx, cy + 5, 6, C.d, 'center', 36); }
+  else { ring(cx, cy, r, 7, 20, 0, C.p); T('--', cx, cy - 8, 10, C.d, 'center'); T('IDLE', cx, cy + 5, 6, C.d, 'center'); }
+  T('SIGNAL', cx, cy + r - 1, 6, C.d, 'center');
+}
+function dualPane(i, Y, h, t) {
+  const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
+  const live = st.call && st.call.side === side ? st.call : null, tx = st.tx && act;
+  const col = tx ? C.tx : live ? C.rx : act ? C.p : C.d;
+  deep(3, Y, 234, h, 11, i ? [0, 1, 0, 1] : [1, 0, 1, 0], col, act ? 1.5 : 1, live ? mix(C.pn, C.rx, .1) : act ? C.pn : mix(C.pn, C.bg, .4));
+  tag(10, Y + 7, 16, 14, side, act ? (tx ? C.tx : live ? C.rx : C.p) : null, C.d, act ? C.bg : C.d);
+  T('CH 0' + (st.ch[i] + 1), 32, Y + 10, 7, act ? C.p : C.d);
+  T(c.n, 76, Y + 10, 7, C.w, 'left', 96);
+  tag(184, Y + 7, 44, 14, tx ? 'TX' : live ? 'RX' : 'STBY', tx ? C.tx : live ? C.rx : null, C.d, tx || live ? C.bg : C.d);
+  ruler(10, Y + 27, 144);
+  if (live) { T(live.cs || live.id, 10, Y + 36, 16, C.rx, 'left', 146); T(live.cs ? live.name : 'NOT IN DATABASE', 10, Y + 57, 8, C.w, 'left', 146); T(live.loc, 10, Y + 70, 6, C.d, 'left', 146); }
+  else if (c.mode === 'DMR') { T('TG ' + c.tg, 10, Y + 36, 16, act ? C.w : mix(C.w, C.bg, .3), 'left', 146); T(c.tgn, 10, Y + 57, 8, act ? C.p : C.d, 'left', 146); T('TS ' + c.ts + '  CC ' + c.cc, 10, Y + 70, 6, C.d); }
+  else { T(c.f.replace(/0+$/, '0'), 10, Y + 36, 16, act ? C.w : mix(C.w, C.bg, .3), 'left', 146); T('PL ' + c.pl, 10, Y + 57, 8, act ? C.p : C.d); T('RPT ' + c.rpt, 10, Y + 70, 6, C.d); }
+  ln([[10, Y + 84.5], [154, Y + 84.5]], C.k);
+  T(c.f, 10, Y + 91, 9, act ? C.p : C.d, 'left', 80);
+  T(live && c.tg ? 'TG ' + c.tg : 'PWR H', 154, Y + 92, 7, C.d, 'right');
+  const cx = 198, cy = Y + 58, j = Math.sin(t / 220);
+  if (tx) { ring(cx, cy, 20, 6, 20, 20, C.tx); T('TX', cx, cy - 4, 9, C.tx, 'center'); }
+  else if (live) { const d = live.rssi + Math.round(j * 2); ring(cx, cy, 20, 6, 20, lvl(d), C.rx); T(sunit(d).replace(/\+.*/, ''), cx, cy - 4, 9, C.w, 'center', 26); }
+  else { ring(cx, cy, 20, 6, 20, 0, C.p); T('--', cx, cy - 4, 9, C.d, 'center'); }
+}
+function dual(t) {
+  backdrop(); statusbar();
+  zoneLine(st.call ? 'DUAL WATCH RX' : 'DUAL WATCH', st.call ? C.rx : C.d);
+  dualPane(0, 44, 118, t);
+  dualPane(1, 166, 118, t);
+  softkeys('MENU', 'A / B');
+  if (st.call) rxPopup(t);
+}
+
+/* ---------- the Incoming RX window (dual watch and the Command Center) ---------- */
+function rxPopup(t) {
+  const c = st.call, ch = CH[st.ch[c.side === 'A' ? 0 : 1]];
+  x.fillStyle = 'rgba(2,8,14,.62)'; x.fillRect(0, 26, W, H - 26);
+  const X = 8, Y = 36, w = 224, h = 250;
+  deep(X, Y, w, h, 14, [1, 1, 1, 1], C.rx, 2, mix(C.bg, C.rx, .12));
+  // header
+  box(X + 3, Y + 3, w - 6, 20, 11, [1, 1, 0, 0], mix(C.bg, C.rx, .2));
+  hatch(X + 4, Y + 4, w - 8, 18, mix(C.bg, C.rx, .28), 6);
+  chev(X + 9, Y + 9, 8, 2, C.rx);
+  const hw = T('INCOMING RX', X + 22, Y + 9, 8, C.w, 'left', 120);
+  T('// ' + c.side + ' [' + ch.mode + ']', X + 26 + hw, Y + 10, 6, C.rx, 'left', 80);
+  T(st.held ? '[HELD]' : '[RX]', X + w - 8, Y + 10, 7, st.held ? C.a : C.rx, 'right');
+  // the station
+  box(X + 10, Y + 30, w - 20, 160, 6, [0, 0, 0, 0], mix(C.bg, C.rx, .08), mix(C.rx, C.bg, .4));
+  brackets(X + 14, Y + 34, w - 28, 152, 6, C.rx, 1.2);
+  T(c.cs || c.id, X + w / 2, Y + 40, 26, C.w, 'center', w - 36);
+  T(c.cs ? c.name + ' // ' + c.loc : 'NOT IN DATABASE', X + w / 2, Y + 74, 7, C.p, 'center', w - 36);
+  T('ID: ' + c.id, X + w / 2, Y + 86, 7, C.p, 'center');
+  for (let i = X + 18; i < X + w - 18; i += 4) rect(i, Y + 101, 2, 1, mix(C.rx, C.bg, .5));
+  // the talkgroup and the signal
+  brackets(X + 18, Y + 108, 88, 74, 5, C.d, 1);
+  T('TALKGROUP', X + 62, Y + 114, 6, C.d, 'center');
+  T(ch.tg ? 'TG ' + ch.tg : ch.f.replace(/0+$/, '0'), X + 62, Y + 126, 12, C.w, 'center', 84);
+  T(ch.tgn || 'PL ' + ch.pl, X + 62, Y + 146, 7, C.p, 'center', 84);
+  T(ch.ts ? 'TS' + ch.ts + ' // CC' + ch.cc : '', X + 62, Y + 160, 6, C.d, 'center', 84);
+  ln([[X + 112.5, Y + 110], [X + 112.5, Y + 182]], mix(C.rx, C.bg, .5));
+  const cx = X + 164, cy = Y + 148, d = c.rssi + Math.round(Math.sin(t / 220) * 2);
+  ticks(cx, cy, 27, 30, 135, 405, 12, C.d);
+  ['S1', '3', '5', '7', '9', '+20', '+40'].forEach((s, i) => { const a = (150 + i * 40) * Math.PI / 180; T(s, cx + 37 * Math.cos(a), cy + 37 * Math.sin(a) - 3, 5, C.d, 'center'); });
+  ring(cx, cy, 23, 7, 20, lvl(d), C.rx);
+  T(sunit(d), cx, cy - 8, 8, C.rx, 'center', 34); T(d + ' DBM', cx, cy + 3, 5, C.w, 'center', 34);
+  T('RSSI', cx, cy + 22, 5, C.d, 'center');
+  // its keys
+  deep(X + 10, Y + 200, 98, 26, 7, [1, 0, 1, 0], C.a, 1.4, mix(C.pn, C.a, .14));
+  T(st.held ? '[RELEASE]' : '[LOCK / HOLD]', X + 59, Y + 209, 8, C.a, 'center', 88);
+  deep(X + 116, Y + 200, 98, 26, 7, [0, 1, 0, 1], C.p, 1.4);
+  T('[DISMISS]', X + 165, Y + 209, 8, C.p, 'center', 88);
+}
+
+/* ---------- the main menu ---------- */
+function menuRow(Y, it, n, sel) {
+  const col = sel ? C.a : C.d;
+  deep(3, Y, 232, 40, 8, [1, 0, 1, 0], col, sel ? 1.6 : 1, sel ? mix(C.pn, C.a, .2) : C.pn);
+  if (sel) { const ax = 1; x.fillStyle = C.a; x.beginPath(); x.moveTo(ax, Y + 13); x.lineTo(ax + 6, Y + 19); x.lineTo(ax, Y + 25); x.fill(); }
+  box(10, Y + 8, 24, 24, 4, [1, 0, 1, 0], null, mix(col, C.bg, .3));
+  icon(it.ic, 12, Y + 10, sel ? C.a : C.p);
+  T('[' + String(n).padStart(2, '0') + ']', 40, Y + 9, 8, sel ? C.a : C.p);
+  T(it.t, 74, Y + 9, 9, sel ? C.a : C.w, 'left', 128);
+  T(it.s, 40, Y + 24, 6, sel ? mix(C.a, C.w, .3) : C.d, 'left', 160);
+  if (it.badge) { box(200, Y + 8, 28, 12, 3, [0, 1, 0, 1], null, col); T(it.badge, 214, Y + 11, 6, col, 'center', 24); }
+}
+function menu() {
+  backdrop(); statusbar();
+  titlebar('MAIN MENU', 'SYS CTL', 'VFO ' + st.side);
+  const vis = 5;
+  if (st.menu < st.menuOff) st.menuOff = st.menu;
+  if (st.menu >= st.menuOff + vis) st.menuOff = st.menu - vis + 1;
+  for (let i = 0; i < vis; i++) { const k = st.menuOff + i; if (k < MENU.length) menuRow(56 + i * 46, MENU[k], k + 1, k === st.menu); }
+  const trk = 226, th = trk * vis / MENU.length;
+  rect(237, 56, 2, trk, C.k); rect(236, 56 + (trk - th) * st.menuOff / (MENU.length - vis), 4, th, C.p);
+  softkeys('ENGAGE', 'BACK');
+}
+
+/* ---------- satellites ---------- */
+function satsel() {
+  backdrop(); statusbar();
+  titlebar('SAT SELECT', 'ORBIT', String(st.sat + 1).padStart(2, '0') + '/' + String(SATS.length).padStart(2, '0'));
+  const off = Math.max(0, Math.min(st.sat - 1, SATS.length - 4));
+  for (let i = 0; i < 4; i++) {
+    const k = off + i, s = SATS[k], sel = k === st.sat, y = 56 + i * 44, col = sel ? C.a : C.d;
+    deep(3, y, 232, 40, 8, [1, 0, 1, 0], col, sel ? 1.6 : 1, sel ? mix(C.pn, C.a, .2) : C.pn);
+    T('[' + String(k + 1).padStart(2, '0') + '] ' + s.n, 10, y + 8, 8, sel ? C.a : C.w, 'left', 150);
+    if (s.rise === 'ACTIVE') { const lf = passLeft(); T(lf > 0 ? '[ ACTIVE ]' : '[ SET ]', 10, y + 23, 7, lf > 0 ? C.ok : C.d); T(lf > 0 ? 'LOS ' + mmss(lf) : 'AOS 1:34:20', 228, y + 9, 8, lf > 0 ? losCol(lf) : C.p, 'right', 90); }
+    else { T('RISE: ' + s.rise, 228, y + 9, 8, sel ? C.a : C.p, 'right', 70); T('DN ' + s.dn + ' // ' + s.mode, 10, y + 23, 6, C.d, 'left', 150); }
+    rect(170, y + 27, 58, 3, C.k); rect(170, y + 27, 58 * (1 - k / SATS.length), 3, sel ? C.a : C.d);
+  }
+  const s = SATS[st.sat];
+  deep(3, 234, 232, 50, 8, [0, 1, 0, 1], C.p);
+  T('SELECTED SATELLITE // FREQ', 120, 240, 6, C.d, 'center');
+  T('UP ' + s.up, 10, 252, 9, C.w, 'left', 120); if (s.pl) T('PL ' + s.pl, 228, 253, 8, C.a, 'right', 70);
+  T('DN ' + s.dn + ' MHZ', 10, 267, 9, C.p, 'left', 150); T(s.mode, 228, 268, 8, C.p, 'right', 50);
+  softkeys('TRACK', 'BACK');
+}
+function sattrack(t) {
+  const s = SATS[st.sat];
+  backdrop(); statusbar();
+  deep(2, 28, 236, 22, 8, [1, 0, 1, 0], C.p);
+  const left = st.sat === 0 ? passLeft() : -1, inPass = left > 0;
+  T(s.n, 9, 34, 9, C.w, 'left', 118);
+  if (inPass) { T('LOS ' + mmss(left), 216, 33, 10, losCol(left), 'right', 96); chev(220, 35, 8, 2, losCol(left)); }
+  else T(st.sat === 0 ? 'AOS 1:34:20' : 'AOS ' + s.rise, 231, 33, 10, C.p, 'right', 110);
+  deep(2, 54, 236, 20, 6, [0, 1, 0, 1], C.d);
+  T('AOS 10:38', 9, 59, 7, C.w); T('LOS 10:48', 120, 59, 7, C.w, 'center'); T('MAX EL 62', 231, 59, 7, C.w, 'right');
+  // how far through the pass: a bar along the foot of the row
+  const frac = inPass ? 1 - left / PASS : st.sat === 0 ? 1 : 0;
+  rect(9, 69, 222, 2, C.k); rect(9, 69, 222 * frac, 2, inPass ? losCol(left) : C.d);
+  // the globe and the pass
+  const cx = 120, cy = 150, R = 58;
+  arc(cx, cy, R + 10, 200, 340, C.k, 8); ticks(cx, cy, R + 6, R + 14, 200, 340, 14, C.d);
+  const g = x.createRadialGradient(cx - 18, cy - 20, 6, cx, cy, R);
+  g.addColorStop(0, '#1C5A86'); g.addColorStop(1, '#071A2C'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
+  arc(cx, cy, R, 0, 360, C.p, 1.4);
+  for (let la = -60; la <= 60; la += 30) { const yy = cy - R * Math.sin(la * Math.PI / 180), rr = R * Math.cos(la * Math.PI / 180); x.beginPath(); x.ellipse(cx, yy, rr, rr * .18, 0, 0, Math.PI * 2); x.strokeStyle = mix(C.p, C.bg, .6); x.lineWidth = .8; x.stroke(); }
+  for (let lo = -60; lo <= 60; lo += 30) { x.beginPath(); x.ellipse(cx, cy, Math.abs(R * Math.sin(lo * Math.PI / 180)) || .5, R, 0, 0, Math.PI * 2); x.strokeStyle = mix(C.p, C.bg, .6); x.stroke(); }
+  // a land mass, roughly
+  x.fillStyle = 'rgba(63,208,238,.22)'; x.beginPath(); x.moveTo(cx - 34, cy - 30); x.bezierCurveTo(cx - 10, cy - 48, cx + 14, cy - 36, cx + 8, cy - 16); x.bezierCurveTo(cx + 2, cy, cx - 6, cy + 12, cx - 14, cy + 22); x.bezierCurveTo(cx - 24, cy + 6, cx - 40, cy - 8, cx - 34, cy - 30); x.fill();
+  const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push([cx - 70 + u * 150, cy + 40 - Math.sin(u * Math.PI) * 70 + u * 10]); }
+  x.save(); x.beginPath(); x.rect(0, 80, W, 140); x.clip(); ln(pts, C.ok, 1.6); x.restore();
+  const u = inPass ? 1 - left / PASS : st.sat === 0 ? 1 : 0, sx = cx - 70 + u * 150, sy = cy + 40 - Math.sin(u * Math.PI) * 70 + u * 10;
+  if (inPass) { arc(sx, sy, 5, 0, 360, losCol(left), 1.4); rect(sx - 2, sy - 2, 4, 4, C.w); }
+  // the countdown to loss of signal, large in the middle of the globe
+  box(cx - 34, cy - 14, 68, 30, 5, [1, 0, 1, 0], 'rgba(6,20,34,.78)', inPass ? losCol(left) : C.d);
+  T(inPass ? mmss(left) : 'LOS', cx, cy - 10, 13, inPass ? losCol(left) : C.d, 'center', 62);
+  T(inPass ? 'TO LOS' : 'PASS OVER', cx, cy + 6, 6, C.d, 'center', 62);
+  deep(176, 92, 58, 18, 5, [0, 1, 0, 1], C.d); T('EL ' + Math.round(10 + Math.sin(u * Math.PI) * 52) + '', 205, 97, 7, C.w, 'center');
+  deep(6, 196, 58, 18, 5, [1, 0, 1, 0], C.d); T('AZ ' + Math.round(213 + u * 40) + '', 35, 201, 7, C.w, 'center');
+  deep(170, 196, 64, 18, 5, [0, 1, 0, 1], C.a); T('DOP ' + (2.3 - u * 4.6 >= 0 ? '+' : '') + (2.3 - u * 4.6).toFixed(1) + 'K', 202, 201, 7, C.a, 'center', 58);
+  // the radio's frequencies for this pass
+  deep(2, 224, 236, 60, 9, [1, 0, 1, 0], C.p, 1.4);
+  T('DOPPLER CORRECTED // FREQ', 120, 230, 6, C.d, 'center');
+  const up = (+s.up + (2.3 - u * 4.6) * -0.001).toFixed(3), dn = (+s.dn + (2.3 - u * 4.6) * 0.003).toFixed(3);
+  T('UP', 10, 245, 9, C.d); T(up, 36, 243, 13, C.w, 'left', 96); if (s.pl) T('// PL' + s.pl, 140, 245, 9, C.a, 'left', 92);
+  T('DN', 10, 264, 9, C.d); T(dn, 36, 262, 13, C.p, 'left', 96); T('// ' + s.mode, 140, 264, 9, C.p); chev(206, 264, 9, 3, C.a);
+  softkeys('TUNE', 'BACK');
+}
+
+/* ---------- band scope ---------- */
+const fall = [];
+function spectrum(t) {
+  const out = [];
+  for (let i = 0; i < 200; i++) {
+    let v = 8 + Math.random() * 6 + Math.sin(i * .3 + t / 400) * 2;
+    v += 90 * Math.exp(-((i - 152) ** 2) / 6) * (.85 + Math.random() * .15);
+    v += 34 * Math.exp(-((i - 62) ** 2) / 10) + 22 * Math.exp(-((i - 108) ** 2) / 14);
+    out.push(v);
+  }
+  return out;
+}
+function scope(t) {
+  backdrop(); statusbar();
+  titlebar('BAND SCOPE', 'FFT', '1.2 MHZ');
+  deep(2, 54, 236, 168, 8, [1, 0, 1, 0], C.d);
+  const X = 20, Y = 62, w = 210, h = 104;
+  for (let i = 0; i <= 6; i++) ln([[X, Y + i * h / 6 + .5], [X + w, Y + i * h / 6 + .5]], C.k);
+  for (let i = 0; i <= 8; i++) ln([[X + i * w / 8 + .5, Y], [X + i * w / 8 + .5, Y + h]], C.k);
+  ['-40', '-60', '-80', '-100'].forEach((s, i) => T(s, X - 2, Y + i * h / 3 - 3, 5, C.d, 'right'));
+  const sp = spectrum(t);
+  const pts = sp.map((v, i) => [X + i * w / 199, Y + h - Math.min(h - 2, v)]);
+  x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.lineTo(X + w, Y + h); x.lineTo(X, Y + h); x.closePath();
+  x.fillStyle = 'rgba(71,245,138,.14)'; x.fill(); ln(pts, C.ok, 1.3);
+  const mx = X + 152 * w / 199; ln([[mx, Y], [mx, Y + h]], C.a, 1.2);
+  x.fillStyle = C.a; x.beginPath(); x.moveTo(mx - 5, Y); x.lineTo(mx + 5, Y); x.lineTo(mx, Y + 6); x.fill();
+  // the waterfall: a row of the spectrum each frame, newest on top
+  fall.unshift(sp); if (fall.length > 24) fall.pop();
+  fall.forEach((row, j) => { for (let i = 0; i < 200; i += 2) { const v = Math.min(1, row[i] / 70); x.fillStyle = v > .7 ? '#FFE06A' : v > .35 ? '#3FD0EE' : v > .2 ? '#1A6E9A' : '#0A2A48'; x.fillRect(X + i * w / 199, Y + h + 6 + j * 1.6, 2.2, 1.6); } });
+  T('145.40', X, Y + h + 52, 6, C.d); T('146.00', X + w / 2, Y + h + 52, 6, C.d, 'center'); T('146.60', X + w, Y + h + 52, 6, C.d, 'right');
+  deep(2, 228, 236, 56, 9, [0, 1, 0, 1], C.p, 1.4);
+  T('PK', 10, 238, 10, C.a); T('146.520 MHZ', 42, 236, 13, C.a, 'left', 150);
+  T('LVL ' + (-68 + Math.round(Math.sin(t / 300) * 2)) + ' DBM // FM', 10, 262, 9, C.ok, 'left', 170);
+  segs2(184, 240, 46, 6, 10, 7, C.p);
+  softkeys('TUNE', 'BACK');
+}
+function segs2(X, Y, w, h, n, on, col) { const sw = (w - (n - 1) * 2) / n; for (let i = 0; i < n; i++) rect(X + i * (sw + 2), Y, sw, h, i < on ? col : C.k); }
+
+/* ---------- nearby repeaters ---------- */
+function rpt() {
+  backdrop(); statusbar();
+  titlebar('NEARBY RPT', 'SCAN', 'EM15');
+  const off = Math.max(0, Math.min(st.rpt - 1, RPTS.length - 4));
+  for (let i = 0; i < 4; i++) {
+    const k = off + i, r = RPTS[k], sel = k === st.rpt, y = 56 + i * 44, col = sel ? C.a : C.d;
+    deep(3, y, 232, 40, 8, [1, 0, 1, 0], col, sel ? 1.6 : 1, sel ? mix(C.pn, C.a, .2) : C.pn);
+    T('[' + String(k + 1).padStart(2, '0') + '] ' + r.cs, 10, y + 8, 9, sel ? C.a : C.w, 'left', 120);
+    T(r.mode, 132, y + 10, 7, sel ? C.a : C.p);
+    T(r.d + ' ' + r.dir, 228, y + 8, 9, sel ? C.a : C.w, 'right', 80);
+    T(sel ? '[ LOCK ]' : 'DN ' + r.dn, 10, y + 24, 7, sel ? C.ok : C.d, 'left', 110);
+    T(r.info, 228, y + 24, 7, C.d, 'right', 90);
+  }
+  const r = RPTS[st.rpt];
+  deep(3, 234, 232, 50, 8, [0, 1, 0, 1], C.p);
+  T('AUTO CONFIGURE // REPEATER SETTINGS', 120, 240, 6, C.d, 'center', 220);
+  T('UP ' + r.up, 10, 254, 9, C.w, 'left', 104); T('DN ' + r.dn, 228, 254, 9, C.p, 'right', 110);
+  T(r.info + '  // OFFSET ' + r.off, 120, 270, 7, C.a, 'center', 220);
+  softkeys('LOAD', 'BACK');
+}
+
+/* ---------- Quick HUD ---------- */
+const Q = {
+  mode: ['DMR', 'FM', 'P25', 'NXDN'], pwr: ['LOW', 'MID', 'HIGH'], pw: ['1W', '2.5W', '5W'],
+  slot: ['TS1', 'TS2'], cc: ['CC1', 'CC2', 'CC3', 'CC4'], sql: ['LVL 1', 'LVL 2', 'LVL 3', 'LVL 4'], zone: ['LOCAL', 'STATE', 'TRAVEL'],
+};
+const QF = ['mode', 'pwr', 'slot', 'cc', 'sql', 'zone'];
+function qcell(X, Y, w, h, label, val, sel, extra) {
+  const col = sel ? C.a : C.d;
+  deep(X, Y, w, h, 7, [1, 0, 1, 0], col, sel ? 1.6 : 1, sel ? mix(C.pn, C.a, .18) : C.pn);
+  T(label, X + 7, Y + 6, 6, sel ? C.a : C.d);
+  T(val, X + 7, Y + 17, 11, sel ? C.a : C.w, 'left', w - 14);
+  if (extra) extra(X, Y, w, h);
+}
+function quick(t) {
+  backdrop(); statusbar();
+  titlebar('QUICK HUD', 'CTRL CTR', 'VFO ' + st.side);
+  const q = st.q, f = QF[st.quick];
+  qcell(3, 56, 128, 50, 'MODE:', Q.mode[q.mode] + (q.mode === 0 ? ' [TDMA]' : ''), f === 'mode', (X, Y) => {
+    const pts = []; for (let i = 0; i < 40; i++) pts.push([X + 8 + i * 2.6, Y + 40 + Math.sin(i * .9 + t / 150) * 3 * Math.sin(i * .2)]); ln(pts, C.p, 1);
+  });
+  // the power gauge
+  const sel = f === 'pwr', cx = 184, cy = 81, col = sel ? C.a : C.a;
+  deep(136, 56, 100, 50, 7, [0, 1, 0, 1], sel ? C.a : C.d, sel ? 1.6 : 1, sel ? mix(C.pn, C.a, .18) : C.pn);
+  ticks(cx, cy, 19, 22, 0, 360, 24, mix(col, C.bg, .4)); arc(cx, cy, 16, 135, 135 + 270 * (q.pwr + 1) / 3, col, 4); arc(cx, cy, 16, 135 + 270 * (q.pwr + 1) / 3, 405, C.k, 4);
+  T(Q.pwr[q.pwr], cx, cy - 6, 7, col, 'center', 24); T(Q.pw[q.pwr], cx, cy + 3, 6, C.w, 'center');
+  T('PWR', 144, 62, 6, sel ? C.a : C.d);
+  qcell(3, 112, 128, 44, 'SLOT:', Q.slot[q.slot], f === 'slot', (X, Y, w) => { arc(X + w - 22, Y + 24, 9, 0, 360, C.d, 1); ln([[X + w - 31, Y + 24], [X + w - 13, Y + 24]], C.d); });
+  qcell(136, 112, 100, 44, 'COLOR:', Q.cc[q.cc], f === 'cc', (X, Y, w) => { for (let i = 0; i < 4; i++) rect(X + w - 30 + (i % 2) * 8, Y + 18 + Math.floor(i / 2) * 8, 6, 6, i <= q.cc ? C.ok : C.k); });
+  qcell(3, 162, 128, 44, 'SQL:', Q.sql[q.sql], f === 'sql', (X, Y, w) => segs2(X + w - 46, Y + 26, 38, 6, 4, q.sql + 1, C.p));
+  qcell(136, 162, 100, 44, 'ZONE:', Q.zone[q.zone], f === 'zone');
+  deep(3, 212, 233, 34, 8, [1, 0, 1, 0], C.p, 1.4);
+  T('TG 3100', 12, 221, 13, C.w); chev(108, 224, 9, 3, C.a); T('UNITED STATES', 228, 223, 8, C.p, 'right', 100);
+  T('\u25B2 \u25BC SELECT   ENGAGE: CHANGE', 120, 258, 6, C.d, 'center', 230);
+  softkeys('CHANGE', 'BACK');
+}
+
+/* ---------- frame ---------- */
+const SCR = { cmd, radio: t => st.dual ? dual(t) : single(t), menu, satsel, sattrack, scope, rpt, quick };
+function frame(t) {
+  if (st.call && !st.held && now - st.call.t0 > 15000) endCall();
+  SCR[st.scr](t); toast();
+}
+
+/* ---------- input ---------- */
+function flash(s) { st.toast = s; st.toastT = now + 1300; }
+function go(s) { st.prev = st.scr; st.scr = s; }
+function startCall(side) { st.call = {...CALLERS[side === 'A' ? 0 : 1], side, t0: now}; st.held = false; if (st.scr !== 'radio' && st.scr !== 'cmd') go('radio'); }
+function endCall() { if (st.call) { st.last = {...st.call, end: now}; st.call = null; st.held = false; } }
+function popupShown() { return st.call && (st.scr === 'cmd' || (st.scr === 'radio' && st.dual)); }
+function press(k) {
+  if (popupShown()) {
+    if (k === 'menu') { st.held = !st.held; flash(st.held ? 'HELD' : 'RELEASED'); }
+    else if (k === 'back') endCall();
+    return;
+  }
+  const n = st.scr;
+  if (n === 'cmd') {
+    if (k === 'menu') go('menu');
+    else if (k === 'back') go('quick');
+    else if (k === 'up' || k === 'down') st.side = st.side === 'A' ? 'B' : 'A';
+    else if (k === '1') go('radio');
+    else if (k === '2') { st.scan = !st.scan; flash(st.scan ? 'SCAN ACTIVE' : 'SCAN OFF'); }
+    else if (k === '3') go('sattrack');
+    else if (k === '4') go('scope');
+    else if (k === 'sk2') { st.dual = !st.dual; flash(st.dual ? 'DUAL WATCH' : 'SINGLE WATCH'); }
+  } else if (n === 'radio') {
+    if (k === 'menu') { if (st.call) flash('LOGGED ' + (st.call.cs || st.call.id)); else go('menu'); }
+    else if (k === 'back') { if (st.call) endCall(); else if (st.dual) st.side = st.side === 'A' ? 'B' : 'A'; else go('cmd'); }
+    else if (k === 'home') go('cmd');
+    else if (k === 'up' || k === 'down') { const i = st.side === 'A' ? 0 : 1; st.ch[i] = (st.ch[i] + (k === 'up' ? 1 : CH.length - 1)) % CH.length; }
+    else if (k === 'sk2') { st.dual = !st.dual; flash(st.dual ? 'DUAL WATCH' : 'SINGLE WATCH'); }
+  } else if (n === 'menu') {
+    if (k === 'up') st.menu = (st.menu + MENU.length - 1) % MENU.length;
+    else if (k === 'down') st.menu = (st.menu + 1) % MENU.length;
+    else if (k === 'back') go('cmd');
+    else if (k === 'menu') { const m = MENU[st.menu]; if (m.go) go(m.go); else flash('NOT IN PREVIEW'); }
+  } else if (n === 'satsel') {
+    if (k === 'up') st.sat = (st.sat + SATS.length - 1) % SATS.length;
+    else if (k === 'down') st.sat = (st.sat + 1) % SATS.length;
+    else if (k === 'back') go('menu');
+    else if (k === 'menu') go('sattrack');
+  } else if (n === 'sattrack') {
+    if (k === 'back') go(st.prev === 'satsel' ? 'satsel' : 'cmd');
+    else if (k === 'menu') flash('TUNED: DOPPLER LOCK');
+  } else if (n === 'scope') {
+    if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'cmd');
+    else if (k === 'menu') flash('TUNED 146.520');
+  } else if (n === 'rpt') {
+    if (k === 'up') st.rpt = (st.rpt + RPTS.length - 1) % RPTS.length;
+    else if (k === 'down') st.rpt = (st.rpt + 1) % RPTS.length;
+    else if (k === 'back') go('menu');
+    else if (k === 'menu') flash('LOADED ' + RPTS[st.rpt].cs);
+  } else if (n === 'quick') {
+    if (k === 'up') st.quick = (st.quick + QF.length - 1) % QF.length;
+    else if (k === 'down') st.quick = (st.quick + 1) % QF.length;
+    else if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'cmd');
+    else if (k === 'menu') { const f = QF[st.quick], list = Q[f]; st.q[f] = (st.q[f] + 1) % list.length; }
+  }
+}
+function ptt(on) { if (on && (st.scr !== 'radio' && st.scr !== 'cmd')) go('radio'); if (on) endCall(); st.tx = on; document.getElementById('kPtt').classList.toggle('on', on); }
+
+const keyMap = {kMenu:'menu', kUp:'up', kDn:'down', kSk1:'sk1', kSk2:'sk2'};
+Object.entries(keyMap).forEach(([id, k]) => document.getElementById(id).addEventListener('click', () => press(k)));
+document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => press(b.dataset.n)));
+// BACK: a press, or held 0.6 s in the radio screens: back to the Command Center
+const BK = document.getElementById('kBack'); let bkT = 0, bkTimer = 0;
+BK.addEventListener('pointerdown', () => { bkT = performance.now(); bkTimer = setTimeout(() => { bkT = 0; press('home'); }, 600); });
+BK.addEventListener('pointerup', () => { clearTimeout(bkTimer); if (bkT) press('back'); bkT = 0; });
+BK.addEventListener('pointerleave', () => { clearTimeout(bkTimer); bkT = 0; });
+const P = document.getElementById('kPtt');
+P.addEventListener('pointerdown', e => { e.preventDefault(); ptt(true); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => P.addEventListener(ev, () => st.tx && ptt(false)));
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) { if (e.key === ' ') e.preventDefault(); else return; }
+  const m = {ArrowUp:'up', ArrowDown:'down', Enter:'menu', Escape:'back', Backspace:'back', h:'home', 1:'1', 2:'2', 3:'3', 4:'4'}[e.key];
+  if (m) { e.preventDefault(); press(m); }
+  if (e.key === ' ' && !e.repeat) { e.preventDefault(); ptt(true); }
+});
+addEventListener('keyup', e => { if (e.key === ' ') ptt(false); });
+
+const JUMPS = [['Command Center', () => go('cmd')], ['Single watch', () => { st.dual = false; go('radio'); }], ['Dual watch', () => { st.dual = true; go('radio'); }],
+  ['Main menu', () => go('menu')], ['Sat select', () => go('satsel')], ['Sat track', () => go('sattrack')], ['Band scope', () => go('scope')],
+  ['Nearby RPT', () => go('rpt')], ['Quick HUD', () => go('quick')]];
+const jump = document.getElementById('jump');
+JUMPS.forEach(([n, f]) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.addEventListener('click', f); jump.appendChild(b); });
+document.getElementById('dCallA').addEventListener('click', () => startCall('A'));
+document.getElementById('dCallB').addEventListener('click', () => startCall('B'));
+document.getElementById('dEnd').addEventListener('click', endCall);
+document.getElementById('dPass').addEventListener('click', () => { passT0 = now - (PASS - 40) * 1000; st.sat = 0; go('sattrack'); });
+document.getElementById('dPass2').addEventListener('click', () => { passT0 = now - (PASS - 372) * 1000; st.sat = 0; go('sattrack'); });
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(t) { now = t; frame(still ? 0 : t); requestAnimationFrame(loop); }
+document.fonts.load('20px Michroma').finally(() => requestAnimationFrame(loop));
+}
+</script>
+</body>
+</html>

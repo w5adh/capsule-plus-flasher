@@ -1,0 +1,192 @@
+{
+ "format": "w5adh-shots/1",
+ "note": "DM-32UV: the firmware screen simulator (RadioFoundry uiSim). MD-380 / MD-UV380: the simulator layout redrawn as vectors with a smooth font (representative). Charcoal style. DM-36: the DM-32UV's screens (the same screen code and 240 x 320 screen). DM-1701: the MD-UV380's (the same 160 x 128 screen code).",
+ "boards": {
+  "dm32": [
+   {
+    "src": "static/img/shots/dm32/01-single-idle.png?v=98bb833aaf",
+    "label": "Single Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/02-single-rx.png?v=2861db3bee",
+    "label": "Single Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/03-single-tx.png?v=8ef4cba47c",
+    "label": "Single Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/04-dual-idle.png?v=3ad189546f",
+    "label": "Dual Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/05-dual-rx.png?v=a04cde6087",
+    "label": "Dual Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/06-dual-tx.png?v=b8fdbb5ba4",
+    "label": "Dual Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/07-settings.png?v=967cb8424a",
+    "label": "Settings"
+   },
+   {
+    "src": "static/img/shots/dm32/08-quick.png?v=904d067644",
+    "label": "Quick Settings"
+   },
+   {
+    "src": "static/img/shots/dm32/09-broadcast-fm.png?v=2c39e3be34",
+    "label": "FM Broadcast Reception"
+   },
+   {
+    "src": "static/img/shots/dm32/10-airband-am.png?v=4aaa68c904",
+    "label": "AM Airband Reception"
+   }
+  ],
+  "md380": [
+   {
+    "src": "static/img/shots/tyt/01-single-idle.png?v=96019eef93",
+    "label": "Single Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/02-single-rx.png?v=9ca518004d",
+    "label": "Single Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/03-single-tx.png?v=ea39cc4736",
+    "label": "Single Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/04-dual-idle.png?v=2efaa9e9a0",
+    "label": "Dual Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/05-dual-rx.png?v=4e39dc1773",
+    "label": "Dual Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/06-dual-tx.png?v=2589f89978",
+    "label": "Dual Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/07-settings.png?v=3dda538a7b",
+    "label": "Settings"
+   },
+   {
+    "src": "static/img/shots/tyt/08-quick.png?v=d13f2ef350",
+    "label": "Quick Settings"
+   }
+  ],
+  "mduv380": [
+   {
+    "src": "static/img/shots/tyt/01-single-idle.png?v=96019eef93",
+    "label": "Single Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/02-single-rx.png?v=9ca518004d",
+    "label": "Single Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/03-single-tx.png?v=ea39cc4736",
+    "label": "Single Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/04-dual-idle.png?v=2efaa9e9a0",
+    "label": "Dual Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/05-dual-rx.png?v=4e39dc1773",
+    "label": "Dual Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/06-dual-tx.png?v=2589f89978",
+    "label": "Dual Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/07-settings.png?v=3dda538a7b",
+    "label": "Settings"
+   },
+   {
+    "src": "static/img/shots/tyt/08-quick.png?v=d13f2ef350",
+    "label": "Quick Settings"
+   }
+  ],
+  "dm36": [
+   {
+    "src": "static/img/shots/dm32/01-single-idle.png?v=98bb833aaf",
+    "label": "Single Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/02-single-rx.png?v=2861db3bee",
+    "label": "Single Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/03-single-tx.png?v=8ef4cba47c",
+    "label": "Single Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/04-dual-idle.png?v=3ad189546f",
+    "label": "Dual Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/05-dual-rx.png?v=a04cde6087",
+    "label": "Dual Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/06-dual-tx.png?v=b8fdbb5ba4",
+    "label": "Dual Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/dm32/07-settings.png?v=967cb8424a",
+    "label": "Settings"
+   },
+   {
+    "src": "static/img/shots/dm32/08-quick.png?v=904d067644",
+    "label": "Quick Settings"
+   },
+   {
+    "src": "static/img/shots/dm32/09-broadcast-fm.png?v=2c39e3be34",
+    "label": "FM Broadcast Reception"
+   },
+   {
+    "src": "static/img/shots/dm32/10-airband-am.png?v=4aaa68c904",
+    "label": "AM Airband Reception"
+   }
+  ],
+  "dm1701": [
+   {
+    "src": "static/img/shots/tyt/01-single-idle.png?v=96019eef93",
+    "label": "Single Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/02-single-rx.png?v=9ca518004d",
+    "label": "Single Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/03-single-tx.png?v=ea39cc4736",
+    "label": "Single Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/04-dual-idle.png?v=2efaa9e9a0",
+    "label": "Dual Watch Idle (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/05-dual-rx.png?v=4e39dc1773",
+    "label": "Dual Watch Receive (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/06-dual-tx.png?v=2589f89978",
+    "label": "Dual Watch Transmit (DMR)"
+   },
+   {
+    "src": "static/img/shots/tyt/07-settings.png?v=3dda538a7b",
+    "label": "Settings"
+   },
+   {
+    "src": "static/img/shots/tyt/08-quick.png?v=d13f2ef350",
+    "label": "Quick Settings"
+   }
+  ]
+ }
+}
