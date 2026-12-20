@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An interactive emulator previewing the Capsule+ tactical HUD interface for a handheld DMR radio. Start in the Command Center, open the radio's single and dual watch screens, watch an incoming call pop up, and browse the main menu, satellite tracker, band scope, nearby repeaters and Quick HUD. Cut-corner panels in cyan and amber set in the Michroma font, like a cockpit display.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#04080f;--ink:#dfe9f2;--dim:#7d8c9c;--line:#1a2633;--acc:#3FD0EE;--amb:#FFA21F}
 *{box-sizing:border-box;min-width:0}
@@ -67,6 +67,11 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 </section>
 <aside class="side">
 <div class="card">
+<h2>Visual style</h2>
+<label class="note" for="style" style="display:block;margin:0 0 8px">Settings &gt; Display &gt; Visual style on the radio: the HUD, or Capsule's Bubble look in one of 17 color schemes.</label>
+<select id="style" class="btn" style="width:100%"></select>
+</div>
+<div class="card">
 <h2>Screens</h2>
 <div class="demo" id="jump"></div>
 </div>
@@ -98,6 +103,39 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 <script>
 {
 const C = { bg:'#061422', pn:'#0A2236', p:'#3FD0EE', b:'#9BF1FF', d:'#4A97AF', k:'#12384C', w:'#EAFBFF', a:'#FFA21F', ad:'#3A2408', rx:'#47F58A', rxd:'#0B2E1C', tx:'#FF4D5E', ok:'#47F58A' };
+const C0 = {...C};	// the HUD's colors
+// Visual style (Settings > Display on the radio): 0 the HUD, 1..17 Capsule's Bubble schemes, with the firmware's
+// own palettes (bubble_ui.inc cu_pal). sel_line / box_line '#000000': none
+const STYLES = ['HUD', 'Charcoal', 'Tan', 'Olive', 'Navy', 'Dark', 'Purple', 'Blue', 'Gray', 'Green', 'Light Blue',
+  'Red White Blue', 'Oklahoma', 'Matrix', 'Redline', 'Mono', 'Drive Night', 'Drive Day'];
+const BPAL = {
+1:{bg:'#000000',box:'#3a3a39',tan:'#c9bf9f',ink:'#23231f',dim:'#a39d88',line:'#69665a',sel:'#c9bf9f',edit:'#e8a028',heard:'#c9bf9f',tag:'#000000',tag_line:'#c9bf9f',tag_ink:'#c9bf9f',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+2:{bg:'#000000',box:'#c9bf9f',tan:'#3a3a39',ink:'#c9bf9f',dim:'#787260',line:'#969078',sel:'#3a3a39',edit:'#e8a028',heard:'#c9bf9f',tag:'#c9bf9f',tag_line:'#3a3a39',tag_ink:'#3a3a39',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+3:{bg:'#000000',box:'#464e24',tan:'#c9bf9f',ink:'#23231f',dim:'#a39d88',line:'#7a8054',sel:'#c9bf9f',edit:'#e8a028',heard:'#c9bf9f',tag:'#000000',tag_line:'#c9bf9f',tag_ink:'#c9bf9f',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+4:{bg:'#000000',box:'#1b2a5c',tan:'#ffffff',ink:'#ffffff',dim:'#8d98c4',line:'#6470a0',sel:'#e8731a',edit:'#e8a028',heard:'#ffffff',tag:'#e8731a',tag_line:'#ffffff',tag_ink:'#ffffff',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+5:{bg:'#000000',box:'#1f1f1e',tan:'#ffffff',ink:'#1a1a19',dim:'#9a9a98',line:'#646462',sel:'#e8a028',edit:'#fad75a',heard:'#ffffff',tag:'#e8a028',tag_line:'#ffffff',tag_ink:'#ffffff',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+6:{bg:'#000000',box:'#3a1f5c',tan:'#ff9ecb',ink:'#2a1245',dim:'#b678a0',line:'#785482',sel:'#ff9ecb',edit:'#e8a028',heard:'#ff9ecb',tag:'#000000',tag_line:'#ff9ecb',tag_ink:'#ff9ecb',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+7:{bg:'#000000',box:'#1b2a5c',tan:'#9fd3ff',ink:'#10204a',dim:'#6f8fc0',line:'#506896',sel:'#9fd3ff',edit:'#e8a028',heard:'#9fd3ff',tag:'#000000',tag_line:'#9fd3ff',tag_ink:'#9fd3ff',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+8:{bg:'#000000',box:'#686868',tan:'#ffe14d',ink:'#262626',dim:'#aaa68c',line:'#969478',sel:'#ffe14d',edit:'#e8a028',heard:'#ffe14d',tag:'#000000',tag_line:'#ffe14d',tag_ink:'#ffe14d',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+9:{bg:'#000000',box:'#22a322',tan:'#ffffff',ink:'#0d3b0d',dim:'#9fdc9f',line:'#6ebe6e',sel:'#ffffff',edit:'#e8a028',heard:'#ffffff',tag:'#000000',tag_line:'#ffffff',tag_ink:'#ffffff',rx:'#000000',rxink:'#ffffff',tx:'#ffffff',sel_line:'#000000',box_line:'#000000',drive:0},
+10:{bg:'#000000',box:'#9fd3ff',tan:'#08080a',ink:'#9fd3ff',dim:'#5f86ad',line:'#6e96b9',sel:'#08080a',edit:'#e8a028',heard:'#9fd3ff',tag:'#9fd3ff',tag_line:'#08080a',tag_ink:'#08080a',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#9fd3ff',box_line:'#000000',drive:0},
+11:{bg:'#000000',box:'#14285a',tan:'#ffffff',ink:'#ffffff',dim:'#8b9bc9',line:'#6473aa',sel:'#d22030',edit:'#e8a028',heard:'#ffffff',tag:'#ffffff',tag_line:'#d22030',tag_ink:'#14285a',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
+12:{bg:'#000000',box:'#841617',tan:'#fdf9d8',ink:'#4d0b0c',dim:'#d9a8a0',line:'#b06e68',sel:'#fdf9d8',edit:'#e8a028',heard:'#fdf9d8',tag:'#000000',tag_line:'#fdf9d8',tag_ink:'#fdf9d8',rx:'#22a322',rxink:'#23231f',tx:'#fdf9d8',sel_line:'#000000',box_line:'#000000',drive:0},
+13:{bg:'#000000',box:'#000008',tan:'#1fd63a',ink:'#08080a',dim:'#157a28',line:'#0e5a1c',sel:'#1fd63a',edit:'#e8a028',heard:'#1fd63a',tag:'#000000',tag_line:'#1fd63a',tag_ink:'#1fd63a',rx:'#ffffff',rxink:'#08080a',tx:'#ff2a1f',sel_line:'#000000',box_line:'#1fd63a',drive:0},
+14:{bg:'#000000',box:'#000008',tan:'#ff2a1f',ink:'#08080a',dim:'#8f1a14',line:'#641410',sel:'#ff2a1f',edit:'#e8a028',heard:'#ff2a1f',tag:'#000000',tag_line:'#ff2a1f',tag_ink:'#ff2a1f',rx:'#22a322',rxink:'#23231f',tx:'#ffffff',sel_line:'#000000',box_line:'#ff2a1f',drive:0},
+15:{bg:'#000000',box:'#000008',tan:'#ffffff',ink:'#08080a',dim:'#969696',line:'#5a5a5a',sel:'#ffffff',edit:'#e8a028',heard:'#ffffff',tag:'#000000',tag_line:'#ffffff',tag_ink:'#ffffff',rx:'#28d648',rxink:'#08080a',tx:'#ff2a1f',sel_line:'#08080a',box_line:'#ffffff',drive:0},
+16:{bg:'#000000',box:'#26262a',tan:'#ffffff',ink:'#ffffff',dim:'#9898a0',line:'#4e4e54',sel:'#0a84ff',edit:'#ff9f0a',heard:'#ffffff',tag:'#0a84ff',tag_line:'#0a84ff',tag_ink:'#ffffff',rx:'#30d158',rxink:'#08080a',tx:'#ff453a',sel_line:'#000000',box_line:'#000000',drive:1},
+17:{bg:'#ececf2',box:'#ffffff',tan:'#141418',ink:'#ffffff',dim:'#6c6c74',line:'#c8c8d0',sel:'#007aff',edit:'#f08700',heard:'#141418',tag:'#007aff',tag_line:'#007aff',tag_ink:'#ffffff',rx:'#28aa4b',rxink:'#ffffff',tx:'#ff3b30',sel_line:'#000000',box_line:'#d6d6de',drive:2},
+};
+let style = 0, BP = null;
+function bub() { return style > 0; }
+function setStyle(n) {
+  style = n; BP = n ? BPAL[n] : null;
+  Object.assign(C, C0);
+  if (BP) Object.assign(C, { bg: BP.bg, pn: BP.box, p: BP.tan, b: BP.tan, d: BP.dim, k: BP.line, w: BP.tan, a: BP.sel, ad: BP.box,
+    rx: BP.rx, rxd: BP.box, tx: BP.tx, ok: BP.rx });
+  try { localStorage.setItem('capsule-plus-emu-style', String(n)); } catch {}
+}
 const cv = document.getElementById('scr'), x = cv.getContext('2d');
 const W = 240, H = 320;
 
@@ -154,6 +192,7 @@ function losCol(left) { return left <= 30 ? ((Math.floor(now / 400) % 2) ? C.tx 
 
 /* ---------- drawing helpers ---------- */
 function path(X, Y, w, h, c, cut) {
+  if (bub()) { x.beginPath(); x.roundRect(X, Y, w, h, Math.max(0, Math.min(c + 3, 10, h / 2, w / 2))); return; }
   const [a, b, d, e] = cut.map(k => k ? c : 0);
   x.beginPath();
   x.moveTo(X + a, Y); x.lineTo(X + w - b, Y); x.lineTo(X + w, Y + b); x.lineTo(X + w, Y + h - d);
@@ -167,6 +206,13 @@ function hx(h) { h = h.slice(1); return [0, 2, 4].map(i => parseInt(h.substr(i, 
 function mix(a, b, t) { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 // a raised panel: shadow, dark side wall, top-lit face, inner rim, outline, lit top edge
 function deep(X, Y, w, h, c, cut, line, lw = 1, fill) {
+  if (bub()) {	// a plain bubble; a call, a transmission or the selection keeps its color as a ring
+    path(X, Y, w, h, c, cut); x.fillStyle = C.pn; x.fill();
+    const ring = line === C.rx || line === C.tx || (line === C.a && C.a !== C.p && lw > 1.2);
+    if (ring) { path(X + 1, Y + 1, w - 2, h - 2, c, cut); x.strokeStyle = line; x.lineWidth = lw > 1.2 ? 2 : 1.2; x.stroke(); }
+    else if (BP.box_line !== '#000000') { path(X + .5, Y + .5, w - 1, h - 1, c, cut); x.strokeStyle = BP.box_line; x.lineWidth = 1; x.stroke(); }
+    return;
+  }
   fill = fill || C.pn;
   path(X + 3, Y + 4, w, h, c, cut); x.fillStyle = 'rgba(0,0,0,.6)'; x.fill();
   path(X + 1, Y + 2, w, h - 1, c, cut); x.fillStyle = mix(line || fill, '#000000', .6); x.fill();
@@ -182,12 +228,13 @@ function deep(X, Y, w, h, c, cut, line, lw = 1, fill) {
 }
 function rect(X, Y, w, h, col) { x.fillStyle = col; x.fillRect(X, Y, w, h); }
 function ln(pts, col, lw = 1) { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.strokeStyle = col; x.lineWidth = lw; x.stroke(); }
-function font(px) { x.font = px + 'px Michroma'; x.letterSpacing = '0px'; }
+function font(px) { x.font = bub() ? '700 ' + Math.round(px * 1.32) + 'px "Saira Semi Condensed"' : px + 'px Michroma'; x.letterSpacing = '0px'; }
 // text: shrunk a pixel at a time (not below 7) to fit maxW, a light stroke makes it bolder
 function T(s, X, Y, px, col, al = 'left', maxW = 0) {
   s = String(s); font(px);
   if (maxW) while (px > 7 && x.measureText(s).width > maxW) font(--px);
   if (maxW && x.measureText(s).width > maxW) { while (s.length > 1 && x.measureText(s + '..').width > maxW) s = s.slice(0, -1); s += '..'; }
+  if (bub()) { x.fillStyle = col; x.textAlign = al; x.textBaseline = 'top'; x.fillText(s, X, Y - Math.round(px * .14)); return x.measureText(s).width; }
   x.fillStyle = col; x.textAlign = al; x.textBaseline = 'top'; x.fillText(s, X, Y);
   x.strokeStyle = col; x.lineWidth = Math.max(.5, px * .065); x.lineJoin = 'round'; x.strokeText(s, X, Y);
   return x.measureText(s).width;
@@ -200,15 +247,18 @@ function chev(X, Y, h, n, col, left = false, gap = 5, lw = 1.5) {
   for (let i = 0; i < n; i++) { const xx = X + i * gap; left ? ln([[xx + h / 2, Y], [xx, Y + h / 2], [xx + h / 2, Y + h]], col, lw) : ln([[xx, Y], [xx + h / 2, Y + h / 2], [xx, Y + h]], col, lw); }
 }
 function hatch(X, Y, w, h, col, step = 4) {
+  if (bub()) return;	// the HUD's decorations: none on bubbles
   x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip();
   for (let i = -h; i < w; i += step) ln([[X + i, Y + h], [X + i + h, Y]], col, 1.3);
   x.restore();
 }
 function brackets(X, Y, w, h, l, col, lw = 1.2) {
+  if (bub()) return;
   ln([[X, Y + l], [X, Y], [X + l, Y]], col, lw); ln([[X + w - l, Y], [X + w, Y], [X + w, Y + l]], col, lw);
   ln([[X, Y + h - l], [X, Y + h], [X + l, Y + h]], col, lw); ln([[X + w - l, Y + h], [X + w, Y + h], [X + w, Y + h - l]], col, lw);
 }
 function ruler(X, Y, w) {
+  if (bub()) { ln([[X, Y + .5], [X + w, Y + .5]], C.k); return; }
   ln([[X, Y + .5], [X + w, Y + .5]], C.k);
   for (let i = 0; i <= w; i += 8) ln([[X + .5 + i, Y], [X + .5 + i, i % 32 ? Y + 3 : Y + 6]], C.d);
 }
@@ -247,11 +297,13 @@ function icon(k, X, Y, col) {
 
 /* ---------- shared chrome ---------- */
 function backdrop() {
+  if (bub()) { rect(0, 0, W, H, C.bg); return; }
   rect(0, 0, W, H, C.bg);
   for (let i = 0; i < W; i += 20) rect(i, 0, 1, H, '#0A1C2C');
   for (let j = 0; j < H; j += 20) rect(0, j, W, 1, '#0A1C2C');
 }
 function statusbar() {
+  if (bub()) return bStrip();
   deep(2, 2, 236, 22, 6, [1, 0, 1, 0], C.d);
   const rxing = st.call && !st.tx, word = st.tx ? 'TX' : rxing ? 'RX' : 'ONLINE';
   const col = st.tx ? C.tx : rxing ? C.rx : C.p;
@@ -282,6 +334,7 @@ function T2(s, X, Y, px, col, maxW, gap) {
   T(s, X, Y, 7, col, 'left', maxW); return 1;
 }
 function titlebar(t, sub, right, rcol) {
+  if (bub()) { deep(3, 28, 234, 22, 8, null); T(t, 12, 34, 8, C.w, 'left', 150); if (right) T(right, 228, 34, 7, rcol || C.d, 'right', 70); return; }
   deep(2, 28, 236, 22, 8, [1, 0, 1, 0], C.p);
   chev(8, 34, 9, 2, C.p);
   const w = T(t, 22, 34, 9, C.w, 'left', 130);
@@ -290,12 +343,14 @@ function titlebar(t, sub, right, rcol) {
 }
 // soft keys: the left one amber, the right one cyan (the bracketed command style)
 function softkeys(l, r, lcol, rcol) {
+  if (bub()) return bBar(l, '', r);
   lcol = lcol || C.a; rcol = rcol || C.p;
   if (l) { deep(3, 290, 100, 27, 8, [1, 0, 1, 0], lcol, 1.4, mix(C.pn, lcol, .14)); T('[ ' + l + ' ]', 53, 299, 9, lcol, 'center', 90); }
   if (r) { deep(136, 290, 100, 27, 8, [0, 1, 0, 1], rcol, 1.4); T('[ ' + r + ' ]', 186, 299, 9, rcol, 'center', 90); }
 }
 function toast() {
   if (!st.toast || now > st.toastT) return;
+  if (bub()) { path(3, 290, 234, 27, 9); x.fillStyle = C.a; x.fill(); T(st.toast, 120, 299, 9, BP.ink, 'center', 210); return; }
   deep(28, 140, 184, 38, 8, [1, 0, 1, 0], C.a, 1.5, C.bg);
   T(st.toast, 120, 155, 9, C.a, 'center', 168);
 }
@@ -673,8 +728,117 @@ function quick(t) {
   softkeys('CHANGE', 'BACK');
 }
 
+
+/* ---------- the Bubble look (Capsule's): the strip, the key bar, Home, the menu and Quick ---------- */
+function bPill(X, Y, w, h, s, fill, ink) {
+  path(X, Y, w, h, 6); if (fill) { x.fillStyle = fill; x.fill(); } else { x.strokeStyle = C.w; x.lineWidth = 1.5; x.stroke(); }
+  T(s, X + w / 2, Y + 3, 7, ink || C.w, 'center', w - 4);
+}
+function bStrip() {
+  deep(3, 2, 234, 24, 8, null);
+  const rxing = st.call && !st.tx;
+  bPill(7, 5, 32, 18, st.tx ? 'TX' : rxing ? 'RX' : 'IDLE', st.tx ? C.tx : rxing ? C.rx : null, st.tx || rxing ? BP.rxink : C.w);
+  const ch = CH[st.ch[st.side === 'A' ? 0 : 1]];
+  T(st.scan ? 'SCAN' : ch.mode, 44, 8, 8, BP.drive ? '#0a84ff' : C.w, 'left', 40);
+  // the GPS pin, the signal bars, the battery and its percentage
+  x.fillStyle = C.w; x.beginPath(); x.arc(88, 11, 4.5, Math.PI, 0); x.lineTo(88, 21); x.closePath(); x.fill();
+  rect(87, 10, 2, 2, C.pn);
+  [0, 1, 2, 3].forEach(i => rect(150 + i * 4, 20 - (i + 1) * 3, 3, (i + 1) * 3, i < 3 ? C.w : C.k));
+  path(170, 8, 22, 12, 3); x.strokeStyle = C.w; x.lineWidth = 1.5; x.stroke(); rect(192, 11, 2, 6, C.w);
+  rect(173, 11, 14, 6, BP.drive ? '#30d158' : C.w);
+  T('84%', 234, 8, 8, C.w, 'right', 40);
+}
+function bBar(l, mid, r) {
+  deep(3, 290, 234, 27, 9, null);
+  const kc = BP.drive ? (BP.drive === 1 ? '#0a84ff' : '#007aff') : C.w;
+  const lw = l ? T(l, 12, 295, 12, kc, 'left', 80) : 0;
+  const rw = r ? T(r, 228, 295, 12, kc, 'right', 80) : 0;
+  if (mid) T(mid, (12 + lw + 228 - rw) / 2, 300, 6, C.d, 'center', 216 - lw - rw);
+}
+function bMeter(X, Y, lit, on) { for (let i = 0; i < 8; i++) { path(X + i * 9, Y, 7, 7, 1); x.fillStyle = i < lit ? on : C.k; x.fill(); } }
+function bTag(X, Y, w, h, s, rx, tx, selArrow) {
+  path(X, Y, w, h, 6);
+  let ink = BP.tag_ink;
+  if (rx || tx) { x.fillStyle = rx ? C.rx : C.tx; x.fill(); ink = rx ? BP.rxink : '#ffffff'; }
+  else { x.fillStyle = BP.tag; x.fill(); x.strokeStyle = BP.tag_line; x.lineWidth = 2; path(X + 1, Y + 1, w - 2, h - 2, 6); x.stroke(); }
+  T(s, X + w / 2, Y + h * .3, 13, ink, 'center', w);
+  if (selArrow) { x.fillStyle = ink; x.beginPath(); x.moveTo(X + w / 2, Y + h * .55); x.lineTo(X + w / 2 - 4, Y + h * .55 + 6); x.lineTo(X + w / 2 + 4, Y + h * .55 + 6); x.fill(); }
+}
+function bPane(i, Y, h, t) {
+  const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
+  const live = st.call && st.call.side === side ? st.call : null, tx = st.tx && act, main = live ? C.rx : C.w;
+  deep(3, Y, 234, h, 10, null);
+  bTag(8, Y + 6, 24, h - 12, side, !!live, tx, act);
+  const X = 40, tw = 190;
+  T('CH ' + (st.ch[i] + 1), X, Y + 6, 6, C.w, 'left', 40);
+  T(c.zone, X + 70, Y + 6, 6, C.w, 'center', 80);
+  T(c.mode, X + tw, Y + 6, 6, main, 'right', 40);
+  T(c.n, X, Y + 20, 17, main, 'left', tw);
+  const d = live ? (live.cs ? live.cs + ' ' + live.name : live.id) + (live.loc ? ' ' + live.loc : '') :
+    c.mode === 'DMR' ? 'TG ' + c.tg + ' ' + c.tgn + '  TS' + c.ts + ' CC' + c.cc : 'PL ' + c.pl + '  ' + c.off;
+  T(d, X, Y + 52, 7, main, 'left', tw);
+  T(c.f.replace(/0+$/, '0'), X, Y + h - 22, 7, main, 'left', 80);
+  bMeter(X + tw - 70, Y + h - 20, live ? lvl(live.rssi) * 8 / 20 : tx ? 8 : 0, tx ? C.tx : live ? C.rx : C.w);
+}
+function bDual(t) {
+  backdrop(); bStrip();
+  bPane(0, 30, 126, t); bPane(1, 160, 126, t);
+  bBar('MENU', '*QUICK', 'A/B');
+  if (st.call) rxPopup(t);
+}
+function bSingle(t) {
+  const c = CH[st.ch[st.side === 'A' ? 0 : 1]], live = st.call, tx = st.tx, main = live ? C.rx : tx ? C.tx : C.w;
+  backdrop(); bStrip();
+  deep(3, 30, 234, 160, 12, live ? C.rx : tx ? C.tx : null, 2);
+  T('CH ' + (st.ch[st.side === 'A' ? 0 : 1] + 1), 12, 36, 6, C.w, 'left', 40);
+  T(c.zone, 120, 36, 6, C.w, 'center', 100); T('1W', 228, 36, 6, C.a, 'right', 30);
+  if (live) {
+    T(live.cs || live.id, 120, 54, 22, C.rx, 'center', 214);
+    T(live.cs ? live.name : 'NOT IN DATABASE', 120, 92, 9, C.w, 'center', 214);
+    T(live.loc || 'ID ' + live.id, 120, 112, 9, C.w, 'center', 214);
+  } else {
+    T(c.n, 120, 58, 20, main, 'center', 214);
+    T(c.mode === 'DMR' ? 'TG ' + c.tg + ' ' + c.tgn : 'PL ' + c.pl, 120, 96, 8, C.w, 'center', 214);
+  }
+  T((c.mode === 'DMR' ? 'TS' + c.ts + ' CC' + c.cc + ' ' : '') + c.f.replace(/0+$/, '0') + ' MHz', 120, 136, 7, C.w, 'center', 214);
+  bMeter(84, 168, live ? lvl(live.rssi) * 8 / 20 : tx ? 8 : 0, tx ? C.tx : live ? C.rx : C.w);
+  // the last calls heard, on the screen below
+  const L = st.last, ago = Math.max(0, Math.floor((now - L.end) / 60000));
+  T(L.cs, 6, 200, 7, BP.heard, 'left', 70); T('TG 3100', 100, 200, 7, BP.heard, 'left', 60); T(ago + 'M AGO', 234, 200, 7, BP.heard, 'right', 60);
+  bBar('MENU', '*QUICK', '');
+}
+function bMenu() {
+  backdrop(); bStrip();
+  const vis = 5;
+  if (st.menu < st.menuOff) st.menuOff = st.menu;
+  if (st.menu >= st.menuOff + vis) st.menuOff = st.menu - vis + 1;
+  for (let i = 0; i < vis; i++) {
+    const k = st.menuOff + i; if (k >= MENU.length) break;
+    const Y = 30 + i * 51, sel = k === st.menu;
+    path(3, Y, 234, 47, 10); x.fillStyle = sel ? C.a : C.pn; x.fill();
+    const num = BP.drive && !sel ? ['#30d158', '#ff9f0a', '#0a84ff', '#64d2ff'][k % 4] : sel ? BP.ink : C.w;
+    T(String(k + 1), 12, Y + 12, 16, num, 'left', 24);
+    T(MENU[k].t, 36, Y + 12, 16, sel ? BP.ink : C.w, 'left', 194);
+  }
+  bBar('OK', '', 'BACK');
+}
+function bQuick(t) {
+  backdrop(); bStrip();
+  const q = st.q, f = QF[st.quick];
+  const cells = [['MODE', Q.mode[q.mode]], ['POWER', Q.pw[q.pwr]], ['SLOT', Q.slot[q.slot]], ['COLOR', Q.cc[q.cc]], ['SQL', Q.sql[q.sql]], ['ZONE', Q.zone[q.zone]]];
+  cells.forEach(([l, v], i) => {
+    const X = 3 + (i % 3) * 79, Y = 30 + Math.floor(i / 3) * 86, sel = QF[i] === f;
+    path(X, Y, 76, 82, 10); x.fillStyle = sel ? C.a : C.pn; x.fill();
+    T((i + 1) + ' ' + l, X + 6, Y + 6, 6, sel ? BP.ink : C.w, 'left', 66);
+    T(v, X + 38, Y + 34, 14, sel ? BP.ink : C.w, 'center', 68);
+  });
+  T('\u25B2 \u25BC SELECT   OK: CHANGE', 120, 210, 6, BP.heard, 'center', 230);
+  bBar('OK', '', 'BACK');
+}
+
 /* ---------- frame ---------- */
-const SCR = { cmd, radio: t => st.dual ? dual(t) : single(t), menu, satsel, sattrack, scope, rpt, quick };
+const SCR = { cmd, radio: t => bub() ? (st.dual ? bDual(t) : bSingle(t)) : st.dual ? dual(t) : single(t),
+  menu: t => bub() ? bMenu() : menu(), satsel, sattrack, scope, rpt, quick: t => bub() ? bQuick(t) : quick(t) };
 function frame(t) {
   if (st.call && !st.held && now - st.call.t0 > 15000) endCall();
   SCR[st.scr](t); toast();
@@ -767,6 +931,10 @@ addEventListener('keyup', e => { if (e.key === ' ') ptt(false); });
 const JUMPS = [['Dual watch', () => { st.dual = true; go('radio'); }], ['Single watch', () => { st.dual = false; go('radio'); }], ['Command Center', () => go('cmd')],
   ['Main menu', () => go('menu')], ['Sat select', () => go('satsel')], ['Sat track', () => go('sattrack')], ['Band scope', () => go('scope')],
   ['Nearby RPT', () => go('rpt')], ['Quick HUD', () => go('quick')]];
+const sel = document.getElementById('style');
+STYLES.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = i ? 'Bubble: ' + n : 'HUD (default)'; sel.appendChild(o); });
+{ let saved = 0; try { saved = +localStorage.getItem('capsule-plus-emu-style') || 0; } catch {} if (!(saved >= 0 && saved < STYLES.length)) saved = 0; sel.value = saved; setStyle(saved); }
+sel.addEventListener('change', () => setStyle(+sel.value));
 const jump = document.getElementById('jump');
 JUMPS.forEach(([n, f]) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.addEventListener('click', f); jump.appendChild(b); });
 document.getElementById('dCallA').addEventListener('click', () => startCall('A'));
@@ -777,7 +945,7 @@ document.getElementById('dPass2').addEventListener('click', () => { passT0 = now
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function loop(t) { now = t; frame(still ? 0 : t); requestAnimationFrame(loop); }
-document.fonts.load('20px Michroma').finally(() => requestAnimationFrame(loop));
+Promise.allSettled([document.fonts.load('20px Michroma'), document.fonts.load('700 20px "Saira Semi Condensed"')]).finally(() => requestAnimationFrame(loop));
 }
 </script>
 </body>
