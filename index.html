@@ -31,6 +31,17 @@
 .cp-device img { display: block; width: min(240px, 38vw); height: auto; image-rendering: pixelated; }
 .cp-device figure:nth-child(2) { margin-top: 48px; }
 .cp-device figure:nth-child(2) img { width: min(200px, 32vw); }
+.cp-latest { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+.cp-latest b { font-family: var(--font-display); font-weight: 400; color: var(--accent, #3fd0ee); font-size: 1.05rem; letter-spacing: .06em; }
+.cp-latest a { font-size: .82rem; color: var(--muted); }
+.cp-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.cp-feats li { display: grid; grid-template-columns: 50px 1fr; gap: 14px; align-items: start; padding: 16px 18px; background: rgb(10 34 54 / 72%); border: 1px solid rgb(63 208 238 / 28%); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.cp-feats li.new { border-color: var(--gold); }
+.cp-ico { display: grid; place-items: center; width: 50px; height: 50px; color: var(--fc, #3fd0ee); border: 1px solid currentColor; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); background: rgb(6 20 34 / 70%); }
+.cp-ico svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.cp-feats h3 { margin: 2px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cp-feats p { margin: 0; color: var(--muted); line-height: 1.45; font-size: .93rem; }
+.cp-new { font-size: .62rem; letter-spacing: .1em; padding: 2px 7px; background: var(--gold); color: #061422; }
 .cp-section { padding: clamp(28px, 5vw, 52px) 0; }
 .cp-section h2 { font-size: clamp(1.1rem, 2vw, 1.4rem); margin: 0 0 6px; }
 .cp-section > .wrap > p { color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
@@ -70,9 +81,10 @@
 <section class="cp-hero">
 	<div class="wrap cp-grid">
 		<div>
-			<span class="cp-tag">DM-32UV // IN DEVELOPMENT</span>
+			<p class="cp-latest"><span class="cp-tag">LATEST BUILD</span> <b>Capsule+ <span id="fw-top">v1.0</span></b> <a href="https://github.com/w5adh/capsule-plus/releases">Release notes</a></p>
+			<span class="cp-tag">DM-32UV</span>
 			<h1 class="cp-title">Capsule+</h1>
-			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV: a Command Center home screen, a pop-up window for every incoming call, a satellite tracker, band scope and nearby repeaters. Install it from this page over your programming cable. Nothing leaves your computer.</p>
+			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV: a Command Center home screen, a pop-up window for every incoming call, a satellite tracker and a band scope. Install it from this page over your programming cable. Nothing leaves your computer.</p>
 			<div class="cp-actions">
 				<a class="btn primary" href="flash/index.html">Install firmware</a>
 				<a class="btn" href="emulator/index.html">Try the emulator</a>
@@ -83,6 +95,27 @@
 			<figure><img src="static/img/capsule-plus/cmd.png" alt="The Capsule+ Command Center" width="240" height="320"></figure>
 			<figure><img src="static/img/capsule-plus/popup.png" alt="The Incoming RX window over dual watch" width="240" height="320"></figure>
 		</div>
+	</div>
+</section>
+
+<section class="cp-section" id="features">
+	<div class="wrap">
+		<h2>Only on Capsule+</h2>
+		<p>What Capsule+ puts on your radio.</p>
+		<ul class="cp-feats" role="list">
+		<li style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="11" height="9"/><rect x="17" y="5" width="11" height="9"/><rect x="4" y="17" width="11" height="10"/><rect x="17" y="17" width="11" height="10"/></svg></span><div><h3>Command Center</h3><p>The radio starts on a dashboard: both channels, your GPS grid square, the next satellite pass and four shortcut keys: radio, scan, satellites and band scope.</p></div></li>
+		<li style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="18"/><path d="M9 11h9M9 16h6"/><circle cx="22" cy="17" r="3"/><path d="M12 27h8"/></svg></span><div><h3>Incoming RX window</h3><p>Every call pops up a window with the call sign, name, location, DMR ID, talkgroup and a round S-meter. Hold it open or dismiss it.</p></div></li>
+		<li class="new" style="--fc:#ffa21f"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 4l3.5 7.2 7.9 1.1-5.7 5.6 1.4 7.9L16 22l-7.1 3.8 1.4-7.9-5.7-5.6 7.9-1.1z"/></svg></span><div><h3>Buddies on the air<span class="cp-new">Coming in v1.1</span></h3><p>Press # while a station is heard to add them. When a buddy keys up you hear a chime and their call opens in the window, on any screen.</p></div></li>
+		<li style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/><circle cx="22" cy="9" r="2"/></svg></span><div><h3>Satellite tracker</h3><p>Upcoming passes, and a globe with the ground track, the area the satellite covers and you. TUNE sets the uplink, downlink, tone and Doppler; talk and listen right on the screen.</p></div></li>
+		<li style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 27h26"/><path d="M5 24l4-6 3 3 4-14 4 12 3-4 4 9"/></svg></span><div><h3>Band scope</h3><p>The receiver sweeps 240 kHz to 4.8 MHz around your frequency: the strongest signal marked, a waterfall underneath, and one key to tune to it.</p></div></li>
+		<li style="--fc:#ffa21f"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="15" height="9"/><circle cx="24" cy="10" r="5"/><rect x="4" y="18" width="11" height="9"/><rect x="18" y="18" width="10" height="9"/></svg></span><div><h3>Quick HUD</h3><p>The settings you change on the go in big tiles: mode, a power gauge, slot, color code, squelch and more.</p></div></li>
+		<li style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 24a11 11 0 1 1 18 0"/><path d="M16 16l5-5"/></svg></span><div><h3>Round signal meter</h3><p>A meter that climbs around a ring, with the S-unit and dBm in the middle, on the home screen and in the call window.</p></div></li>
+		<li style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8h22M5 16h22M5 24h22"/><path d="M9 6v4M9 14v4M9 22v4"/></svg></span><div><h3>Built to be read</h3><p>Big, bold Michroma text, icons on the menu, numbered rows and a title on every screen. Fewer items per page, easier to see.</p></div></li>
+		<li style="--fc:#ff4d5e"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/></svg></span><div><h3>Español</h3><p>A second image that starts in Spanish, with English still a setting away.</p></div></li>
+		<li style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 24l6-6 4 4 10-12"/><circle cx="24" cy="8" r="3"/><path d="M4 28h24"/></svg></span><div><h3>Satellite data page</h3><p>Pick up to 10 FM satellites and load their orbit data into the radio over the cable, from AMSAT's daily bulletin or your own file.</p></div></li>
+		<li style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="17"/><path d="M12 27h8M16 23v4"/><path d="M11 14l3 3 6-6"/></svg></span><div><h3>Install from your browser</h3><p>Install, back up and edit the codeplug from this site. Nothing leaves your computer, and the site sends nothing anywhere.</p></div></li>
+		<li style="--fc:#ffa21f"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26"/><rect x="12" y="7" width="8" height="8"/><path d="M13 19h6M13 23h6"/></svg></span><div><h3>Try it first</h3><p>Every screen in the web emulator, before you install anything.</p></div></li>
+		</ul>
 	</div>
 </section>
 
@@ -99,7 +132,7 @@
 			<figure class="cp-shot"><img src="static/img/capsule-plus/menu.png" alt="" width="240" height="320" loading="lazy"><figcaption>Main menu</figcaption></figure>
 			<figure class="cp-shot"><img src="static/img/capsule-plus/sattrack.png" alt="" width="240" height="320" loading="lazy"><figcaption>Sat track</figcaption></figure>
 			<figure class="cp-shot"><img src="static/img/capsule-plus/scope.png" alt="" width="240" height="320" loading="lazy"><figcaption>Band scope</figcaption></figure>
-			<figure class="cp-shot"><img src="static/img/capsule-plus/rpt.png" alt="" width="240" height="320" loading="lazy"><figcaption>Nearby RPT</figcaption></figure>
+			<figure class="cp-shot"><img src="static/img/capsule-plus/buddies.png" alt="" width="240" height="320" loading="lazy"><figcaption>Buddy on the air (v1.1)</figcaption></figure>
 			<figure class="cp-shot"><img src="static/img/capsule-plus/quick.png" alt="" width="240" height="320" loading="lazy"><figcaption>Quick HUD</figcaption></figure>
 		</div>
 	</div>
