@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Capsule+ (W5ADH)
+# Keeps a copy of AMSAT's daily TLE bulletin at data/amsat-tle.txt, for the Satellites page's "Use AMSAT daily TLE
+# bulletin" button (a browser can't fetch amsat.org directly)
+name: AMSAT TLE bulletin
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the bulletin
+        run: |
+          set -eu
+          curl -fsSL --max-time 60 https://www.amsat.org/tle/daily-bulletin.txt -o /tmp/amsat.txt
+          # a TLE bulletin: name lines and pairs of lines starting "1 " and "2 "
+          [ "$(grep -c '^1 ' /tmp/amsat.txt)" -ge 5 ] || { echo "not a TLE bulletin"; exit 1; }
+          [ "$(stat -c %s /tmp/amsat.txt)" -lt 1000000 ]
+          cp /tmp/amsat.txt data/amsat-tle.txt
+      - name: Commit when it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/amsat-tle.txt
+          git diff --cached --quiet || { git commit -m "AMSAT TLE bulletin $(date -u +%F)" && git push; }

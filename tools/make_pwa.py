@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
 
-PAGES = ["index.html", "flash/index.html", "codeplug/index.html", "emulator/index.html"]
+PAGES = ["index.html", "flash/index.html", "codeplug/index.html", "emulator/index.html", "satellite/index.html"]
 RUNTIME_ONLY = ("downloads/", "firmware/")  # cached on fetch, never precached
 
 
