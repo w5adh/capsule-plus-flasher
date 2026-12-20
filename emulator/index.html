@@ -78,16 +78,17 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 <button class="btn" id="dEnd">End call</button>
 </div>
 <div class="demo" style="margin-top:8px"><button class="btn" id="dPass">ISS pass: last 40 seconds</button><button class="btn" id="dPass2">ISS pass: restart</button></div>
-<p class="note">In dual watch, and on the Command Center, a call opens the Incoming RX window. It closes when the call ends, unless you press LOCK / HOLD.</p>
+<p class="note">The radio starts in dual watch. A call there, or on the Command Center, opens the Incoming RX window with the station's location. It closes when the call ends, unless you press HOLD.</p>
 </div>
 <div class="card">
 <h2>Keys</h2>
 <dl>
-<dt>MENU</dt><dd>The left key: Menu, Engage, Lock. Keyboard: Enter</dd>
-<dt>BACK</dt><dd>The right key: Back, Quick, A/B, Dismiss. Keyboard: Esc. Hold it in dual watch to return to the Command Center</dd>
+<dt>MENU</dt><dd>The left key (green): Menu, Engage, Hold. Keyboard: Enter</dd>
+<dt>BACK</dt><dd>The right key (red): Back, A/B in dual watch, Close. Keyboard: Esc. Hold it to go Home</dd>
 <dt>▲ ▼</dt><dd>Move, or change channel. Keyboard: arrows</dd>
+<dt>SK1</dt><dd>Scan on / off. Hold it for the Command Center. Keyboard: S, and C for the Command Center</dd>
+<dt>SK2</dt><dd>Dual / single watch. Keyboard: D</dd>
 <dt>1–4</dt><dd>Command Center shortcuts: Radio, Scan, Sat Track, Band Scope</dd>
-<dt>SK2</dt><dd>Dual / single watch</dd>
 <dt>PTT</dt><dd>Hold to transmit. Keyboard: hold Space</dd>
 </dl>
 </div>
@@ -108,7 +109,7 @@ const CH = [
   {n:'TX STATEWIDE',mode:'DMR', f:'442.3250', off:'+5.000', cc:1, ts:2, tg:'3148', tgn:'TEXAS', zone:'LOCAL', rpt:''},
 ];
 const CALLERS = [
-  {cs:'W5NOR', name:'JOHN SMITH', loc:'NORMAN, OK', id:'3140912', rssi:-62},
+  {cs:'W5NOR', name:'JOHN', loc:'NORTH RICHLAND HILLS TX', id:'3148912', rssi:-62},
   {cs:'', name:'', loc:'', id:'3148277', rssi:-88},
 ];
 const SATS = [
@@ -139,7 +140,7 @@ const MENU = [
   {t:'SETTINGS', s:'SYSTEM CONFIG // CODEPLUG & RF', ic:'gear', badge:''},
 ];
 const st = {
-  scr:'cmd', prev:'cmd', dual:true, side:'A', ch:[0, 2], tx:false, scan:false,
+  scr:'radio', prev:'radio', dual:true, side:'A', ch:[0, 2], tx:false, scan:false,
   call:null, held:false, last:{cs:'N5ABC', name:'ROBERT', loc:'OKLAHOMA CITY, OK', id:'3140123', end:-21*60000},
   menu:0, menuOff:0, sat:0, rpt:0, quick:0, toast:'', toastT:0,
   q:{mode:0, pwr:2, slot:0, cc:0, sql:2, zone:0},
@@ -268,6 +269,18 @@ function statusbar() {
   const ox = bx - 3 - pw - 5;
   T('OK', ox, 10, 6, C.ok, 'right'); T('SYS', ox - 15, 10, 6, C.p, 'right');
 }
+// text on up to two lines (split at a space), the largest size both fit at, not below 7
+function T2(s, X, Y, px, col, maxW, gap) {
+  s = String(s);
+  for (let p = px; p >= 7; p--) {
+    font(p);
+    if (x.measureText(s).width <= maxW) { T(s, X, Y, p, col, 'left', maxW); return 1; }
+    const w = s.split(' ');
+    let k = 0; while (k < w.length - 1 && x.measureText(w.slice(0, k + 1).join(' ')).width <= maxW) k++;
+    if (k && x.measureText(w.slice(k).join(' ')).width <= maxW) { T(w.slice(0, k).join(' '), X, Y, p, col, 'left', maxW); T(w.slice(k).join(' '), X, Y + (gap || p + 4), p, col, 'left', maxW); return 2; }
+  }
+  T(s, X, Y, 7, col, 'left', maxW); return 1;
+}
 function titlebar(t, sub, right, rcol) {
   deep(2, 28, 236, 22, 8, [1, 0, 1, 0], C.p);
   chev(8, 34, 9, 2, C.p);
@@ -287,7 +300,7 @@ function toast() {
   T(st.toast, 120, 155, 9, C.a, 'center', 168);
 }
 
-/* ---------- Command Center (the startup screen) ---------- */
+/* ---------- Command Center (SK1 held) ---------- */
 function chanPanel(i, Y, h) {
   const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
   const live = st.call && st.call.side === side, tx = st.tx && act;
@@ -347,7 +360,7 @@ function cmd(t) {
   shortcut(123, 205, 114, 37, 2, 'SCAN', st.scan ? 'ACTIVE: 14' : 'OFF', 'radar');
   shortcut(3, 245, 114, 37, 3, 'SAT TRK', 'PASS: ISS', 'sat');
   shortcut(123, 245, 114, 37, 4, 'SCOPE', '1.2 MHZ', 'scope');
-  softkeys('MENU', 'QUICK');
+  softkeys('MENU', 'BACK');
   if (st.call) rxPopup(t);
 }
 
@@ -360,7 +373,7 @@ function single(t) {
   const c = CH[st.ch[st.side === 'A' ? 0 : 1]], live = st.call, tx = st.tx;
   backdrop(); statusbar();
   zoneLine(tx ? 'TRANSMITTING' : live ? 'RECEIVING' : 'SINGLE WATCH', tx ? C.tx : live ? C.rx : C.d);
-  const col = tx ? C.tx : live ? C.rx : C.p;
+  const col = tx ? C.tx : live ? C.rx : C.a;	// the channel in use, framed in amber
   deep(3, 44, 234, 150, 14, [1, 0, 1, 0], col, 1.5, live ? mix(C.pn, C.rx, .1) : C.pn);
   box(12, 52, 38, 14, 3, [1, 0, 1, 0], C.p); T('CH 0' + (st.ch[0] + 1), 31, 55, 7, C.bg, 'center', 34);
   T(c.n, 56, 55, 8, C.w, 'left', 116);
@@ -371,9 +384,10 @@ function single(t) {
     T('TG ' + c.tg + ' ' + c.tgn, 12, 128, 10, C.w, 'left', 214); T('TS ' + c.ts + '  CC ' + c.cc, 12, 146, 7, C.d);
   } else if (live) {
     T('RECEIVING', 12, 84, 7, C.rx); T('ID ' + live.id, 228, 84, 7, C.d, 'right');
-    T(live.cs || live.id, 12, 96, 24, C.rx, 'left', 214);
-    T(live.cs ? live.name : 'NOT IN DATABASE', 12, 128, 10, live.cs ? C.w : C.d, 'left', 214);
-    T(live.loc, 12, 146, 7, C.d, 'left', 214);
+    T(live.cs || live.id, 12, 94, 22, C.rx, 'left', 214);
+    T(live.cs ? live.name : 'NOT IN DATABASE', 12, 120, 10, live.cs ? C.w : C.d, 'left', 214);
+    if (live.loc) { chev(12, 138, 7, 2, C.a); T2(live.loc, 24, 136, 9, C.w, 204, 12); }
+    else T('LOCATION NOT KNOWN', 12, 140, 7, C.k, 'left', 214);
   } else {
     T('LISTENING', 12, 84, 7, C.p);
     if (c.mode === 'DMR') { T('TS ' + c.ts + '  CC ' + c.cc, 228, 84, 7, C.d, 'right'); T('TG ' + c.tg, 12, 96, 24, C.w, 'left', 214); T(c.tgn, 12, 128, 10, C.p, 'left', 214); }
@@ -400,7 +414,7 @@ function single(t) {
   }
   deep(155, 200, 82, 84, 10, [1, 0, 1, 0], C.d);
   meterBig(196, 242, 26, tx, live, t);
-  softkeys(live ? 'LOG' : 'MENU', 'BACK');
+  softkeys(live ? 'LOG' : 'MENU', '');
 }
 function meterBig(cx, cy, r, tx, live, t) {
   const j = Math.sin(t / 220);
@@ -413,19 +427,19 @@ function meterBig(cx, cy, r, tx, live, t) {
 function dualPane(i, Y, h, t) {
   const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
   const live = st.call && st.call.side === side ? st.call : null, tx = st.tx && act;
-  const col = tx ? C.tx : live ? C.rx : act ? C.p : C.d;
+  const col = tx ? C.tx : live ? C.rx : act ? C.a : C.d;	// the selected side, framed in amber
   deep(3, Y, 234, h, 11, i ? [0, 1, 0, 1] : [1, 0, 1, 0], col, act ? 1.5 : 1, live ? mix(C.pn, C.rx, .1) : act ? C.pn : mix(C.pn, C.bg, .4));
-  tag(10, Y + 7, 16, 14, side, act ? (tx ? C.tx : live ? C.rx : C.p) : null, C.d, act ? C.bg : C.d);
+  tag(10, Y + 7, 16, 14, side, act ? (tx ? C.tx : live ? C.rx : C.a) : null, C.d, act ? C.bg : C.d);
   T('CH 0' + (st.ch[i] + 1), 32, Y + 10, 7, act ? C.p : C.d);
   T(c.n, 76, Y + 10, 7, C.w, 'left', 96);
   tag(184, Y + 7, 44, 14, tx ? 'TX' : live ? 'RX' : 'STBY', tx ? C.tx : live ? C.rx : null, C.d, tx || live ? C.bg : C.d);
   ruler(10, Y + 27, 144);
-  if (live) { T(live.cs || live.id, 10, Y + 36, 16, C.rx, 'left', 146); T(live.cs ? live.name : 'NOT IN DATABASE', 10, Y + 57, 8, C.w, 'left', 146); T(live.loc, 10, Y + 70, 6, C.d, 'left', 146); }
+  if (live) { T(live.cs || live.id, 10, Y + 36, 16, C.rx, 'left', 146); T(live.cs ? live.name : 'NOT IN DATABASE', 10, Y + 57, 8, C.w, 'left', 146); T(live.tgn || (c.tg ? 'TG ' + c.tg : ''), 10, Y + 70, 6, C.d, 'left', 146); }
   else if (c.mode === 'DMR') { T('TG ' + c.tg, 10, Y + 36, 16, act ? C.w : mix(C.w, C.bg, .3), 'left', 146); T(c.tgn, 10, Y + 57, 8, act ? C.p : C.d, 'left', 146); T('TS ' + c.ts + '  CC ' + c.cc, 10, Y + 70, 6, C.d); }
   else { T(c.f.replace(/0+$/, '0'), 10, Y + 36, 16, act ? C.w : mix(C.w, C.bg, .3), 'left', 146); T('PL ' + c.pl, 10, Y + 57, 8, act ? C.p : C.d); T('RPT ' + c.rpt, 10, Y + 70, 6, C.d); }
   ln([[10, Y + 84.5], [154, Y + 84.5]], C.k);
-  T(c.f, 10, Y + 91, 9, act ? C.p : C.d, 'left', 80);
-  T(live && c.tg ? 'TG ' + c.tg : 'PWR H', 154, Y + 92, 7, C.d, 'right');
+  if (live && live.loc) { chev(10, Y + 93, 7, 2, C.a); T(live.loc, 22, Y + 91, 9, C.w, 'left', 210); }	// receiving: the caller's place
+  else { T(c.f, 10, Y + 91, 9, act ? C.p : C.d, 'left', 80); T(live && c.tg ? 'TG ' + c.tg : 'PWR H', 154, Y + 92, 7, C.d, 'right'); }
   const cx = 198, cy = Y + 58, j = Math.sin(t / 220);
   if (tx) { ring(cx, cy, 20, 6, 20, 20, C.tx); T('TX', cx, cy - 4, 9, C.tx, 'center'); }
   else if (live) { const d = live.rssi + Math.round(j * 2); ring(cx, cy, 20, 6, 20, lvl(d), C.rx); T(sunit(d).replace(/\+.*/, ''), cx, cy - 4, 9, C.w, 'center', 26); }
@@ -436,7 +450,7 @@ function dual(t) {
   zoneLine(st.call ? 'DUAL WATCH RX' : 'DUAL WATCH', st.call ? C.rx : C.d);
   dualPane(0, 44, 118, t);
   dualPane(1, 166, 118, t);
-  softkeys('MENU', 'A / B');
+  softkeys('MENU', 'A/B');
   if (st.call) rxPopup(t);
 }
 
@@ -453,31 +467,27 @@ function rxPopup(t) {
   const hw = T('INCOMING RX', X + 22, Y + 9, 8, C.w, 'left', 120);
   T('// ' + c.side + ' [' + ch.mode + ']', X + 26 + hw, Y + 10, 6, C.rx, 'left', 80);
   T(st.held ? '[HELD]' : '[RX]', X + w - 8, Y + 10, 7, st.held ? C.a : C.rx, 'right');
-  // the station
-  box(X + 10, Y + 30, w - 20, 160, 6, [0, 0, 0, 0], mix(C.bg, C.rx, .08), mix(C.rx, C.bg, .4));
-  brackets(X + 14, Y + 34, w - 28, 152, 6, C.rx, 1.2);
-  T(c.cs || c.id, X + w / 2, Y + 40, 26, C.w, 'center', w - 36);
-  T(c.cs ? c.name + ' // ' + c.loc : 'NOT IN DATABASE', X + w / 2, Y + 74, 7, C.p, 'center', w - 36);
-  T('ID: ' + c.id, X + w / 2, Y + 86, 7, C.p, 'center');
-  for (let i = X + 18; i < X + w - 18; i += 4) rect(i, Y + 101, 2, 1, mix(C.rx, C.bg, .5));
-  // the talkgroup and the signal
-  brackets(X + 18, Y + 108, 88, 74, 5, C.d, 1);
-  T('TALKGROUP', X + 62, Y + 114, 6, C.d, 'center');
-  T(ch.tg ? 'TG ' + ch.tg : ch.f.replace(/0+$/, '0'), X + 62, Y + 126, 12, C.w, 'center', 84);
-  T(ch.tgn || 'PL ' + ch.pl, X + 62, Y + 146, 7, C.p, 'center', 84);
-  T(ch.ts ? 'TS' + ch.ts + ' // CC' + ch.cc : '', X + 62, Y + 160, 6, C.d, 'center', 84);
-  ln([[X + 112.5, Y + 110], [X + 112.5, Y + 182]], mix(C.rx, C.bg, .5));
-  const cx = X + 164, cy = Y + 148, d = c.rssi + Math.round(Math.sin(t / 220) * 2);
-  ticks(cx, cy, 27, 30, 135, 405, 12, C.d);
-  ['S1', '3', '5', '7', '9', '+20', '+40'].forEach((s, i) => { const a = (150 + i * 40) * Math.PI / 180; T(s, cx + 37 * Math.cos(a), cy + 37 * Math.sin(a) - 3, 5, C.d, 'center'); });
-  ring(cx, cy, 23, 7, 20, lvl(d), C.rx);
-  T(sunit(d), cx, cy - 8, 8, C.rx, 'center', 34); T(d + ' DBM', cx, cy + 3, 5, C.w, 'center', 34);
-  T('RSSI', cx, cy + 22, 5, C.d, 'center');
-  // its keys
-  deep(X + 10, Y + 200, 98, 26, 7, [1, 0, 1, 0], C.a, 1.4, mix(C.pn, C.a, .14));
-  T(st.held ? '[RELEASE]' : '[LOCK / HOLD]', X + 59, Y + 209, 8, C.a, 'center', 88);
-  deep(X + 116, Y + 200, 98, 26, 7, [0, 1, 0, 1], C.p, 1.4);
-  T('[DISMISS]', X + 165, Y + 209, 8, C.p, 'center', 88);
+  // the station: call sign across the top; name and DMR ID on the left, the S-meter at the right
+  box(X + 10, Y + 30, w - 20, 104, 6, [0, 0, 0, 0], mix(C.bg, C.rx, .08), mix(C.rx, C.bg, .4));
+  brackets(X + 14, Y + 34, w - 28, 96, 6, C.rx, 1.2);
+  T(c.cs || c.id, X + 20, Y + 40, 26, C.rx, 'left', w - 40);
+  const lw = w - 108;
+  if (c.cs) T(c.name, X + 20, Y + 76, 12, C.w, 'left', lw); else T('NOT IN DATABASE', X + 20, Y + 78, 7, C.d, 'left', lw);
+  T('ID ' + c.id, X + 20, Y + 98, 8, C.p, 'left', lw);
+  const cx = X + w - 50, cy = Y + 98, d = c.rssi + Math.round(Math.sin(t / 220) * 2);
+  ticks(cx, cy, 31, 34, 135, 405, 10, C.d);
+  ring(cx, cy, 27, 6, 20, lvl(d), C.rx);
+  T(sunit(d), cx, cy - 9, 10, C.w, 'center', 36); T(d + ' DBM', cx, cy + 4, 5, C.d, 'center', 36);
+  T('SIGNAL', cx, cy + 25, 5, C.d, 'center');
+  // the location, across the whole window
+  chev(X + 14, Y + 146, 7, 2, C.a); T('LOCATION', X + 28, Y + 145, 7, C.a, 'left', 120);
+  if (c.loc) T2(c.loc, X + 14, Y + 160, 14, C.w, w - 28, 19);
+  else T('NOT KNOWN', X + 14, Y + 162, 9, C.k, 'left', w - 28);
+  for (let i = X + 14; i < X + w - 14; i += 4) rect(i, Y + 206, 2, 1, mix(C.rx, C.bg, .5));
+  T('TG', X + 14, Y + 218, 7, C.d, 'left');
+  T(ch.tg ? 'TG ' + ch.tg + ' ' + (ch.tgn || '') : ch.f.replace(/0+$/, '0'), X + w - 14, Y + 216, 9, C.w, 'right', w - 60);
+  T(ch.ts ? 'TS' + ch.ts + ' // CC' + ch.cc : '', X + w - 14, Y + 232, 6, C.d, 'right', w - 60);
+  softkeys(st.held ? 'FREE' : 'HOLD', 'CLOSE');
 }
 
 /* ---------- the main menu ---------- */
@@ -677,6 +687,11 @@ function startCall(side) { st.call = {...CALLERS[side === 'A' ? 0 : 1], side, t0
 function endCall() { if (st.call) { st.last = {...st.call, end: now}; st.call = null; st.held = false; } }
 function popupShown() { return st.call && (st.scr === 'cmd' || (st.scr === 'radio' && st.dual)); }
 function press(k) {
+  // the side keys, on any screen: SK1 scan, SK1 held the Command Center, SK2 single / dual watch; BACK held: Home
+  if (k === 'sk1') { st.scan = !st.scan; flash(st.scan ? 'SCAN ACTIVE' : 'SCAN OFF'); return; }
+  if (k === 'sk1hold') { go('cmd'); return; }
+  if (k === 'sk2') { st.dual = !st.dual; if (st.scr !== 'cmd') go('radio'); flash(st.dual ? 'DUAL WATCH' : 'SINGLE WATCH'); return; }
+  if (k === 'home') { go('radio'); return; }
   if (popupShown()) {
     if (k === 'menu') { st.held = !st.held; flash(st.held ? 'HELD' : 'RELEASED'); }
     else if (k === 'back') endCall();
@@ -685,23 +700,20 @@ function press(k) {
   const n = st.scr;
   if (n === 'cmd') {
     if (k === 'menu') go('menu');
-    else if (k === 'back') go('quick');
+    else if (k === 'back' || k === 'home') go('radio');
     else if (k === 'up' || k === 'down') st.side = st.side === 'A' ? 'B' : 'A';
     else if (k === '1') go('radio');
     else if (k === '2') { st.scan = !st.scan; flash(st.scan ? 'SCAN ACTIVE' : 'SCAN OFF'); }
     else if (k === '3') go('sattrack');
     else if (k === '4') go('scope');
-    else if (k === 'sk2') { st.dual = !st.dual; flash(st.dual ? 'DUAL WATCH' : 'SINGLE WATCH'); }
   } else if (n === 'radio') {
     if (k === 'menu') { if (st.call) flash('LOGGED ' + (st.call.cs || st.call.id)); else go('menu'); }
-    else if (k === 'back') { if (st.call) endCall(); else if (st.dual) st.side = st.side === 'A' ? 'B' : 'A'; else go('cmd'); }
-    else if (k === 'home') go('cmd');
+    else if (k === 'back') { if (st.call) endCall(); else if (st.dual) { st.side = st.side === 'A' ? 'B' : 'A'; flash('TALKING ON ' + st.side); } }
     else if (k === 'up' || k === 'down') { const i = st.side === 'A' ? 0 : 1; st.ch[i] = (st.ch[i] + (k === 'up' ? 1 : CH.length - 1)) % CH.length; }
-    else if (k === 'sk2') { st.dual = !st.dual; flash(st.dual ? 'DUAL WATCH' : 'SINGLE WATCH'); }
   } else if (n === 'menu') {
     if (k === 'up') st.menu = (st.menu + MENU.length - 1) % MENU.length;
     else if (k === 'down') st.menu = (st.menu + 1) % MENU.length;
-    else if (k === 'back') go('cmd');
+    else if (k === 'back') go('radio');
     else if (k === 'menu') { const m = MENU[st.menu]; if (m.go) go(m.go); else flash('NOT IN PREVIEW'); }
   } else if (n === 'satsel') {
     if (k === 'up') st.sat = (st.sat + SATS.length - 1) % SATS.length;
@@ -709,10 +721,10 @@ function press(k) {
     else if (k === 'back') go('menu');
     else if (k === 'menu') go('sattrack');
   } else if (n === 'sattrack') {
-    if (k === 'back') go(st.prev === 'satsel' ? 'satsel' : 'cmd');
+    if (k === 'back') go(st.prev === 'satsel' ? 'satsel' : 'radio');
     else if (k === 'menu') flash('TUNED: DOPPLER LOCK');
   } else if (n === 'scope') {
-    if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'cmd');
+    if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'radio');
     else if (k === 'menu') flash('TUNED 146.520');
   } else if (n === 'rpt') {
     if (k === 'up') st.rpt = (st.rpt + RPTS.length - 1) % RPTS.length;
@@ -722,16 +734,21 @@ function press(k) {
   } else if (n === 'quick') {
     if (k === 'up') st.quick = (st.quick + QF.length - 1) % QF.length;
     else if (k === 'down') st.quick = (st.quick + 1) % QF.length;
-    else if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'cmd');
+    else if (k === 'back') go(st.prev === 'menu' ? 'menu' : 'radio');
     else if (k === 'menu') { const f = QF[st.quick], list = Q[f]; st.q[f] = (st.q[f] + 1) % list.length; }
   }
 }
 function ptt(on) { if (on && (st.scr !== 'radio' && st.scr !== 'cmd')) go('radio'); if (on) endCall(); st.tx = on; document.getElementById('kPtt').classList.toggle('on', on); }
 
-const keyMap = {kMenu:'menu', kUp:'up', kDn:'down', kSk1:'sk1', kSk2:'sk2'};
+const keyMap = {kMenu:'menu', kUp:'up', kDn:'down', kSk2:'sk2'};
+// SK1: a press scans; held 0.6 s, the Command Center
+const S1 = document.getElementById('kSk1'); let s1T = 0, s1Timer = 0;
+S1.addEventListener('pointerdown', () => { s1T = performance.now(); s1Timer = setTimeout(() => { s1T = 0; press('sk1hold'); }, 600); });
+S1.addEventListener('pointerup', () => { clearTimeout(s1Timer); if (s1T) press('sk1'); s1T = 0; });
+S1.addEventListener('pointerleave', () => { clearTimeout(s1Timer); s1T = 0; });
 Object.entries(keyMap).forEach(([id, k]) => document.getElementById(id).addEventListener('click', () => press(k)));
 document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => press(b.dataset.n)));
-// BACK: a press, or held 0.6 s in the radio screens: back to the Command Center
+// BACK: a press, or held 0.6 s: Home (the watch)
 const BK = document.getElementById('kBack'); let bkT = 0, bkTimer = 0;
 BK.addEventListener('pointerdown', () => { bkT = performance.now(); bkTimer = setTimeout(() => { bkT = 0; press('home'); }, 600); });
 BK.addEventListener('pointerup', () => { clearTimeout(bkTimer); if (bkT) press('back'); bkT = 0; });
@@ -741,13 +758,13 @@ P.addEventListener('pointerdown', e => { e.preventDefault(); ptt(true); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => P.addEventListener(ev, () => st.tx && ptt(false)));
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) { if (e.key === ' ') e.preventDefault(); else return; }
-  const m = {ArrowUp:'up', ArrowDown:'down', Enter:'menu', Escape:'back', Backspace:'back', h:'home', 1:'1', 2:'2', 3:'3', 4:'4'}[e.key];
+  const m = {ArrowUp:'up', ArrowDown:'down', Enter:'menu', Escape:'back', Backspace:'back', h:'home', c:'sk1hold', s:'sk1', d:'sk2', 1:'1', 2:'2', 3:'3', 4:'4'}[e.key];
   if (m) { e.preventDefault(); press(m); }
   if (e.key === ' ' && !e.repeat) { e.preventDefault(); ptt(true); }
 });
 addEventListener('keyup', e => { if (e.key === ' ') ptt(false); });
 
-const JUMPS = [['Command Center', () => go('cmd')], ['Single watch', () => { st.dual = false; go('radio'); }], ['Dual watch', () => { st.dual = true; go('radio'); }],
+const JUMPS = [['Dual watch', () => { st.dual = true; go('radio'); }], ['Single watch', () => { st.dual = false; go('radio'); }], ['Command Center', () => go('cmd')],
   ['Main menu', () => go('menu')], ['Sat select', () => go('satsel')], ['Sat track', () => go('sattrack')], ['Band scope', () => go('scope')],
   ['Nearby RPT', () => go('rpt')], ['Quick HUD', () => go('quick')]];
 const jump = document.getElementById('jump');
