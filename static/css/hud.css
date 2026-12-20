@@ -111,3 +111,6 @@ html:root .site-nav .nav-release .nav-release-line { font-size: .9rem; }
 @media (min-width: 761px) { html:root .site-nav .nav-release:not(.nav-count) { margin-left: auto; } }
 html:root .site-nav .nav-count { margin-left: 0; }
 html:root .site-nav .nav-release .nav-release-label, html:root .site-nav .nav-release .nav-release-line { white-space: nowrap; }
+html:root .site-nav .nav-release { padding: 2px 7px; margin-left: 6px; }
+html:root .site-nav .nav-release .nav-release-label { font-size: .55rem; letter-spacing: .08em; }
+html:root .site-nav .nav-release .nav-release-line { font-size: .85rem; }
