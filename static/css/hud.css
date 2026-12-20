@@ -114,3 +114,5 @@ html:root .site-nav .nav-release .nav-release-label, html:root .site-nav .nav-re
 html:root .site-nav .nav-release { padding: 2px 7px; margin-left: 6px; }
 html:root .site-nav .nav-release .nav-release-label { font-size: .55rem; letter-spacing: .08em; }
 html:root .site-nav .nav-release .nav-release-line { font-size: .85rem; }
+/* room for the release and the count beside the tabs on one line */
+@media (min-width: 761px) { html:root .site-nav a { padding-left: 10px; padding-right: 10px; font-size: .84rem; } html:root .site-nav { gap: 2px; } }
