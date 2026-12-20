@@ -107,7 +107,6 @@ STAMP = re.compile(r'(<p class="build-stamp">.*?</a>) · [^<]* · <time datetime
 def stamp_home(text, root, entry):
 	fields = {
 		"version": label(entry["version"]),
-		"top": label(entry["version"]),
 		"size": str(entry["size"]) + " B",
 		"sha256": entry["sha256"],
 	}

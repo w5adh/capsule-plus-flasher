@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 W5ADH
-// The bar at the top of every page with the number of radios flashed with Capsule+, from the install counter
+// Capsule+: the bar at the top of every page with the number of radios flashed with Capsule+, from the install counter
 // (tools/counter; data/site.json counter_url). Nothing shows when the counter can't be reached.
-const ROOT = new URL("../../", import.meta.url);
+const ROOT = new URL("../../", import.meta.url);	// the site root, from static/js
 
 async function show() {
 	const site = await (await fetch(new URL("data/site.json", ROOT))).json();
@@ -35,7 +35,7 @@ async function release() {
 		{ year: "numeric", month: "short", day: "numeric" }) : "";
 	const a = document.createElement("span");	// text only, kept current: no link
 	a.className = "nav-release";
-	a.title = (es ? "La versión más reciente de Capsule+: v" : "The newest Capsule+ release: v") + r.version + (day ? `, ${day}` : "");
+	a.title = (es ? "La versión más reciente de Capsule+: v" : "The newest Capsule+ release: v") + r.version.replace(/^v/, "") + (day ? `, ${day}` : "");
 	const label = document.createElement("span");
 	label.className = "nav-release-label";
 	label.textContent = es ? "Última versión" : "Latest Release";
@@ -44,7 +44,7 @@ async function release() {
 	const line = document.createElement("span");
 	line.className = "nav-release-line";
 	const v = document.createElement("strong");
-	v.textContent = "v" + r.version;
+	v.textContent = "v" + r.version.replace(/^v/, "");
 	line.append(v);
 	if (day) {
 		const d = document.createElement("span");

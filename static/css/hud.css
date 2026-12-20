@@ -98,3 +98,12 @@ a { color: var(--link); }
 .site-nav a[aria-current="page"] { color: var(--gold) !important; background: rgb(255 162 31 / 12%) !important; }
 .home-hero, .page-head { color: var(--text) !important; background: radial-gradient(ellipse at 70% 30%, rgb(63 208 238 / 12%), transparent 60%) !important; }
 .page-head h1 { color: var(--accent) !important; }
+
+/* Capsule+: the install count bar and the newest release in the menu (static/js/counter.js) */
+html:root .capsule-count-bar { background: rgb(10 34 54 / 92%); border-bottom: 1px solid rgb(63 208 238 / 30%); color: var(--muted); font-family: var(--font-display); letter-spacing: .06em; font-size: 12px; }
+html:root .capsule-count-bar strong { color: #ffa21f; }
+html:root .site-nav .nav-release .nav-release-label { color: #ffa21f; }
+html:root .site-nav .nav-release { color: #3fd0ee; font-family: var(--font-display); }
+html:root .site-nav .nav-release { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-left: 10px; padding: 2px 8px; line-height: 1.15; border-left: 1px solid rgb(63 208 238 / 30%); }
+html:root .site-nav .nav-release .nav-release-label { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+html:root .site-nav .nav-release .nav-release-line { font-size: .9rem; }
