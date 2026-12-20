@@ -51,6 +51,12 @@
      "why": "APRS is an amateur radio service; KISS over TCP and the APRS-IS client go with it"
     }
    ]
+  },
+  {
+   "id": "es",
+   "title": "Español",
+   "summary": "Capsule+ with its menus in Spanish.",
+   "off": []
   }
  ]
 }

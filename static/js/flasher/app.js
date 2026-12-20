@@ -152,11 +152,10 @@ const initialState = () => ({
 });
 const S = initialState();
 
-// Custom builds and the flash log
-const API = "https://api.radiofoundry.org/v1/";
-// minimal non-invasive reporting for helping the RadioFoundry project track programming failures; opt out with
-// ?reporting=0
-const FLASH_LOG = false;	// Open25-DM32 site: no flash log is sent to the RadioFoundry backend
+// Custom builds and the flash log. Capsule+ has no backend: the page talks to no build or reporting service, so it
+// sends nothing anywhere (the upstream code that would is kept, unreachable with API empty and FLASH_LOG false)
+const API = "";
+const FLASH_LOG = false;
 
 // A version link (/flash/?version=<tag, full commit hash or branch name>) builds that version instead of the latest release. The tab keeps
 // it for the session, so a reload or a visit to another page doesn't lose it; ?version= (empty) or the banner drops it.
@@ -211,6 +210,7 @@ function versionBanner() {
 }
 
 async function api(method, path, body) {
+	if (!API) throw new ApiError("No build service on this site");
 	const r = await fetch(new URL(path, API), body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method });
 	const j = await r.json().catch(() => ({}));
 	if (!r.ok) throw new ApiError(typeof j.detail === "string" ? j.detail : `HTTP ${r.status}`);
@@ -307,7 +307,7 @@ async function noAnswer(link, { written = null } = {}) {
 }
 
 // One id per use: the custom build requests and the write that follows share it; each write ends the use
-const useId = () => (FLASH_LOG && !S.sim ? (S.useId ||= crypto.randomUUID()) : undefined);
+const useId = () => (FLASH_LOG && API && !S.sim ? (S.useId ||= crypto.randomUUID()) : undefined);
 // The browser's language preferences, for the flash log only (the backend keeps at most 10 tags of 35 characters)
 const browserLanguages = () => (navigator.languages?.length ? [...navigator.languages].slice(0, 5) : (navigator.language ? [navigator.language] : []));
 
@@ -1027,7 +1027,7 @@ async function connectForUpdate(status) {
 // or when the service doesn't answer in time: the update then goes by off= alone
 async function buildRecord(p, r) {
 	const v = p.version || {};
-	if (S.sim || v.preset !== "custom" || v.off === undefined || !p.git) return null;
+	if (!API || S.sim || v.preset !== "custom" || v.off === undefined || !p.git) return null;
 	const q = new URLSearchParams({ board: r.id, git: p.git, off: v.off,
 		options: Object.entries(S.buildOptions || {}).map(([k, x]) => `${k}=${x}`).sort().join(",") });
 	try {
@@ -1262,8 +1262,7 @@ function firmwarePresetPicker(redraw) {
 	const presets = [...new Set(firmwareReleases()
 		.filter((release) => release.variant !== "p25-phase2" || isPhase2Release(release))
 		.map(firmwarePresetId).filter((id) => isStandardPreset(id) || isLanguagePreset(id) || id === S.firmwarePreset))];
-	// Custom builds are DM-32UV builds (tools/build_current.py): the TYT radios take the published image only
-	if (!S.radio.flash.experimental && S.radio.flash.board === "dm32") presets.push("custom");
+	// Capsule+: only the published images (Capsule+ and Español); no Custom, whose builds would be another firmware
 	// an experimental radio with no hosted firmware (Capsule+ DM-1701): only the user's own test file, no preset to pick
 	if (!presets.length) return null;
 	return h("label", { class: "form-row" },
