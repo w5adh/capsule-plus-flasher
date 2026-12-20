@@ -110,3 +110,4 @@ html:root .site-nav .nav-release .nav-release-line { font-size: .9rem; }
 /* the newest release and the install count together at the far right of the top menu */
 @media (min-width: 761px) { html:root .site-nav .nav-release:not(.nav-count) { margin-left: auto; } }
 html:root .site-nav .nav-count { margin-left: 0; }
+html:root .site-nav .nav-release .nav-release-label, html:root .site-nav .nav-release .nav-release-line { white-space: nowrap; }
