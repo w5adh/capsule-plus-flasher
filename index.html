@@ -83,7 +83,9 @@
 .cp-share p { margin: 0 0 14px; color: var(--muted); max-width: 64ch; }
 .cp-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 !important; }
 .cp-btns .btn, .cp-fb .btn { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; text-decoration: none; cursor: pointer; }
-.cp-fb li > div { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cp-fb { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.cp-fb li > div { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; height: 100%; justify-content: space-between; }
+.cp-fb .btn { white-space: nowrap; }
 .cp-fbnote { font-size: .82rem; color: var(--faint); margin: 14px 0 0; }
 @media (max-width: 560px) { .cp-share { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } .cp-device figure:nth-child(2) { margin-top: 0; } }
