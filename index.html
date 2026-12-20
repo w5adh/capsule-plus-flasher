@@ -60,6 +60,32 @@
 .cp-release dd { margin: 0; overflow-wrap: anywhere; }
 .cp-release .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cp-release-name { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
+/* modes: a compact grid, two columns of rows on wide screens, a tick per radio */
+.cp-mkey, .cp-mode { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 4.6rem); gap: 4px; align-items: center; }
+.cp-modes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 4px 18px; }
+.cp-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
+.cp-mkey { padding: 0 10px 4px 12px; font-family: var(--font-display); font-size: .6rem; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
+.cp-mkey span { text-align: center; line-height: 1.2; }
+.cp-mkey small { display: block; color: var(--gold); font-size: .55rem; }
+.cp-mode { padding: 7px 10px 7px 12px; background: rgb(10 34 54 / 72%); border-left: 2px solid rgb(63 208 238 / 45%); }
+.cp-mode b { font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .05em; color: var(--text); }
+.cp-mode .d { display: block; color: var(--muted); font-size: .8rem; line-height: 1.3; }
+.cp-mode .x { font-size: .55rem; letter-spacing: .08em; color: var(--gold); margin-left: 6px; text-transform: uppercase; }
+.cp-mode i { font-style: normal; text-align: center; font-size: 1rem; color: #47f58a; }
+.cp-mode i.n { color: rgb(120 150 170 / 45%); }
+.cp-mode i.s { color: rgb(120 150 170 / 45%); font-size: .7rem; }
+.cp-mnote { font-size: .8rem; color: var(--faint); margin: 12px 0 0; max-width: 90ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* share and feedback */
+.cp-share { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; padding: 22px 24px; background: rgb(10 34 54 / 72%); border: 1px solid rgb(71 245 138 / 40%); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.cp-share .cp-ico { width: 64px; height: 64px; }
+.cp-share h2 { margin: 0 0 6px; }
+.cp-share p { margin: 0 0 14px; color: var(--muted); max-width: 64ch; }
+.cp-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 !important; }
+.cp-btns .btn, .cp-fb .btn { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; text-decoration: none; cursor: pointer; }
+.cp-fb li > div { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cp-fbnote { font-size: .82rem; color: var(--faint); margin: 14px 0 0; }
+@media (max-width: 560px) { .cp-share { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } .cp-device figure:nth-child(2) { margin-top: 0; } }
 </style>
 </head>
@@ -118,6 +144,16 @@
 	</div>
 </section>
 
+<section class="cp-section" id="modes">
+	<div class="wrap">
+		<h2>Modes by radio</h2>
+		<p id="modes-lead">What each radio's Capsule+ firmware can do, read from the firmware this site installs.</p>
+		<div class="cp-modes-wrap" id="modes-list"></div>
+		<p class="cp-mnote"><strong>About mode support.</strong> This shows what is built into each radio's current Capsule+ firmware. It isn't a promise of performance: not every mode has been tested on every radio. Try a mode on your own equipment before you rely on it, and operate only where your license allows.</p>
+		<noscript><p>DM-32UV: FM, DMR with trunking, P25 with trunking, NXDN, airband AM, broadcast FM and APRS.</p></noscript>
+	</div>
+</section>
+
 <section class="cp-section">
 	<div class="wrap">
 		<h2>The screens</h2>
@@ -146,6 +182,29 @@
 			<li class="card"><b>Back up</b><span>Save the radio's firmware, channels and calibration to a file on your computer.</span></li>
 			<li class="card"><b>Install</b><span>The flasher writes Capsule+ and keeps the radio's own voice codec. It never leaves the radio.</span></li>
 		</ol>
+	</div>
+</section>
+
+<section class="cp-section" id="share">
+	<div class="wrap">
+		<div class="cp-share">
+			<span class="cp-ico" style="--fc:#47f58a" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="24" cy="7" r="3.5"/><circle cx="8" cy="16" r="3.5"/><circle cx="24" cy="25" r="3.5"/><path d="M11 14.3l10-5.6M11 17.7l10 5.6"/></svg></span>
+			<div><h2>Share Capsule+</h2><p>Know someone with a DM-32UV? Send them this page. Everything they need to try Capsule+, back up their radio and install it is right here, free.</p>
+			<p class="cp-btns"><button type="button" class="btn primary" data-share>Share this page</button> <button type="button" class="btn" data-copy data-done="Link copied">Copy link</button> <a class="btn" data-mail href="mailto:?subject=Capsule%2B%20firmware%20for%20your%20radio&amp;body=Take%20a%20look%20at%20Capsule%2B%2C%20free%20HUD%20firmware%20for%20the%20Baofeng%20DM-32UV%3A%20">Email a friend</a></p></div>
+		</div>
+	</div>
+</section>
+
+<section class="cp-section" id="feedback">
+	<div class="wrap">
+		<h2>Help shape Capsule+</h2>
+		<p>Capsule+ grows from the reports and ideas of the people who use it. Tell us what works, what doesn't and what you'd like to see next. Every message is read, and the most-requested features go to the top of the list.</p>
+		<ul class="cp-feats cp-fb" role="list">
+			<li><span class="cp-ico" style="--fc:#ff5a4e" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 9a4 4 0 0 1 8 0"/><rect x="10" y="9" width="12" height="15" rx="6"/><path d="M16 13v11M5 14h5M22 14h5M5 22h5M22 22h5M7 7l4 3M25 7l-4 3"/></svg></span><div><div><h3>Report a problem</h3><p>Something not working as it should? Tell us your radio, the Capsule+ version and what happened.</p></div><a class="btn" href="https://github.com/w5adh/capsule-plus/issues/new?title=Problem%3A%20&amp;labels=bug&amp;body=Radio%3A%20DM-32UV%0ACapsule%2B%20version%20%28shown%20on%20the%20startup%20screen%29%3A%0AWhat%20happened%3A%0AWhat%20you%20expected%3A%0ASteps%20to%20reproduce%3A%0A" target="_blank" rel="noopener">Report a problem</a></div></li>
+			<li><span class="cp-ico" style="--fc:#ffa21f" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 22c-3-2-5-5-5-9a9 9 0 0 1 18 0c0 4-2 7-5 9z"/><path d="M12 26h8M13 29h6"/></svg></span><div><div><h3>Suggest a feature</h3><p>Have an idea that would make your radio better? Describe it and how you'd use it.</p></div><a class="btn" href="https://github.com/w5adh/capsule-plus/issues/new?title=Idea%3A%20&amp;labels=enhancement&amp;body=What%20would%20you%20like%20Capsule%2B%20to%20do%3F%0AHow%20would%20you%20use%20it%3F%0A" target="_blank" rel="noopener">Suggest a feature</a></div></li>
+			<li><span class="cp-ico" style="--fc:#3fd0ee" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 7h22v14H15l-6 5v-5H5z"/><path d="M10 12h12M10 16h8"/></svg></span><div><div><h3>Share your feedback</h3><p>Comments, criticism and praise are all welcome. Honest feedback is what makes the next release better.</p></div><a class="btn" href="https://github.com/w5adh/capsule-plus/issues/new?title=Feedback%3A%20&amp;labels=feedback&amp;body=Radio%3A%0AWhat%20you%20like%3A%0AWhat%20could%20be%20better%3A%0A" target="_blank" rel="noopener">Send feedback</a></div></li>
+		</ul>
+		<p class="cp-fbnote">Messages go to the Capsule+ project on GitHub; a free GitHub account is needed to post.</p>
 	</div>
 </section>
 
@@ -185,5 +244,61 @@
 </script>
 <script type="module" src="static/js/pwa.js?v=0847496d78"></script>
 <script type="module" src="static/js/counter.js?v=1"></script>
+<script>
+{
+	// Modes by radio, from the firmware features of the images this site installs (data/releases.json). A radio with
+	// no Capsule+ release yet gets a "soon" column
+	const MODES = [
+		["FM", "FM", "Analog voice, CTCSS and DCS"],
+		["DMR", "DMR", "Tier II talkgroups and contacts", { DMR_TRUNK: "Tier III trunking" }],
+		["P25", "P25", "Phase 1 voice", { P25_TRUNK: "trunking" }],
+		["P25_PHASE2", "P25 Phase 2", "TDMA voice"],
+		["NXDN", "NXDN", "Conventional digital voice"],
+		["YSF", "System Fusion", "C4FM voice"],
+		["DSTAR", "D-STAR", "DV voice", null, "Experimental"],
+		["M17", "M17", "Codec 2 voice", null, "Experimental"],
+		["AM_RX", "Airband AM", "Receive the aircraft band"],
+		["BCAST_FM", "Broadcast FM", "88 to 108 MHz"],
+		["CW", "CW", "Morse receive", null, "Experimental"],
+		["APRS", "APRS", "Position reporting", { APRS_IGATE: "iGate" }],
+		["SATELLITE_TLE", "FM satellites", "Pass tracking, Doppler"],
+	];
+	const RADIOS = [["dm32", "DM-32UV"], ["md380", "MD-380"], ["mduv380", "MD-UV380"]];
+	const box = document.getElementById("modes-list"), lead = document.getElementById("modes-lead");
+	const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+	fetch("data/releases.json", { cache: "no-cache" }).then((r) => r.json()).then(({ releases }) => {
+		const feats = RADIOS.map(([id]) => {
+			const r = releases.find((e) => e.board === id && (e.variant || "full") === "full");
+			return r ? new Set((r.features || "").split(",")) : null;
+		});
+		const rows = MODES.map(([key, name, text, extra, tag]) => {
+			const on = feats.map((f) => f ? f.has(key) : null);
+			const more = Object.entries(extra || {}).filter(([k]) => feats.some((f) => f?.has(k))).map(([, v]) => v);
+			return { name, text: [text, ...more].join(", "), tag, on };
+		}).filter((m) => m.on.some(Boolean));
+		const key = `<div class="cp-mkey" aria-hidden="true"><span></span>` + RADIOS.map(([, n], i) =>
+			`<span>${esc(n)}${feats[i] ? "" : "<small>soon</small>"}</span>`).join("") + `</div>`;
+		const row = (m) => `<li class="cp-mode"><div><b>${esc(m.name)}</b>${m.tag ? `<span class="x">${esc(m.tag)}</span>` : ""}` +
+			`<span class="d">${esc(m.text)}</span></div>` + m.on.map((y, i) => y === null
+				? `<i class="s" title="${esc(RADIOS[i][1])}: in development">·<span class="sr">${esc(RADIOS[i][1])}: in development</span></i>`
+				: `<i class="${y ? "y" : "n"}" title="${esc(RADIOS[i][1])}: ${y ? "yes" : "no"}">${y ? "✓" : "–"}<span class="sr">${esc(RADIOS[i][1])}: ${y ? "yes" : "no"}</span></i>`).join("") + `</li>`;
+		const half = Math.ceil(rows.length / 2);
+		box.innerHTML = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length)
+			.map((c) => `<div>${key}<ul class="cp-modes" role="list">${c.map(row).join("")}</ul></div>`).join("");
+		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n]) => n);
+		lead.textContent = `What each radio's Capsule+ firmware can do, read from the firmware this site installs, so it stays current.` +
+			(soon.length ? ` ${soon.join(" and ")} support is in development.` : "");
+	}).catch(() => { box.innerHTML = ""; });
+}
+{
+	// Share Capsule+: the system's share sheet where there is one, else the link copied
+	const url = new URL("./", location.href).href, title = document.title;
+	const copy = document.querySelector("[data-copy]"), share = document.querySelector("[data-share]"), mail = document.querySelector("[data-mail]");
+	if (mail) mail.href += encodeURIComponent(url);
+	const copied = async () => { try { await navigator.clipboard.writeText(url); const t = copy.textContent; copy.textContent = copy.dataset.done; setTimeout(() => { copy.textContent = t; }, 2000); } catch { prompt("", url); } };
+	copy?.addEventListener("click", copied);
+	share?.addEventListener("click", async () => { if (navigator.share) { try { await navigator.share({ title, url }); } catch {} } else copied(); });
+}
+</script>
 </body>
 </html>
