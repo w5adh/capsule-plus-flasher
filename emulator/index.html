@@ -70,7 +70,7 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 <div class="card">
 <h2>Radio</h2>
 <div class="demo" id="radios"><button class="btn" data-radio="dm32" aria-pressed="true">DM-32UV</button><button class="btn" data-radio="tyt" aria-pressed="false">MD-380 / MD-UV380</button></div>
-<p class="note">The MD-380 and MD-UV380 have a 160 × 128 screen: the same HUD, cut down. Capsule+ for these radios is in development, and the Bubble look is not offered on them.</p>
+<p class="note">The MD-380 and MD-UV380 have a 160 × 128 screen: the same HUD, cut down. Capsule+ for these radios is in development: the HUD and the Bubble look are both shown here for review.</p>
 </div>
 <div class="card">
 <h2>Visual style</h2>
@@ -851,6 +851,7 @@ function bQuick(t) {
 // The same look, cut down: a slim strip, one or two panels, a key bar of 12 pixels. Text no smaller than 6 (Michroma
 // below that runs together on the radio's panel)
 function sStrip() {
+  if (bub()) return sbStrip();
   deep(1, 1, 158, 14, 4, [1, 0, 1, 0], C.d);
   const rxing = st.call && !st.tx, word = st.tx ? 'TX' : rxing ? 'RX' : st.scan ? 'SCAN' : 'IDLE';
   tag(4, 3, 32, 10, word, st.tx ? C.tx : rxing ? C.rx : null, C.p, st.tx || rxing ? C.bg : C.p);
@@ -860,6 +861,7 @@ function sStrip() {
   box(133, 5, 18, 7, 1, [0, 0, 0, 0], null, C.p); rect(151, 7, 1, 3, C.p); rect(135, 7, 11, 3, C.ok);
 }
 function sKeys(l, r) {
+  if (bub()) return sbKeys(l, r);
   const y = 115;
   if (st.toast && now <= st.toastT) { deep(1, y, 158, 12, 4, [1, 0, 1, 0], C.a, 1.2, mix(C.pn, C.a, .3)); T(st.toast, 80, y + 3, 6, C.w, 'center', 150); return; }
   if (l) { deep(1, y, 64, 12, 4, [1, 0, 1, 0], C.a, 1.2); T('[ ' + l + ' ]', 33, y + 3, 6, C.a, 'center', 60); }
@@ -867,6 +869,7 @@ function sKeys(l, r) {
 }
 function sSeg(X, Y, n, lit, col) { for (let i = 0; i < n; i++) rect(X + i * 4, Y, 3, 5, i < lit ? col : C.k); }
 function sPane(i, Y, h) {
+  if (bub()) return sbPane(i, Y, h);
   const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
   const live = st.call && st.call.side === side ? st.call : null, tx = st.tx && act;
   const col = tx ? C.tx : live ? C.rx : act ? C.a : C.d;
@@ -900,7 +903,7 @@ function sPopup(t) {
   ring(138, 52, 14, 4, 16, Math.round(lvl(d) * 16 / 20), C.rx); T(sunit(d).replace(/\+.*/, '+'), 138, 48, 6, C.w, 'center', 22);
   ln([[5, 69.5], [155, 69.5]], C.k);
   chev(5, 74, 5, 2, C.a); T('LOCATION', 16, 73, 6, C.a);
-  if (c.loc) T2(c.loc, 5, 82, 9, C.w, 150, 11); else T('NOT KNOWN', 5, 84, 7, C.k, 'left', 150);
+  if (c.loc) T2(c.loc, 5, 82, bub() ? 7 : 9, C.w, 150, bub() ? 10 : 11); else T('NOT KNOWN', 5, 84, 7, C.k, 'left', 150);
   T(ch.tg ? 'TG ' + ch.tg + ' ' + (ch.tgn || '') : ch.f, 155, 104, 6, C.w, 'right', 150);
   sKeys(st.held ? 'FREE' : 'HOLD', 'CLOSE');
 }
@@ -911,6 +914,7 @@ function sDual(t) {
   if (st.call) sPopup(t);
 }
 function sSingle(t) {
+  if (bub()) return sbSingle(t);
   const c = CH[st.ch[st.side === 'A' ? 0 : 1]], live = st.call, tx = st.tx;
   const col = tx ? C.tx : live ? C.rx : C.a;
   backdrop(); sStrip();
@@ -962,6 +966,7 @@ function sCmd(t) {
   if (st.call) sPopup(t);
 }
 function sMenu() {
+  if (bub()) return sbMenu();
   backdrop(); sStrip();
   deep(1, 17, 158, 11, 4, [1, 0, 1, 0], C.p); chev(4, 20, 5, 2, C.p); T('MAIN MENU', 15, 19, 6, C.w, 'left', 100);
   T((st.menu + 1) + '/' + MENU.length, 155, 19, 6, C.p, 'right', 40);
@@ -978,6 +983,7 @@ function sMenu() {
   sKeys('OK', 'BACK');
 }
 function sQuick() {
+  if (bub()) return sbQuick();
   backdrop(); sStrip();
   const q = st.q, f = QF[st.quick];
   const cells = [['MODE', Q.mode[q.mode]], ['POWER', Q.pw[q.pwr]], ['SLOT', Q.slot[q.slot]], ['COLOR', Q.cc[q.cc]], ['SQL', Q.sql[q.sql]], ['ZONE', Q.zone[q.zone]]];
@@ -1028,6 +1034,96 @@ function sScope(t) {
   T('PK 146.520', 5, 95, 8, C.a, 'left', 100); T('-67 DBM', 155, 96, 6, C.rx, 'right', 50);
   T('145.40', 5, 106, 5, C.d); T('146.60', 155, 106, 5, C.d, 'right');
   sKeys('TUNE', 'BACK');
+}
+
+
+/* ---------- the MD-380 and MD-UV380 in the Bubble look (160 x 128) ---------- */
+function sbStrip() {
+  deep(1, 1, 158, 14, 5, null);
+  const rxing = st.call && !st.tx;
+  path(3, 3, 24, 10, 4);
+  if (st.tx || rxing) { x.fillStyle = st.tx ? C.tx : C.rx; x.fill(); } else { x.strokeStyle = C.w; x.lineWidth = 1; x.stroke(); }
+  T(st.tx ? 'TX' : rxing ? 'RX' : st.scan ? 'SCAN' : 'IDLE', 15, 4, 5, st.tx || rxing ? BP.rxink : C.w, 'center', 22);
+  const ch = CH[st.ch[st.side === 'A' ? 0 : 1]];
+  T(ch.mode, 31, 4, 6, BP.drive ? '#0a84ff' : C.w, 'left', 30);
+  [0, 1, 2, 3].forEach(i => rect(105 + i * 3, 12 - (i + 1) * 2, 2, (i + 1) * 2, i < 3 ? C.w : C.k));
+  path(120, 5, 14, 7, 2); x.strokeStyle = C.w; x.lineWidth = 1; x.stroke(); rect(134, 7, 1, 3, C.w); rect(122, 7, 9, 3, BP.drive ? '#30d158' : C.w);
+  T('84%', 157, 4, 5, C.w, 'right', 22);
+}
+function sbKeys(l, r) {
+  const y = 115;
+  if (st.toast && now <= st.toastT) { path(1, y, 158, 12, 5); x.fillStyle = C.a; x.fill(); T(st.toast, 80, y + 2, 6, BP.ink, 'center', 150); return; }
+  deep(1, y, 158, 12, 5, null);
+  const kc = BP.drive ? (BP.drive === 1 ? '#0a84ff' : '#007aff') : C.w;
+  if (l) T(l, 6, y + 1, 7, kc, 'left', 70);
+  if (r) T(r, 154, y + 1, 7, kc, 'right', 70);
+}
+function sbDots(X, Y, lit, on) { for (let i = 0; i < 8; i++) { path(X + i * 5, Y, 4, 4, 1); x.fillStyle = i < lit ? on : C.k; x.fill(); } }
+function sbPane(i, Y, h) {
+  const c = CH[st.ch[i]], side = i ? 'B' : 'A', act = st.side === side;
+  const live = st.call && st.call.side === side ? st.call : null, tx = st.tx && act, main = live ? C.rx : C.w;
+  deep(1, Y, 158, h, 7, null);
+  // the side's tag down the left, as in Capsule
+  path(4, Y + 3, 14, h - 6, 4);
+  let ink = BP.tag_ink;
+  if (live || tx) { x.fillStyle = live ? C.rx : C.tx; x.fill(); ink = live ? BP.rxink : '#ffffff'; }
+  else { x.fillStyle = BP.tag; x.fill(); x.strokeStyle = BP.tag_line; x.lineWidth = 1.5; path(5, Y + 4, 12, h - 8, 4); x.stroke(); }
+  T(side, 11, Y + h / 2 - 9, 8, ink, 'center', 12);
+  if (act) { x.fillStyle = ink; x.beginPath(); x.moveTo(11, Y + h / 2 + 3); x.lineTo(8, Y + h / 2 + 7); x.lineTo(14, Y + h / 2 + 7); x.fill(); }
+  T('CH ' + (st.ch[i] + 1), 23, Y + 3, 5, C.w, 'left', 30);
+  T(c.zone, 85, Y + 3, 5, C.w, 'center', 60);
+  T(c.mode, 155, Y + 3, 5, main, 'right', 30);
+  T(live ? live.cs || live.id : c.n, 23, Y + 11, 11, main, 'left', 132);
+  T(live ? (live.loc || (live.cs ? live.name : 'NOT IN DATABASE')) : c.mode === 'DMR' ? 'TG ' + c.tg + ' ' + c.tgn : 'PL ' + c.pl + ' ' + c.off, 23, Y + 27, 5, main, 'left', 132);
+  T(c.f.replace(/0+$/, '0'), 23, Y + h - 10, 5, main, 'left', 60);
+  sbDots(115, Y + h - 9, live ? Math.round(lvl(live.rssi) * 8 / 20) : tx ? 8 : 0, tx ? C.tx : live ? C.rx : C.w);
+}
+function sbSingle(t) {
+  const c = CH[st.ch[st.side === 'A' ? 0 : 1]], live = st.call, tx = st.tx, main = live ? C.rx : tx ? C.tx : C.w;
+  backdrop(); sStrip();
+  deep(1, 17, 158, 74, 9, live ? C.rx : tx ? C.tx : null, 2);
+  T('CH ' + (st.ch[st.side === 'A' ? 0 : 1] + 1), 6, 20, 5, C.w, 'left', 30);
+  T(c.zone, 80, 20, 5, C.w, 'center', 70); T('1W', 154, 20, 5, C.a, 'right', 20);
+  if (live) {
+    T(live.cs || live.id, 80, 29, 15, C.rx, 'center', 150);
+    T(live.cs ? live.name : 'NOT IN DATABASE', 80, 52, 6, C.w, 'center', 150);
+    T(live.loc || 'ID ' + live.id, 80, 62, 6, C.w, 'center', 150);
+  } else {
+    T(c.n, 80, 30, 13, main, 'center', 150);
+    T(c.mode === 'DMR' ? 'TG ' + c.tg + ' ' + c.tgn : 'PL ' + c.pl, 80, 51, 6, C.w, 'center', 150);
+    T((c.mode === 'DMR' ? 'TS' + c.ts + ' CC' + c.cc + ' ' : '') + c.f.replace(/0+$/, '0') + ' MHz', 80, 62, 5, C.w, 'center', 150);
+  }
+  sbDots(60, 80, live ? Math.round(lvl(live.rssi) * 8 / 20) : tx ? 8 : 0, tx ? C.tx : live ? C.rx : C.w);
+  const L = st.last, ago = Math.max(0, Math.floor((now - L.end) / 60000));
+  T(L.cs || L.id, 4, 97, 6, BP.heard, 'left', 60); T('TG 3100', 80, 97, 6, BP.heard, 'center', 50); T(ago + 'M AGO', 156, 97, 6, BP.heard, 'right', 40);
+  sKeys('MENU', '');
+}
+function sbMenu() {
+  backdrop(); sStrip();
+  const vis = 4;
+  if (st.menu < st.menuOff) st.menuOff = st.menu;
+  if (st.menu >= st.menuOff + vis) st.menuOff = st.menu - vis + 1;
+  for (let i = 0; i < vis; i++) {
+    const k = st.menuOff + i; if (k >= MENU.length) break;
+    const Y = 17 + i * 24.5, sel = k === st.menu;
+    path(1, Y, 158, 22.5, 7); x.fillStyle = sel ? C.a : C.pn; x.fill();
+    const num = BP.drive && !sel ? ['#30d158', '#ff9f0a', '#0a84ff', '#64d2ff'][k % 4] : sel ? BP.ink : C.w;
+    T(String(k + 1), 7, Y + 5, 9, num, 'left', 16);
+    T(MENU[k].t, 22, Y + 5, 9, sel ? BP.ink : C.w, 'left', 132);
+  }
+  sKeys('OK', 'BACK');
+}
+function sbQuick() {
+  backdrop(); sStrip();
+  const q = st.q, f = QF[st.quick];
+  const cells = [['MODE', Q.mode[q.mode]], ['POWER', Q.pw[q.pwr]], ['SLOT', Q.slot[q.slot]], ['COLOR', Q.cc[q.cc]], ['SQL', Q.sql[q.sql]], ['ZONE', Q.zone[q.zone]]];
+  cells.forEach(([l, v], i) => {
+    const X = 1 + (i % 3) * 53, Y = 17 + Math.floor(i / 3) * 49, sel = QF[i] === f;
+    path(X, Y, 51, 47, 7); x.fillStyle = sel ? C.a : C.pn; x.fill();
+    T((i + 1) + ' ' + l, X + 4, Y + 3, 5, sel ? BP.ink : C.w, 'left', 44);
+    T(v, X + 25, Y + 20, 10, sel ? BP.ink : C.w, 'center', 46);
+  });
+  sKeys('OK', 'BACK');
 }
 
 /* ---------- frame ---------- */
@@ -1142,8 +1238,7 @@ function setRadio(r) {
   cv.width = W; cv.height = H; cv.style.aspectRatio = W + ' / ' + H;
   document.getElementById('model').textContent = r === 'tyt' ? 'MD-380 / MD-UV380' : 'DM-32UV';
   document.querySelectorAll('[data-radio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.radio === r)));
-  sel.disabled = r === 'tyt';
-  setStyle(r === 'tyt' ? 0 : +sel.value);
+  setStyle(+sel.value);
   try { localStorage.setItem('capsule-plus-emu-radio', r); } catch {}
 }
 document.querySelectorAll('[data-radio]').forEach(b => b.addEventListener('click', () => setRadio(b.dataset.radio)));
