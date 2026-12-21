@@ -1277,6 +1277,7 @@
      "P25_TRUNK",
      "REF_TRIM",
      "RX_EXT",
+     "RX_EXT_ON",
      "SCAN",
      "STUB_ENTRY",
      "SUBTONE",
