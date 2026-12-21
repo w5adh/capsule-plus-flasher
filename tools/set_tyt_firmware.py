@@ -18,6 +18,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # the firmware's board: (the site's radio id, its folder under firmware/)
 BOARDS = {"md380": ("md380-uhf", "md380-uhf"), "mduv380": ("mduv390-5w", "uv390")}
+# the build each radio entry installs (radios.json fixed_options); releases before v1.2.2 didn't record it, and the
+# default build is exactly that one, so it is written in when missing
+DEFAULT_OPTIONS = {"md380": {"BAND": "uhf"}, "mduv380": {"POWER": "5w"}}
 
 
 def install(man_path):
@@ -27,6 +30,8 @@ def install(man_path):
 	if m.get("format") != "rfoundry-release/1" or board not in BOARDS:
 		sys.exit("%s: not a release manifest for the MD-380 or MD-UV380" % man_path)
 	radio, folder = BOARDS[board]
+	if not m.get("build_options"):
+		m["build_options"] = dict(DEFAULT_OPTIONS[board])
 	name = m["image"]["file"]
 	with open(os.path.join(os.path.dirname(os.path.abspath(man_path)), name), "rb") as f:
 		image = f.read()
