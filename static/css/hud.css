@@ -102,17 +102,18 @@ a { color: var(--link); }
 /* Capsule+: the install count bar and the newest release in the menu (static/js/counter.js) */
 html:root .capsule-count-bar { background: rgb(10 34 54 / 92%); border-bottom: 1px solid rgb(63 208 238 / 30%); color: var(--muted); font-family: var(--font-display); letter-spacing: .06em; font-size: 12px; }
 html:root .capsule-count-bar strong { color: #ffa21f; }
-html:root .site-nav .nav-release .nav-release-label { color: #ffa21f; }
-html:root .site-nav .nav-release { color: #3fd0ee; font-family: var(--font-display); }
-html:root .site-nav .nav-release { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-left: 10px; padding: 2px 8px; line-height: 1.15; border-left: 1px solid rgb(63 208 238 / 30%); }
-html:root .site-nav .nav-release .nav-release-label { font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
-html:root .site-nav .nav-release .nav-release-line { font-size: .9rem; }
-/* the newest release and the install count together at the far right of the top menu */
-@media (min-width: 761px) { html:root .site-nav .nav-release:not(.nav-count) { margin-left: auto; } }
-html:root .site-nav .nav-count { margin-left: 0; }
-html:root .site-nav .nav-release .nav-release-label, html:root .site-nav .nav-release .nav-release-line { white-space: nowrap; }
-html:root .site-nav .nav-release { padding: 2px 7px; margin-left: 6px; }
-html:root .site-nav .nav-release .nav-release-label { font-size: .55rem; letter-spacing: .08em; }
-html:root .site-nav .nav-release .nav-release-line { font-size: .85rem; }
-/* room for the release and the count beside the tabs on one line */
+/* the newest release and the install count, in their own box at the right of the top menu (on a phone, its own row
+   under the logo, as the menu folds away) */
+html:root .nav-stats { display: flex; align-items: center; }
+html:root .nav-stats:empty { display: none; }
+html:root .nav-release { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 2px 7px; margin-left: 6px; line-height: 1.15; border-left: 1px solid rgb(63 208 238 / 30%); color: #3fd0ee; font-family: var(--font-display); }
+html:root .nav-release .nav-release-label { color: #ffa21f; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; }
+html:root .nav-release .nav-release-line { font-size: .85rem; }
+html:root .nav-release .nav-release-label, html:root .nav-release .nav-release-line { white-space: nowrap; }
+/* desktop: one line, its contents centred in the banner (a wrapped empty row used to leave space below them) */
+@media (min-width: 761px) { html:root .header-row { flex-wrap: nowrap; row-gap: 0; } html:root .site-nav { min-width: 0; } }
+@media (max-width: 760px) {
+	html:root .nav-stats { order: 3; flex-basis: 100%; justify-content: center; }
+	html:root .nav-stats .nav-release:first-child { border-left: 0; margin-left: 0; }
+}
 @media (min-width: 761px) { html:root .site-nav a { padding-left: 10px; padding-right: 10px; font-size: .84rem; } html:root .site-nav { gap: 2px; } }

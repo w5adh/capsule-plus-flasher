@@ -29,9 +29,7 @@ async function count(nav) {
 
 // The newest release in the top menu, after the tabs: its number and the day it was built (data/releases.json, the
 // firmware sync's), as text
-async function release() {
-	const nav = document.getElementById("site-nav");
-	if (!nav) return;
+async function release(nav) {
 	const { releases } = await (await fetch(new URL("data/releases.json", ROOT), { cache: "no-cache" })).json();
 	const r = releases.find((x) => x.board === "dm32" && x.variant === "full") || releases[0];
 	if (!r?.version) return;
@@ -61,9 +59,14 @@ async function release() {
 	nav.append(a);
 }
 
-// the release first, then the count after it, so the count is the last thing on the right
+// the release first, then the count after it, so the count is the last thing on the right. They sit in their own box
+// beside the menu, not in it, so a phone shows them under the logo when the menu is folded away
 (async () => {
-	const nav = document.getElementById("site-nav");
-	await release().catch(() => {});
-	if (nav) await count(nav).catch(() => {});
+	const menu = document.getElementById("site-nav");
+	if (!menu) return;
+	const box = document.createElement("div");
+	box.className = "nav-stats";
+	menu.after(box);
+	await release(box).catch(() => {});
+	await count(box).catch(() => {});
 })();
