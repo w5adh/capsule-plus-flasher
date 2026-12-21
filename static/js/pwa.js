@@ -8,18 +8,8 @@ import { t } from "./flasher/dom.js?v=c16ffd9bbf";
 
 const root = document.body.dataset.root || "./";
 
-// The installed app opens on the English home page. An install made while its start page was an editor (codeplug/, the
-// Spanish one, or en/codeplug/) keeps that start page until the browser takes the new manifest: such a launch moves on
-// to the home page, once per window, so the editor stays reachable from the menu
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-let launched = true;
-try {
-	launched = sessionStorage.getItem("capsule-launched") === "1";
-	sessionStorage.setItem("capsule-launched", "1");
-} catch { /* no storage: never move */ }
-if (standalone && !launched && !/\/en\/(index\.html)?$/.test(location.pathname)) {
-	location.replace(new URL("en/", new URL(root, location.href)).href);
-}
+// The installed app opens on the home page (the manifest's start_url). Capsule+ has no en/ pages, so nothing moves a
+// launch elsewhere: the Capsule site's "move to en/" step sent a home-screen launch here to a missing page.
 if ("serviceWorker" in navigator && window.isSecureContext && !location.host.endsWith("androidplatform.net")) {
 	navigator.serviceWorker.register(root + "sw.js").catch(() => {});
 	let reloaded = false;

@@ -2,7 +2,7 @@
  "name": "Capsule+ Flasher",
  "short_name": "Capsule+",
  "description": "Flash Capsule+ firmware on the DM-32UV and edit codeplugs in the browser.",
- "id": "codeplug/",
+ "id": "capsule-plus/",
  "start_url": "./",
  "lang": "en",
  "scope": "./",

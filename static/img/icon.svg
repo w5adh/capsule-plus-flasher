@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 30 964 964"><defs><clipPath id="h"><path d="M512.0 30.0L929.4 271.0L929.4 753.0L512.0 994.0L94.6 753.0L94.6 271.0Z"/></clipPath></defs><path d="M512.0 30.0L929.4 271.0L929.4 753.0L512.0 994.0L94.6 753.0L94.6 271.0Z" fill="#f2601f"/><g clip-path="url(#h)"><g fill="#cb4a18"><path d="M30 1060V490L271 370V490L512 370V490L753 370V490L994 370V490V1060Z"/><rect x="690" y="250" width="60" height="250"/><rect x="678" y="230" width="84" height="30" rx="5"/><rect x="222.8" y="270" width="44" height="130"/></g></g><path d="M541.4 205.3A120 120 0 0 1 541.4 365.9" fill="none" stroke="#ffd9a8" stroke-width="44" stroke-linecap="round" opacity="1"/><path d="M363.0 365.9A120 120 0 0 1 363.0 205.3" fill="none" stroke="#ffd9a8" stroke-width="44" stroke-linecap="round" opacity="1"/><rect x="433.8" y="193.39999999999998" width="36.800000000000004" height="310.8" rx="18.400000000000002" fill="#fff3dc"/><rect x="553.4" y="441.3" width="46.0" height="74.0" rx="13.799999999999999" fill="#fff3dc"/><rect x="397" y="482" width="230" height="370" rx="46.0" fill="#fff3dc"/><rect x="436.1" y="519.0" width="151.8" height="88.8" rx="11.5" fill="#3b1709"/><rect x="447.6" y="531.95" width="128.8" height="62.900000000000006" rx="6.8999999999999995" fill="#ffb347"/><rect x="436.1" y="652.2" width="151.8" height="14.8" rx="7.4" fill="#3b1709"/><rect x="436.1" y="689.2" width="151.8" height="14.8" rx="7.4" fill="#3b1709"/><rect x="436.1" y="726.2" width="151.8" height="14.8" rx="7.4" fill="#3b1709"/><circle cx="512.0" cy="800.2" r="23.0" fill="#3b1709"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Capsule+ app icon: the Capsule radio in the Capsule+ HUD colors, inside the start-up screen's ring -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#0d2d48"/><stop offset="1" stop-color="#040d18"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="none" stroke-linecap="round">
+    <!-- tick ring -->
+    <circle cx="256" cy="256" r="178" stroke="#3fd0ee" stroke-width="10" stroke-dasharray="3 15.6" opacity=".55"/>
+    <!-- amber arc and cyan ring, as on the radio's start-up screen -->
+    <circle cx="256" cy="256" r="156" stroke="#12384c" stroke-width="20"/>
+    <path d="M 127.6 333.5 A 150 150 0 1 1 384.4 333.5" stroke="#ffa21f" stroke-width="20" transform="rotate(0 256 256)" pathLength="100" stroke-dasharray="70 100"/>
+    <circle cx="256" cy="256" r="132" stroke="#3fd0ee" stroke-width="4"/>
+  </g>
+  <circle cx="256" cy="256" r="126" fill="#061422"/>
+  <!-- the radio: amber antenna, a pill body with a bright edge, the top filled, two grille lines -->
+  <rect x="210" y="122" width="18" height="74" rx="9" fill="#ffa21f"/>
+  <rect x="200" y="166" width="112" height="210" rx="56" fill="#0a2236" stroke="#9bf1ff" stroke-width="11"/>
+  <path d="M 205.5 222 A 50.5 50.5 0 0 1 306.5 222 L 306.5 262 L 205.5 262 Z" fill="#3fd0ee"/>
+  <rect x="226" y="296" width="60" height="10" rx="5" fill="#3fd0ee"/>
+  <rect x="226" y="318" width="60" height="10" rx="5" fill="#3fd0ee"/>
+  <!-- the plus -->
+  <g fill="#ffa21f"><rect x="338" y="352" width="56" height="16" rx="5"/><rect x="358" y="332" width="16" height="56" rx="5"/></g>
+</svg>
