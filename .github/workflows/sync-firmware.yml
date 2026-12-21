@@ -58,6 +58,9 @@ jobs:
           HAVE=$(cat data/w5adh-release.txt 2>/dev/null || true)
           if [ "${{ github.event.inputs.force }}" = "true" ]; then HAVE=; fi
           echo "tag=$([ -n "$TAG" ] && [ "$TAG" != "$HAVE" ] && echo "$TAG" || true)" >> "$GITHUB_OUTPUT"
+          # the day it was published, for the site's "Latest Release" (the manifests carry no build time)
+          WHEN=$(jq -r --arg t "$TAG" '[.[] | select(.tag_name == $t)][0].published_at // "" | if . == "" then "" else fromdateiso8601 end' "$RUNNER_TEMP/releases.json")
+          echo "time=$WHEN" >> "$GITHUB_OUTPUT"
           echo "newest: ${TAG:-none}, on the site: ${HAVE:-none}"
 
       - name: Install the DM-32UV image
@@ -65,6 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.latest.outputs.tag }}
+          RELEASE_TIME: ${{ steps.latest.outputs.time }}
         run: |
           set -eu
           FW="$RUNNER_TEMP/dm32"; mkdir -p "$FW"; cd "$FW"
@@ -85,6 +89,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.latest.outputs.tag }}
+          RELEASE_TIME: ${{ steps.latest.outputs.time }}
         run: |
           set -eu
           FW="$RUNNER_TEMP/tyt"; mkdir -p "$FW"; cd "$FW"

@@ -57,7 +57,7 @@ def install(man_path):
 	version = m["version"]
 	label = "v" + version.lstrip("v")
 	entry = {"board": radio, "variant": "full", "version": version, "name": "Capsule+ " + label,
-		 "git": m.get("git"), "git_time": m.get("git_time"), "features": m.get("features", ""), "off": m.get("off"),
+		 "git": m.get("git"), "git_time": m.get("git_time") or int(os.environ.get("RELEASE_TIME") or 0) or None, "features": m.get("features", ""), "off": m.get("off"),
 		 "image": "firmware/%s/%s" % (folder, name), "manifest": "firmware/%s/%s.json" % (folder, base),
 		 "size": len(image), "sha256": sha}
 	return radio, entry

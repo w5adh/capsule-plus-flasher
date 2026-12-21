@@ -46,7 +46,7 @@ def read_release(man_path):
 	base = name[:-len(".bin")]
 	# The same entry shape as site/rfoundrysite/build.py release_list().
 	entry = {"board": "dm32", "variant": m.get("variant", "full"), "version": m["version"], "name": "Capsule+ " + label(m["version"]), "git": m.get("git"),
-		 "git_time": m.get("git_time"), "features": m.get("features", ""), "off": m.get("off"),
+		 "git_time": m.get("git_time") or int(os.environ.get("RELEASE_TIME") or 0) or None, "features": m.get("features", ""), "off": m.get("off"),
 		 "image": "firmware/dm32/" + name, "manifest": "firmware/dm32/%s.json" % base,
 		 "size": len(image), "sha256": sha}
 	return entry, m, image
