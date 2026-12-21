@@ -7,10 +7,13 @@ Baofeng DM-32UV and English; installs Capsule+ images synced from https://github
 screen previews, its emulator build and the install counter removed; the Capsule+ emulator added (emulator/). Every
 file keeps its SPDX header. The notices of the sites it comes from follow unchanged.
 
-Firmware image (firmware/dm32/)
-  Capsule+ for the Baofeng DM-32UV: Capsule+'s own code (MIT, W5ADH) built on RadioFoundry (MIT, The RadioFoundry
-  Authors, https://github.com/radiofoundry/radiofoundry), with the Michroma typeface (SIL OFL 1.1). Third-party parts
-  under their own licenses: firmware/LICENSES/. Source: https://github.com/w5adh/capsule-plus
+Firmware images (firmware/dm32/, firmware/md380-uhf/, firmware/uv390/)
+  Capsule+ for the Baofeng DM-32UV, TYT MD-380 and TYT MD-UV380: GPL-3.0-or-later as a whole (from v1.3). Capsule+'s
+  own code (W5ADH); System Fusion, D-STAR, M17 and other parts from Capsule by lyra XE1POC and Henri Lavikainen
+  OH6HL (GPL-3.0-or-later); Codec 2 by David Rowe (LGPL-2.1); built on RadioFoundry (MIT, The RadioFoundry Authors,
+  https://github.com/radiofoundry/radiofoundry); the Michroma and Saira typefaces (SIL OFL 1.1). Third-party parts
+  under their own licenses: firmware/LICENSES/. Who wrote what: NOTICE in https://github.com/w5adh/capsule-plus
+  Source: https://github.com/w5adh/capsule-plus
   The image does not contain the AMBE codec.
 
 ------------------------------------------------------------------------------------------------------------------------

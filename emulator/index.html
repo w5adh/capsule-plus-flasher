@@ -5,50 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capsule+ emulator</title>
 <meta name="claude:search" content="An interactive emulator previewing the Capsule+ tactical HUD interface for a handheld DMR radio. Start in the Command Center, open the radio's single and dual watch screens, watch an incoming call pop up, and browse the main menu, satellite tracker, band scope, nearby repeaters and Quick HUD. Cut-corner panels in cyan and amber set in the Michroma font, like a cockpit display.">
+<link rel="icon" href="../favicon.ico?v=cp1" sizes="any">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../static/css/tokens.css?v=c5918d4d68">
+<link rel="stylesheet" href="../static/css/site.css?v=6276ed067d">
+<link rel="stylesheet" href="../static/css/hud.css?v=fe346d4f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Saira+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#04080f;--ink:#dfe9f2;--dim:#7d8c9c;--line:#1a2633;--acc:#3FD0EE;--amb:#FFA21F}
+:root{color-scheme:dark;--e-bg:#04080f;--e-ink:#dfe9f2;--e-dim:#7d8c9c;--e-line:#1a2633;--e-acc:#3FD0EE;--e-amb:#FFA21F}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 30% 20%,#0b1a2b 0,#04080f 60%) fixed;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,.mi{font-family:Michroma,sans-serif;font-weight:400}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#0b1a2b 0,#04080f 60%) fixed;color:var(--e-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
+.emu h1,.emu h2,.emu .mi{font-family:Michroma,sans-serif;font-weight:400}
+.emu button{font:inherit;color:inherit;cursor:pointer}
+.emu button:focus-visible{outline:2px solid var(--e-acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-root="../" data-home="../">
+<a class="skip" href="#emu-main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../index.html">Capsule+</a>
+		<div class="header-tools">
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		</div>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../index.html">Home</a><a href="../flash/index.html">Flasher</a><a href="../codeplug/index.html">Codeplug editor</a><a href="../emulator/index.html" aria-current="page">Emulator</a><a href="../satellite/index.html">Satellites</a>
+		</nav>
+	</div>
+</header>
+<div class="emu">
 <style>
-header{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;letter-spacing:.02em}
-header p{margin:8px 0 0;color:var(--dim);max-width:64ch}
-main{max-width:1100px;margin:0 auto;padding:16px 20px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;justify-content:center}
-.radio{flex:none;width:min(560px,100%);background:linear-gradient(160deg,#2a2d33,#121418 55%,#0b0c0f);border-radius:38px 38px 30px 30px;padding:26px 26px 22px;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff22,inset 0 -2px 0 #0008;position:relative}
-.bezel{background:#000;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px #2b2f36,inset 0 4px 14px #000}
-canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;max-height:70vh;object-fit:contain;image-rendering:pixelated;border-radius:3px}
-.brand{display:flex;justify-content:space-between;align-items:center;color:#8a929e;font-size:11px;letter-spacing:.18em;margin:14px 6px 12px}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.k{background:linear-gradient(#2b2e34,#1a1c20);border:1px solid #3a3e46;border-radius:12px;min-height:50px;font-family:Michroma,sans-serif;font-size:12px;letter-spacing:.06em;color:#c9d2dc;box-shadow:0 3px 0 #08090b;transition:transform .05s}
-.k:active,.k.on{transform:translateY(2px);box-shadow:0 1px 0 #08090b}
-.k.wide{grid-column:span 2}
-.k.ptt{grid-column:1/-1;background:linear-gradient(#3a1c1c,#241111);border-color:#5a2a2a;color:#ffb3a6}
-.side{flex:1 1 300px;max-width:420px}
-.side h2{font-size:15px;letter-spacing:.06em;margin:0 0 12px}
-.card{border:1px solid var(--line);background:#07101acc;border-radius:14px;padding:18px;margin-bottom:18px}
-.demo{display:flex;flex-wrap:wrap;gap:8px}
-.btn[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
-.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #24405a;background:#0c1c2c;font-size:14px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
-dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3px}dd{margin:0;color:var(--dim)}
-.note{font-size:13px;color:var(--dim);margin:10px 0 0}
+.emu-head{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
+.emu h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;letter-spacing:.02em}
+.emu-head p{margin:8px 0 0;color:var(--e-dim);max-width:64ch}
+.emu-main{max-width:1100px;margin:0 auto;padding:16px 20px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;justify-content:center}
+.emu .radio{flex:none;width:min(560px,100%);background:linear-gradient(160deg,#2a2d33,#121418 55%,#0b0c0f);border-radius:38px 38px 30px 30px;padding:26px 26px 22px;box-shadow:0 30px 60px #0009,inset 0 1px 0 #ffffff22,inset 0 -2px 0 #0008;position:relative}
+.emu .bezel{background:#000;border-radius:14px;padding:14px;box-shadow:inset 0 0 0 2px #2b2f36,inset 0 4px 14px #000}
+.emu canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;max-height:70vh;object-fit:contain;image-rendering:pixelated;border-radius:3px}
+.emu .brand{display:flex;justify-content:space-between;align-items:center;color:#8a929e;font-size:11px;letter-spacing:.18em;margin:14px 6px 12px}
+.emu .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.emu .k{background:linear-gradient(#2b2e34,#1a1c20);border:1px solid #3a3e46;border-radius:12px;min-height:50px;font-family:Michroma,sans-serif;font-size:12px;letter-spacing:.06em;color:#c9d2dc;box-shadow:0 3px 0 #08090b;transition:transform .05s}
+.emu .k:active,.emu .k.on{transform:translateY(2px);box-shadow:0 1px 0 #08090b}
+.emu .k.wide{grid-column:span 2}
+.emu .k.ptt{grid-column:1/-1;background:linear-gradient(#3a1c1c,#241111);border-color:#5a2a2a;color:#ffb3a6}
+.emu .side{flex:1 1 300px;max-width:420px}
+.emu .side h2{font-size:15px;letter-spacing:.06em;margin:0 0 12px}
+.emu .card{border:1px solid var(--e-line);background:#07101acc;border-radius:14px;padding:18px;margin-bottom:18px}
+.emu .demo{display:flex;flex-wrap:wrap;gap:8px}
+.emu .btn[aria-pressed="true"]{border-color:var(--e-acc);color:var(--e-acc)}
+.emu .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #24405a;background:#0c1c2c;font-size:14px}
+.emu dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.emu dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--e-acc);padding-top:3px}dd{margin:0;color:var(--e-dim)}
+.emu .note{font-size:13px;color:var(--e-dim);margin:10px 0 0}
 </style>
-<header>
-<p style="margin:0 0 10px"><a href="../index.html" style="color:#7fe3f7">&larr; Capsule+ Flasher</a></p>
+<header class="emu-head">
 <h1>Capsule+</h1>
 <p>Tactical HUD interface for the DM-32UV, drawn at the radio's 240 × 320 resolution in Michroma, and its cut-down version for the MD-380 and MD-UV380's 160 × 128 screen. Stations, satellites, repeaters and signal levels are sample data.</p>
 </header>
-<main>
+<main class="emu-main" id="emu-main">
 <section class="radio" aria-label="Emulated radio">
 <div class="bezel"><canvas id="scr" width="240" height="320" aria-label="Radio screen"></canvas></div>
 <div class="brand mi"><span id="model">DM-32UV</span><span>CAPSULE+</span></div>
@@ -105,6 +122,15 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 </div>
 </aside>
 </main>
+</div>
+<script>
+{
+	const nav = document.getElementById("site-nav"), tog = document.querySelector(".nav-toggle");
+	tog.addEventListener("click", () => { const o = nav.classList.toggle("open"); tog.setAttribute("aria-expanded", String(o)); });
+}
+</script>
+<script type="module" src="../static/js/pwa.js?v=0847496d78"></script>
+<script type="module" src="../static/js/counter.js?v=2"></script>
 
 <script>
 {
