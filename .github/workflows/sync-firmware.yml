@@ -80,6 +80,28 @@ jobs:
             cp "$RUNNER_TEMP/shots/capsule-plus-screen-programming.png" static/img/screens/240x320i10x5/stub_entry.png
           fi
 
+      - name: Install the MD-380 and MD-UV380 images
+        if: steps.latest.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -eu
+          FW="$RUNNER_TEMP/tyt"; mkdir -p "$FW"; cd "$FW"
+          # releases before v1.1 carry no TYT images
+          if gh release download "$TAG" --repo "$FIRMWARE_REPO" --pattern SHA256SUMS \
+              --pattern "capsule-plus-md380-*" --pattern "capsule-plus-mduv380-*"; then
+            sha256sum -c --ignore-missing SHA256SUMS
+            cd "$GITHUB_WORKSPACE"
+            python3 tools/set_tyt_firmware.py "$FW"/capsule-plus-md380-*.json "$FW"/capsule-plus-mduv380-*.json
+          fi
+          cd "$GITHUB_WORKSPACE"
+          if gh release download "$TAG" --repo "$FIRMWARE_REPO" --pattern "capsule-plus-screen-*-160x128.png" --dir "$RUNNER_TEMP/shots160"; then
+            mkdir -p static/img/screens/160x128
+            cp "$RUNNER_TEMP/shots160/capsule-plus-screen-boot-160x128.png" static/img/screens/160x128/boot.png
+            cp "$RUNNER_TEMP/shots160/capsule-plus-screen-programming-160x128.png" static/img/screens/160x128/stub_entry.png
+          fi
+
       - name: Commit
         if: steps.latest.outputs.tag != ''
         run: |
