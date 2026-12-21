@@ -4,13 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Capsule+ emulator</title>
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../favicon.ico?v=cp1" sizes="any">
-<link rel="icon" href="../static/img/icon.svg?v=cp1" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../static/img/capsule-plus-touch.png?v=cp1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Capsule+">
 <meta name="claude:search" content="An interactive emulator previewing the Capsule+ tactical HUD interface for a handheld DMR radio. Start in the Command Center, open the radio's single and dual watch screens, watch an incoming call pop up, and browse the main menu, satellite tracker, band scope, nearby repeaters and Quick HUD. Cut-corner panels in cyan and amber set in the Michroma font, like a cockpit display.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -115,12 +108,21 @@ dt{font-family:Michroma,sans-serif;font-size:11px;color:var(--acc);padding-top:3
 
 <script>
 {
-const C = { bg:'#061422', pn:'#0A2236', p:'#3FD0EE', b:'#9BF1FF', d:'#4A97AF', k:'#12384C', w:'#EAFBFF', a:'#FFA21F', ad:'#3A2408', rx:'#47F58A', rxd:'#0B2E1C', tx:'#FF4D5E', ok:'#47F58A' };
+const C = { bg:'#061422', pn:'#0A2236', p:'#3FD0EE', b:'#9BF1FF', d:'#4A97AF', k:'#12384C', w:'#EAFBFF', a:'#FFA21F', ad:'#3A2408', rx:'#47F58A', rxd:'#0B2E1C', tx:'#FF4D5E', ok:'#47F58A', gr:'#0A1C2C' };
 const C0 = {...C};	// the HUD's colors
 // Visual style (Settings > Display on the radio): 0 the HUD, 1..17 Capsule's Bubble schemes, with the firmware's
 // own palettes (bubble_ui.inc cu_pal). sel_line / box_line '#000000': none
 const STYLES = ['HUD', 'Charcoal', 'Tan', 'Olive', 'Navy', 'Dark', 'Purple', 'Blue', 'Gray', 'Green', 'Light Blue',
-  'Red White Blue', 'Oklahoma', 'Matrix', 'Redline', 'Mono', 'Drive Night', 'Drive Day'];
+  'Red White Blue', 'Oklahoma', 'Matrix', 'Redline', 'Mono', 'Drive Night', 'Drive Day',
+  'HUD Amber', 'HUD Night Vision', 'HUD Red Alert', 'HUD Ice', 'HUD Violet'];
+// the HUD in other colours (18..22, after the Bubble schemes): the firmware's hud_palette sets
+const HPAL = {
+18:{bg:'#100a02',pn:'#241606',p:'#ffaa28',b:'#ffd68c',d:'#be8232',k:'#5a3810',w:'#fff0d7',a:'#29d8ec',ad:'#08303a',rx:'#4cff8a',rxd:'#0e3422',tx:'#ff4d5e',ok:'#4cff8a',gr:'#1e1406'},
+19:{bg:'#020c04',pn:'#061e0a',p:'#5aff6e',b:'#beffbe',d:'#3caa50',k:'#12461a',w:'#dcffdc',a:'#ffd63c',ad:'#3a3008',rx:'#e6ff78',rxd:'#28340a',tx:'#ff5a46',ok:'#e6ff78',gr:'#08180a'},
+20:{bg:'#0e0203',pn:'#220608',p:'#ff3c3c',b:'#ff968c',d:'#b43c3c',k:'#501214',w:'#ffdcd7',a:'#ff6e3c',ad:'#3a1408',rx:'#ffd23c',rxd:'#3a2e08',tx:'#ffffff',ok:'#ffd23c',gr:'#1c0608'},
+21:{bg:'#060a10',pn:'#121a26',p:'#c8e6ff',b:'#f0faff',d:'#82a0be',k:'#32465f',w:'#ffffff',a:'#78c8ff',ad:'#102a40',rx:'#4cff8a',rxd:'#0e3422',tx:'#ff4d5e',ok:'#4cff8a',gr:'#101824'},
+22:{bg:'#0c0414',pn:'#1e0a30',p:'#c86eff',b:'#ebbeff',d:'#965abe',k:'#461c64',w:'#faebff',a:'#ff50be',ad:'#3a0a2c',rx:'#4cff8a',rxd:'#0e3422',tx:'#ff4d5e',ok:'#4cff8a',gr:'#1a0a28'},
+};
 const BPAL = {
 1:{bg:'#000000',box:'#3a3a39',tan:'#c9bf9f',ink:'#23231f',dim:'#a39d88',line:'#69665a',sel:'#c9bf9f',edit:'#e8a028',heard:'#c9bf9f',tag:'#000000',tag_line:'#c9bf9f',tag_ink:'#c9bf9f',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
 2:{bg:'#000000',box:'#c9bf9f',tan:'#3a3a39',ink:'#c9bf9f',dim:'#787260',line:'#969078',sel:'#3a3a39',edit:'#e8a028',heard:'#c9bf9f',tag:'#c9bf9f',tag_line:'#3a3a39',tag_ink:'#3a3a39',rx:'#22a322',rxink:'#23231f',tx:'#ff2a1f',sel_line:'#000000',box_line:'#000000',drive:0},
@@ -141,10 +143,11 @@ const BPAL = {
 17:{bg:'#ececf2',box:'#ffffff',tan:'#141418',ink:'#ffffff',dim:'#6c6c74',line:'#c8c8d0',sel:'#007aff',edit:'#f08700',heard:'#141418',tag:'#007aff',tag_line:'#007aff',tag_ink:'#ffffff',rx:'#28aa4b',rxink:'#ffffff',tx:'#ff3b30',sel_line:'#000000',box_line:'#d6d6de',drive:2},
 };
 let style = 0, BP = null;
-function bub() { return style > 0; }
+function bub() { return style > 0 && style <= 17; }
 function setStyle(n) {
-  style = n; BP = n ? BPAL[n] : null;
+  style = n; BP = n >= 1 && n <= 17 ? BPAL[n] : null;
   Object.assign(C, C0);
+  if (HPAL[n]) Object.assign(C, HPAL[n]);
   if (BP) Object.assign(C, { bg: BP.bg, pn: BP.box, p: BP.tan, b: BP.tan, d: BP.dim, k: BP.line, w: BP.tan, a: BP.sel, ad: BP.box,
     rx: BP.rx, rxd: BP.box, tx: BP.tx, ok: BP.rx });
   try { localStorage.setItem('capsule-plus-emu-style', String(n)); } catch {}
@@ -316,8 +319,8 @@ function icon(k, X, Y, col) {
 function backdrop() {
   if (bub()) { rect(0, 0, W, H, C.bg); return; }
   rect(0, 0, W, H, C.bg);
-  for (let i = 0; i < W; i += 20) rect(i, 0, 1, H, '#0A1C2C');
-  for (let j = 0; j < H; j += 20) rect(0, j, W, 1, '#0A1C2C');
+  for (let i = 0; i < W; i += 20) rect(i, 0, 1, H, C.gr);
+  for (let j = 0; j < H; j += 20) rect(0, j, W, 1, C.gr);
 }
 function statusbar() {
   if (bub()) return bStrip();
@@ -1235,8 +1238,8 @@ const JUMPS = [['Dual watch', () => { st.dual = true; go('radio'); }], ['Single 
   ['Main menu', () => go('menu')], ['Sat select', () => go('satsel')], ['Sat track', () => go('sattrack')], ['Band scope', () => go('scope')],
   ['Nearby RPT', () => go('rpt')], ['Quick HUD', () => go('quick')]];
 const sel = document.getElementById('style');
-STYLES.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = i ? 'Bubble: ' + n : 'HUD (default)'; sel.appendChild(o); });
-{ let saved = 0; try { saved = +localStorage.getItem('capsule-plus-emu-style') || 0; } catch {} if (!(saved >= 0 && saved < STYLES.length)) saved = 0; sel.value = saved; setStyle(saved); }
+STYLES.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = !i ? 'HUD (default)' : i <= 17 ? 'Bubble: ' + n : n; sel.appendChild(o); });
+{ let saved = 0; try { saved = +localStorage.getItem('capsule-plus-emu-style') || 0; } catch {} { const q = new URLSearchParams(location.search).get('style'); if (q !== null) saved = +q; } if (!(saved >= 0 && saved < STYLES.length)) saved = 0; sel.value = saved; setStyle(saved); }
 sel.addEventListener('change', () => setStyle(+sel.value));
 // the radio: its screen size, and the HUD only on the small one
 function setRadio(r) {
