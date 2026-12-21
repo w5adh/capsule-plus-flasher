@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck radio report · Capsule+ Flasher</title>
+<link rel="icon" href="../favicon.ico?v=cp1" sizes="any">
+<link rel="icon" href="../static/img/icon.svg?v=cp1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../static/img/capsule-plus-touch.png?v=cp1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capsule+">
+<meta name="description" content="Web flasher and codeplug editor (CPS) for the Baofeng DM-32UV running the Open25-DM32 firmware (P25 / NXDN).">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Capsule+ Flasher">
+<meta property="og:title" content="Install and Back Up · Capsule+ Flasher">
+<meta property="og:description" content="Web flasher and codeplug editor (CPS) for the Baofeng DM-32UV running the Open25-DM32 firmware (P25 / NXDN).">
+<meta property="og:url" content="https://w5adh.github.io/capsule-plus-flasher/flash/">
+<meta property="og:locale" content="en_US">
+<meta name="generator" content="site/build_dm32.py (Capsule+ site generator) e89121e9">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../static/css/tokens.css?v=c5918d4d68">
+<link rel="stylesheet" href="../static/css/site.css?v=6276ed067d">
+<link rel="stylesheet" href="../static/css/station.css?v=38feb0b1f5">
+<link rel="stylesheet" href="../static/css/bubble.css?v=30">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>.stuck{max-width:760px}.stuck ol{line-height:1.6}.stuck pre{white-space:pre-wrap;word-break:break-all;max-height:420px;overflow:auto;padding:12px;border:1px solid var(--line,#2a4a5a);font-size:12px}.stuck .acts{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#st{min-height:1.5em}</style>
+<link rel="stylesheet" href="../static/css/hud.css?v=fe346d4f">
+</head>
+<body class="page-flash" data-root="../" data-home="../" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand" href="../index.html">Capsule+</a>
+		<div class="header-tools">
+			
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		</div>
+		<nav id="site-nav" class="site-nav" aria-label="Main">
+			<a href="../index.html">Home</a><a href="../flash/index.html">Flasher</a><a href="../codeplug/index.html">Codeplug editor</a><a href="../emulator/index.html">Emulator</a><a href="../satellite/index.html" aria-current="page">Satellites</a>
+		</nav>
+	</div>
+</header>
+<main id="main"><section class="wrap stuck">
+<h1>Stuck radio report</h1>
+<p>Use this when Capsule+ stops changing channels or won't switch off, but the menus still work. It records where each part of the firmware is stuck, so the bug can be found.</p>
+<ol>
+<li>Leave the radio as it is. Don't pull the battery.</li>
+<li>Plug in the programming cable and press <b>Make report</b>. Pick the radio's port.</li>
+<li>The radio restarts by itself after a few seconds. Leave the cable in until the report shows below.</li>
+<li>Press <b>Copy report</b> or <b>Download report</b> and send it to W5ADH.</li>
+</ol>
+<div class="acts">
+<button class="btn" id="go" type="button">[ Make report ]</button>
+<button class="btn" id="copy" type="button" disabled>[ Copy report ]</button>
+<button class="btn" id="dl" type="button" disabled>[ Download report ]</button>
+</div>
+<p id="st" role="status"></p>
+<pre id="out" hidden></pre>
+<p class="note">Nothing is sent anywhere by this page. The restart only ends the stuck state: your channels and settings stay as they are.</p>
+</section></main>
+<script type="module" src="../static/js/site.js?v=20261118r1"></script>
+<script type="module" src="./stuck.js?v=1"></script>
+<script type="module" src="../static/js/pwa.js?v=0847496d78"></script>
+</body></html>
