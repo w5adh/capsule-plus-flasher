@@ -106,7 +106,7 @@ body{margin:0;background:radial-gradient(ellipse at 30% 20%,#0b1a2b 0,#04080f 60
 <button class="btn" id="dEnd">End call</button>
 </div>
 <div class="demo" style="margin-top:8px"><button class="btn" id="dPass">ISS pass: last 40 seconds</button><button class="btn" id="dPass2">ISS pass: restart</button></div>
-<p class="note">The radio starts in dual watch. A call there, or on the Command Center, opens the Incoming RX window with the station's location. It closes when the call ends, unless you press HOLD.</p>
+<p class="note">The radio starts in dual watch. A call there, and only there, opens the Incoming RX window with the station's location. It closes when the call ends, unless you press HOLD.</p>
 </div>
 <div class="card">
 <h2>Keys</h2>
@@ -1181,7 +1181,7 @@ function flash(s) { st.toast = s; st.toastT = now + 1300; }
 function go(s) { st.prev = st.scr; st.scr = s; }
 function startCall(side) { st.call = {...CALLERS[side === 'A' ? 0 : 1], side, t0: now}; st.held = false; if (st.scr !== 'radio' && st.scr !== 'cmd') go('radio'); }
 function endCall() { if (st.call) { st.last = {...st.call, end: now}; st.call = null; st.held = false; } }
-function popupShown() { return st.call && (st.scr === 'cmd' || (st.scr === 'radio' && st.dual)); }
+function popupShown() { return st.call && st.scr === 'radio' && st.dual; }	// dual watch only, as the radio
 function press(k) {
   // the side keys, on any screen: SK1 scan, SK1 held the Command Center, SK2 single / dual watch; BACK held: Home
   if (k === 'sk1') { st.scan = !st.scan; flash(st.scan ? 'SCAN ACTIVE' : 'SCAN OFF'); return; }
