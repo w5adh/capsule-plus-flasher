@@ -111,7 +111,13 @@ html:root .nav-release .nav-release-label { color: #ffa21f; font-size: .55rem; l
 html:root .nav-release .nav-release-line { font-size: .85rem; }
 html:root .nav-release .nav-release-label, html:root .nav-release .nav-release-line { white-space: nowrap; }
 /* desktop: one line, its contents centred in the banner (a wrapped empty row used to leave space below them) */
-@media (min-width: 761px) { html:root .header-row { flex-wrap: nowrap; row-gap: 0; } html:root .site-nav { min-width: 0; } }
+@media (min-width: 761px) {
+	html:root .header-row { flex-wrap: nowrap; row-gap: 0; column-gap: clamp(10px, 2vw, 24px); }
+	html:root .nav-stats { flex: none; }
+	html:root .nav-stats .nav-release:first-child { margin-left: 0; }
+}
+/* narrower desktops: smaller tabs so the release and the count still fit beside them */
+@media (min-width: 761px) and (max-width: 1180px) { html:root .site-nav a { padding-left: 7px; padding-right: 7px; font-size: .78rem; } }
 @media (max-width: 760px) {
 	html:root .nav-stats { order: 3; flex-basis: 100%; justify-content: center; }
 	html:root .nav-stats .nav-release:first-child { border-left: 0; margin-left: 0; }
