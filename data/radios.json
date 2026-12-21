@@ -635,7 +635,7 @@
    "variant_pattern": null,
    "variant_check": null,
    "support": "FM, DMR, P25 and NXDN voice both ways, CTCSS/DCS, APRS both ways, GPS data, the hotspot and each split duplex half worked on air with the earlier patch-series base; this image boots on the radio and is not tested on air yet. P25 trunking follows Phase 1 calls. This image has receive-only P25 trunking. AES-256 on DMR (Settings > Privacy), P25 and NXDN; untested with other makers' radios. Open: FM deviation at 12.5 kHz and an outdoor GPS fix. The P25 Phase 2 preset adds experimental TDMA reception on P25T channels; RF interoperability remains unverified.",
-   "image": "static/img/radios/dm32.svg",
+   "image": "static/img/radios/dm32.svg?v=cp2",
    "frame_image": "static/img/radios/dm32-frame.svg",
    "frame_geometry": {
     "viewbox": [
@@ -1000,7 +1000,7 @@
    "variants": [],
    "variant_pattern": null,
    "variant_check": null,
-   "image": "static/img/radios/md380.svg",
+   "image": "static/img/radios/md380.svg?v=cp2",
    "frame_image": "static/img/radios/md380-frame.svg",
    "frame_geometry": {
     "viewbox": [
@@ -1146,7 +1146,7 @@
    "name": "TYT MD-UV380 / MD-UV390 (5 W)",
    "also": [],
    "status": "testing",
-   "image": "static/img/radios/mduv390.svg",
+   "image": "static/img/radios/mduv390.svg?v=cp2",
    "flash": {
     "backend": "anyroad-dfu",
     "board": "mduv380",
