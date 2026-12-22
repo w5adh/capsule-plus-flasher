@@ -65,22 +65,23 @@
 .cp-release dd { margin: 0; overflow-wrap: anywhere; }
 .cp-release .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cp-release-name { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
-/* modes: a compact grid, two columns of rows on wide screens, a tick per radio */
-.cp-mkey, .cp-mode { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 4.4rem) repeat(2, 5.6rem); gap: 4px; align-items: center; }
-.cp-modes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 760px), 1fr)); gap: 4px 18px; }
-@media (max-width: 560px) { .cp-mkey, .cp-mode { grid-template-columns: minmax(0, 1fr) repeat(3, 2.7rem) repeat(2, 3.4rem); } .cp-mkey small { white-space: normal; } .cp-mkey { font-size: .5rem; } }
-.cp-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
-.cp-mkey { padding: 0 10px 4px 12px; font-family: var(--font-display); font-size: .6rem; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
-.cp-mkey span { text-align: center; line-height: 1.2; white-space: nowrap; }
-.cp-dev { margin: 4px 0 0; font-family: var(--font-display); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
-.cp-mkey small { display: block; color: var(--gold); font-size: .44rem; letter-spacing: 0; }
-.cp-mode { padding: 7px 10px 7px 12px; background: rgb(10 34 54 / 72%); border-left: 2px solid rgb(63 208 238 / 45%); }
-.cp-mode b { font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .05em; color: var(--text); }
+/* modes: one table, a header row of radios, a tick per radio; the radios in development grouped under one label */
+.cp-modes-wrap { --mc: 5.6rem; overflow-x: auto; }
+.cp-mkey, .cp-mode { display: grid; grid-template-columns: minmax(12rem, 1fr) repeat(var(--n, 5), var(--mc)); align-items: center; }
+.cp-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cp-mkey { padding: 0 0 8px 12px; row-gap: 6px; font-family: var(--font-display); font-size: .64rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.cp-mkey > span { text-align: center; white-space: nowrap; align-self: end; }
+.cp-mkey .grp { grid-row: 1; font-size: .52rem; letter-spacing: .12em; color: var(--gold); text-align: center; white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid rgb(255 162 31 / 55%); margin: 0 6px; }
+.cp-mkey .nm { grid-row: 2; }
+.cp-mkey .nm.dev { color: var(--faint); }
+.cp-mode { padding: 7px 0 7px 12px; background: rgb(10 34 54 / 72%); border-left: 2px solid rgb(63 208 238 / 45%); }
+.cp-mode b { font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .05em; color: var(--text); white-space: nowrap; }
 .cp-mode .d { display: block; color: var(--muted); font-size: .8rem; line-height: 1.3; }
 .cp-mode .x { font-size: .55rem; letter-spacing: .08em; color: var(--gold); margin-left: 6px; text-transform: uppercase; }
-.cp-mode i { font-style: normal; text-align: center; font-size: 1rem; color: #47f58a; }
+.cp-mode i { font-style: normal; text-align: center; font-size: 1rem; color: #47f58a; align-self: stretch; display: grid; place-items: center; }
 .cp-mode i.n { color: rgb(120 150 170 / 45%); }
-.cp-mode i.s { color: rgb(120 150 170 / 45%); font-size: .7rem; }
+.cp-mode i.s { color: rgb(255 162 31 / 55%); font-size: 1.1rem; background: rgb(255 162 31 / 5%); }
+@media (max-width: 640px) { .cp-modes-wrap { --mc: 2.9rem; } .cp-mkey, .cp-mode { grid-template-columns: minmax(6rem, 1fr) repeat(var(--n, 5), var(--mc)); } .cp-mkey { font-size: .44rem; letter-spacing: 0; padding-left: 8px; } .cp-mkey .grp { font-size: .42rem; letter-spacing: .02em; margin: 0 2px; } .cp-mode { padding-left: 8px; } .cp-mode b { font-size: .74rem; } .cp-mode .d { font-size: .72rem; } .cp-mode .x { display: block; margin: 0; } }
 .cp-mnote { font-size: .8rem; color: var(--faint); margin: 12px 0 0; max-width: 90ch; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* share and feedback */
@@ -165,7 +166,7 @@
 		<h2>Modes by radio</h2>
 		<p id="modes-lead">What each radio's Capsule+ firmware can do, read from the firmware this site installs.</p>
 		<div class="cp-modes-wrap" id="modes-list"></div>
-		<p class="cp-mnote"><strong>About mode support.</strong> This shows what is built into each radio's current Capsule+ firmware. It isn't a promise of performance: not every mode has been tested on every radio. Try a mode on your own equipment before you rely on it, and operate only where your license allows.</p>
+		<p class="cp-mnote" style="margin-top:16px"><strong>About mode support.</strong> This shows what is built into each radio's current Capsule+ firmware. It isn't a promise of performance: not every mode has been tested on every radio. Try a mode on your own equipment before you rely on it, and operate only where your license allows.</p>
 		<noscript><p>DM-32UV: FM, DMR with trunking, P25 with trunking, NXDN, airband AM, broadcast FM and APRS.</p></noscript>
 	</div>
 </section>
@@ -297,15 +298,18 @@
 			const more = Object.entries(extra || {}).filter(([k]) => feats.some((f) => f?.has(k))).map(([, v]) => v);
 			return { name, text: [text, ...more].join(", "), tag, on };
 		}).filter((m) => m.on.some(Boolean));
-		const key = `<div class="cp-mkey" aria-hidden="true"><span></span>` + RADIOS.map(([, n], i) =>
-			`<span>${esc(n)}${!feats[i] ? "<small>in development</small>" : PRE.has(RADIOS[i][0]) ? "<small>pre-release</small>" : ""}</span>`).join("") + `</div>`;
+		// one header: the radios' names on one line; the ones in development (no release yet) under one amber label
+		const dev = RADIOS.map((_, i) => !feats[i]);
+		const firstDev = dev.indexOf(true), nDev = dev.filter(Boolean).length;
+		const key = `<div class="cp-mkey" aria-hidden="true"><span class="nm" style="grid-column:1"></span>` +
+			RADIOS.map(([, n], i) => `<span class="nm${dev[i] ? " dev" : ""}" style="grid-column:${i + 2}">${esc(n)}${PRE.has(RADIOS[i][0]) && !dev[i] ? "*" : ""}</span>`).join("") +
+			(nDev ? `<span class="grp" style="grid-column:${firstDev + 2} / span ${nDev}">In development</span>` : "") + `</div>`;
 		const row = (m) => `<li class="cp-mode"><div><b>${esc(m.name)}</b>${m.tag ? `<span class="x">${esc(m.tag)}</span>` : ""}` +
 			`<span class="d">${esc(m.text)}</span></div>` + m.on.map((y, i) => y === null
 				? `<i class="s" title="${esc(RADIOS[i][1])}: in development">·<span class="sr">${esc(RADIOS[i][1])}: in development</span></i>`
 				: `<i class="${y ? "y" : "n"}" title="${esc(RADIOS[i][1])}: ${y ? "yes" : "no"}">${y ? "✓" : "–"}<span class="sr">${esc(RADIOS[i][1])}: ${y ? "yes" : "no"}</span></i>`).join("") + `</li>`;
-		const half = Math.ceil(rows.length / 2);
-		box.innerHTML = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length)
-			.map((c) => `<div>${key}<ul class="cp-modes" role="list">${c.map(row).join("")}</ul></div>`).join("");
+		box.style.setProperty("--n", RADIOS.length);
+		box.innerHTML = key + `<ul class="cp-modes" role="list">${rows.map(row).join("")}</ul>`;
 		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n, full]) => full || n);
 		const pre = RADIOS.filter(([id], i) => feats[i] && PRE.has(id)).map(([, n]) => n);
 		lead.textContent = `What each radio's Capsule+ firmware can do, read from the firmware this site installs, so it stays current.` +
