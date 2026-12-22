@@ -55,6 +55,11 @@
 .cp-section { padding: clamp(28px, 5vw, 52px) 0; }
 .cp-section h2 { font-size: clamp(1.1rem, 2vw, 1.4rem); margin: 0 0 6px; }
 .cp-section > .wrap > p { color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
+.cp-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.cp-style { margin: 0; padding: 6px; background: #000; border: 1px solid var(--border); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.cp-style img { display: block; width: 100%; height: auto; }
+.cp-style figcaption { font-family: var(--font-display); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 7px 2px 2px; }
+.cp-style figcaption span { display: block; font-family: inherit; color: var(--faint); font-size: .54rem; margin-top: 2px; }
 .cp-shots { display: grid; grid-template-columns: repeat(10, minmax(84px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .cp-shot { margin: 0; }
 .cp-shot img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
@@ -163,6 +168,23 @@
 		<li data-on="site" style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="17"/><path d="M12 27h8M16 23v4"/><path d="M11 14l3 3 6-6"/></svg></span><div><h3>Install from your browser</h3><p>Install, back up and edit the codeplug from this site. Nothing leaves your computer, and the site sends nothing anywhere.</p></div></li>
 		<li data-on="site" style="--fc:#ffa21f"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26"/><rect x="12" y="7" width="8" height="8"/><path d="M13 19h6M13 23h6"/></svg></span><div><h3>Try it first</h3><p>Every screen in the web emulator, before you install anything.</p></div></li>
 		</ul>
+	</div>
+</section>
+
+<section class="cp-section" id="bubble">
+	<div class="wrap">
+		<h2>Every Capsule style, on Capsule+</h2>
+		<p>All 17 of the original Capsule's Bubble color schemes come with Capsule+, from Charcoal and Tan to Matrix, Oklahoma and Drive Day/Night. Pick one under Settings › Display › Visual style, and every Capsule+ screen follows it, the Incoming RX window and Command Center included. These are pictures from the firmware itself.</p>
+		<div class="cp-styles">
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/charcoal.png" alt="Capsule+ Dual watch in the Charcoal style" width="240" height="320" loading="lazy"><figcaption>Charcoal<span>Dual watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/tan.png" alt="Capsule+ Main menu in the Tan style" width="240" height="320" loading="lazy"><figcaption>Tan<span>Main menu</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/navy.png" alt="Capsule+ Incoming RX in the Navy style" width="240" height="320" loading="lazy"><figcaption>Navy<span>Incoming RX</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/matrix.png" alt="Capsule+ Dual watch in the Matrix style" width="240" height="320" loading="lazy"><figcaption>Matrix<span>Dual watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/oklahoma.png" alt="Capsule+ Single watch in the Oklahoma style" width="240" height="320" loading="lazy"><figcaption>Oklahoma<span>Single watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/redline.png" alt="Capsule+ Main menu in the Redline style" width="240" height="320" loading="lazy"><figcaption>Redline<span>Main menu</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/drivenight.png" alt="Capsule+ Incoming RX in the Drive Night style" width="240" height="320" loading="lazy"><figcaption>Drive Night<span>Incoming RX</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/styles/driveday.png" alt="Capsule+ Dual watch in the Drive Day style" width="240" height="320" loading="lazy"><figcaption>Drive Day<span>Dual watch</span></figcaption></figure>
+		</div>
 	</div>
 </section>
 
