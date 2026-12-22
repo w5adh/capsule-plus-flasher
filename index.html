@@ -68,12 +68,14 @@
 .cp-release .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cp-release-name { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
 /* modes: a compact grid, two columns of rows on wide screens, a tick per radio */
-.cp-mkey, .cp-mode { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 5.4rem); gap: 4px; align-items: center; }
-.cp-modes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 4px 18px; }
+.cp-mkey, .cp-mode { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, 4.6rem); gap: 4px; align-items: center; }
+.cp-modes-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 4px 18px; }
+@media (max-width: 560px) { .cp-mkey, .cp-mode { grid-template-columns: minmax(0, 1fr) repeat(5, 2.9rem); } .cp-mkey { font-size: .5rem; } }
 .cp-modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; }
 .cp-mkey { padding: 0 10px 4px 12px; font-family: var(--font-display); font-size: .6rem; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
 .cp-mkey span { text-align: center; line-height: 1.2; white-space: nowrap; }
-.cp-mkey small { display: block; color: var(--gold); font-size: .55rem; }
+.cp-dev { margin: 4px 0 0; font-family: var(--font-display); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.cp-mkey small { display: block; color: var(--gold); font-size: .5rem; white-space: normal; }
 .cp-mode { padding: 7px 10px 7px 12px; background: rgb(10 34 54 / 72%); border-left: 2px solid rgb(63 208 238 / 45%); }
 .cp-mode b { font-family: var(--font-display); font-weight: 400; font-size: .82rem; letter-spacing: .05em; color: var(--text); }
 .cp-mode .d { display: block; color: var(--muted); font-size: .8rem; line-height: 1.3; }
@@ -117,6 +119,7 @@
 	<div class="wrap cp-grid">
 		<div>
 			<span class="cp-tag">DM-32UV · MD-380 · MD-UV380</span>
+			<p class="cp-dev">In development: Baofeng DM-1701 and Baofeng DM-36</p>
 			<h1 class="cp-title">Capsule+</h1>
 			<div class="cp-notice" role="note"><strong>Update to v1.3.4</strong> It includes the fix for a freeze in v1.3 and v1.3.1: after you changed the visual style, the radio could stop changing channels and ignore the power knob. If yours froze, pull the battery once, install v1.3.4, then pick your visual style again.</div>
 			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV, TYT MD-380 and TYT MD-UV380: dual watch on the home screen, a pop-up window with the location of every incoming call, a Command Center, a satellite tracker and a band scope. Install it from this page over your programming cable. Nothing leaves your computer.</p>
@@ -280,7 +283,9 @@
 		["SATELLITE_TLE", "FM satellites", "Pass tracking, Doppler"],
 	];
 	// the site's radio ids, as data/releases.json names them
-	const RADIOS = [["dm32", "DM-32UV"], ["md380-uhf", "MD-380"], ["mduv390-5w", "MD-UV380"]];
+	// the last two have no release yet: their column reads "in development"
+	const RADIOS = [["dm32", "DM-32UV"], ["md380-uhf", "MD-380"], ["mduv390-5w", "MD-UV380"],
+		["dm1701", "DM-1701", "Baofeng DM-1701"], ["dm36", "DM-36", "Baofeng DM-36"]];
 	const PRE = new Set();	// radios still marked pre-release (none)
 	const box = document.getElementById("modes-list"), lead = document.getElementById("modes-lead");
 	const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -295,7 +300,7 @@
 			return { name, text: [text, ...more].join(", "), tag, on };
 		}).filter((m) => m.on.some(Boolean));
 		const key = `<div class="cp-mkey" aria-hidden="true"><span></span>` + RADIOS.map(([, n], i) =>
-			`<span>${esc(n)}${!feats[i] ? "<small>soon</small>" : PRE.has(RADIOS[i][0]) ? "<small>pre-release</small>" : ""}</span>`).join("") + `</div>`;
+			`<span>${esc(n)}${!feats[i] ? "<small>in development</small>" : PRE.has(RADIOS[i][0]) ? "<small>pre-release</small>" : ""}</span>`).join("") + `</div>`;
 		const row = (m) => `<li class="cp-mode"><div><b>${esc(m.name)}</b>${m.tag ? `<span class="x">${esc(m.tag)}</span>` : ""}` +
 			`<span class="d">${esc(m.text)}</span></div>` + m.on.map((y, i) => y === null
 				? `<i class="s" title="${esc(RADIOS[i][1])}: in development">·<span class="sr">${esc(RADIOS[i][1])}: in development</span></i>`
@@ -303,11 +308,11 @@
 		const half = Math.ceil(rows.length / 2);
 		box.innerHTML = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length)
 			.map((c) => `<div>${key}<ul class="cp-modes" role="list">${c.map(row).join("")}</ul></div>`).join("");
-		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n]) => n);
+		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n, full]) => full || n);
 		const pre = RADIOS.filter(([id], i) => feats[i] && PRE.has(id)).map(([, n]) => n);
 		lead.textContent = `What each radio's Capsule+ firmware can do, read from the firmware this site installs, so it stays current.` +
 			(pre.length ? ` The ${pre.join(" and ")} builds are pre-release: built in, but not yet fully tested on a radio.` : "") +
-			(soon.length ? ` ${soon.join(" and ")} support is in development.` : "");
+			(soon.length ? ` Support for the ${soon.join(" and ")} is in development.` : "");
 	}).catch(() => { box.innerHTML = ""; });
 }
 {
