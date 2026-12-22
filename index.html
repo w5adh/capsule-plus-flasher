@@ -33,11 +33,9 @@
 .cp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 12px; }
 .cp-actions .btn { min-height: 46px; display: inline-flex; align-items: center; padding: 0 20px; text-decoration: none; }
 .cp-note { font-size: .88rem; color: var(--faint); }
-.cp-device { display: flex; gap: 16px; justify-content: center; align-items: flex-start; }
+.cp-device { display: flex; gap: 16px; justify-content: center; align-items: center; }
 .cp-device figure { margin: 0; padding: 10px; background: #000; border: 1px solid var(--border); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
 .cp-device img { display: block; width: min(240px, 38vw); height: auto; image-rendering: pixelated; }
-.cp-device figure:nth-child(2) { margin-top: 48px; }
-.cp-device figure:nth-child(2) img { width: min(200px, 32vw); }
 .cp-latest { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
 .cp-latest b { font-family: var(--font-display); font-weight: 400; color: var(--accent, #3fd0ee); font-size: 1.05rem; letter-spacing: .06em; }
 .cp-latest a { font-size: .82rem; color: var(--muted); }
@@ -97,7 +95,7 @@
 .cp-fb .btn { white-space: nowrap; }
 .cp-fbnote { font-size: .82rem; color: var(--faint); margin: 14px 0 0; }
 @media (max-width: 560px) { .cp-share { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } .cp-device figure:nth-child(2) { margin-top: 0; } }
+@media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body data-root="./" data-home="./">
