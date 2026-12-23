@@ -60,6 +60,7 @@
 .cp-style img { display: block; width: 100%; height: auto; }
 .cp-style figcaption { font-family: var(--font-display); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 7px 2px 2px; }
 .cp-style figcaption span { display: block; font-family: inherit; color: var(--faint); font-size: .54rem; margin-top: 2px; }
+@media (max-width: 760px) { .cp-styles { grid-template-columns: repeat(8, minmax(104px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px; } }
 .cp-shots { display: grid; grid-template-columns: repeat(10, minmax(84px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .cp-shot { margin: 0; }
 .cp-shot img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
