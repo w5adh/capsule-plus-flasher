@@ -780,7 +780,7 @@
    ],
    "kind": "handheld",
    "order": 2,
-   "status": "testing",
+   "status": "supported",
    "bands": "400-480 MHz or 136-174 MHz (one band per radio)",
    "power": "1 / 5 W",
    "gallery": "160x128",
@@ -1145,7 +1145,7 @@
    "id": "mduv390-5w",
    "name": "TYT MD-UV380 / MD-UV390 (5 W)",
    "also": [],
-   "status": "testing",
+   "status": "supported",
    "image": "static/img/radios/mduv390.svg?v=cp2",
    "flash": {
     "backend": "anyroad-dfu",
