@@ -2,18 +2,18 @@
   "format": "rfoundry-release/1",
   "board": "md380",
   "board_name": "TYT MD-380",
-  "version": "v1.3.5",
-  "git": "eec7fe79",
-  "git_full": "eec7fe794c7ebc4fe5b63d238aa300e9286ea6c6",
+  "version": "v1.3.6",
+  "git": "a2c41876",
+  "git_full": "a2c418766564833fca170378ef3069d8ebbc61be",
   "image": {
-    "file": "capsule-plus-md380-1.3.5.bin",
-    "size": 652484,
-    "sha256": "73e8b5c3a1475fc8463e0d81d917ded72d275e834d1cae03f067de43877cf1bb"
+    "file": "capsule-plus-md380-1.3.6.bin",
+    "size": 652600,
+    "sha256": "a554897b131a235bb2ef39647b50d559e76c53e1b7b83ee348e9bbe302716c6e"
   },
   "ranges": [
     {
       "addr": "0x0800C000",
-      "size": 652484
+      "size": 652600
     }
   ],
   "sectors": [
