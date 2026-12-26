@@ -64,14 +64,10 @@ function heading(radio, title) {
 // file): said above its emulator
 function devNote(radio) {
 	const ask = radio?.flash?.experimental_guide;
-	// only a radio this site hosts no firmware for (the DM-1701): one with a release is installed from the flasher
-	if (!radio || radio.status === "supported" || !ask || !["dm1701", "dm36"].includes(radio.flash.experiment)) return [];
-	const later = false;	// a radio with no test build yet would say "sign up" and "when one is ready"
-	const link = h("a", { href: ask, target: "_blank", rel: "noopener" }, later ? "sign up" : "send a request");
-	return [h("p", { class: "bx-emu-dev" }, h("strong", {}, "Still in development. "),
-		`Capsule+ for the ${radio.name} hasn't been tested on a real radio yet, and its firmware isn't on the flasher. If you'd like to test it, `,
-		link, later ? " and you'll be sent a test file when one is ready. Installing it is at your own risk."
-			: " and you'll be sent a test file. Installing it is at your own risk.")];
+	if (!radio || radio.status === "supported" || !ask) return [];
+	return [h("p", { class: "bx-emu-dev" }, h("strong", {}, "Experimental. "),
+		`Capsule+ for the ${radio.name} hasn't been tested on a real radio. If you have one and try it from the flasher, at your own risk, `,
+		h("a", { href: ask, target: "_blank", rel: "noopener" }, "please send feedback"), ".")];
 }
 
 // The keys as buttons, for a drawing without them: MENU/OK, the arrows, BACK, then the pad

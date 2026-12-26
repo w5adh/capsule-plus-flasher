@@ -1330,7 +1330,8 @@ function buildView() {
 		// they confirm before going on
 		const ownOnly = !!S.radio.flash.experimental && !rel && !custom;
 		const riskKey = `flash.${S.radio.flash.experiment || S.radio.id}.risk_ok`;
-		const risk = ownOnly && tOr(riskKey, "") ? h("label", { class: "toggle" },
+		// Capsule+: a hosted experimental image asks for the same confirmation
+		const risk = !!S.radio.flash.experimental && !custom && tOr(riskKey, "") ? h("label", { class: "toggle" },
 			h("input", { type: "checkbox", checked: !!S.riskOk, onchange: (e) => { S.riskOk = e.target.checked; draw(); } }),
 			h("span", {}, h("strong", {}, t(riskKey)))) : null;
 		S.forward(button(busy ? [spinner(), t("flash.fw.loading")] : t(`flash.nav.to_${stepsFor()[S.step + 1]}`), go,
