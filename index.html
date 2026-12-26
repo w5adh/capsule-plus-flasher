@@ -342,7 +342,7 @@
 		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n, full]) => full || n);
 		const pre = RADIOS.filter(([id], i) => feats[i] && PRE.has(id)).map(([, n]) => n);
 		lead.textContent = `What each radio's Capsule+ firmware can do, read from the firmware this site installs, so it stays current.` +
-			(pre.length ? ` *The ${pre.join(" and ")} build is experimental and has not been tested on a radio. Feedback from testers is welcome.` : "") +
+			(pre.length ? ` *The ${pre.join(" and ")} ${pre.length > 1 ? "builds are experimental and have" : "build is experimental and has"} not been tested on a radio. Feedback from testers is welcome.` : "") +
 			(soon.length ? ` Support for the ${soon.join(" and ")} is in development.` : "");
 	}).catch(() => { box.innerHTML = ""; });
 }
