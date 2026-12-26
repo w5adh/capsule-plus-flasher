@@ -860,7 +860,7 @@ function render() {
 	// a step this browser can't run (no WebUSB or Web Serial): the manual install kit in its place
 	const missing = S.radio && !S.sim && missingApi(S.radio, S.task, step, { usb: usbSupported(), serial: serialSupported(), stub: stubRoute() });
 	const view = (missing && (() => S.radio.id === "dm36" ? panel(t("flash.prerelease.title"),
-		notice(t("flash.dm36.serial"), "info"), h("a", { href: ROOT + "firmware/dm36/source/dm36.md" }, t("flash.dm36.guide")))
+		notice(t("flash.dm36.serial"), "info"), h("a", { href: "https://github.com/w5adh/capsule-plus/issues/new" }, t("flash.dm36.guide")))
 		: kitView(missing))) || (step === "restore" && bundleBackend(S.bundle)?.views.restore) || (S.radio && backend().views[step])
 		|| { update: updateView, radio: radioView, build: buildView, bundle: bundleView, symptom: symptomView, recover: recoverView, restart: restartView }[step];
 	if (!missing && transferStep()) app.append(h("p", { class: "notice bad" }, h("strong", {}, t("flash.stay_on_page"))));
@@ -891,7 +891,7 @@ function prereleaseNotice() {
 	const repo = S.data.site.repo;
 	if (S.radio.flash.experimental) return h("div", { class: "notice prerelease", role: "note" },
 		h("p", {}, h("strong", {}, experimentalText(S.radio, "experimental")), " ", experimentalText(S.radio, "notice")),
-		h("p", {}, h("a", { href: new URL(S.radio.flash.experimental_guide || "firmware/dm36/source/dm36.md", new URL(ROOT, document.baseURI)).href },
+		h("p", {}, h("a", { href: new URL(S.radio.flash.experimental_guide || "https://github.com/w5adh/capsule-plus/issues/new", new URL(ROOT, document.baseURI)).href },
 			experimentalText(S.radio, "guide"))));
 	return h("div", { class: "notice prerelease", role: "note" },
 		h("p", {}, h("strong", {}, t("flash.prerelease.title")), " ", t("flash.prerelease.text", { radio: S.radio.name })),
@@ -3229,7 +3229,7 @@ const kitArgs = () => ({ radio: S.radio, board: S.board, firmware: S.firmware, s
 function manualKitLine() {
 	if (S.sim || !S.radio) return null;
 	if (S.radio.id === "dm36")
-		return h("p", {}, h("a", { href: ROOT + "firmware/dm36/source/dm36.md" }, t("flash.dm36.guide")));
+		return h("p", {}, h("a", { href: "https://github.com/w5adh/capsule-plus/issues/new" }, t("flash.dm36.guide")));
 	return kitLine(kitArgs);
 }
 

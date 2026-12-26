@@ -129,7 +129,7 @@
 	<div class="wrap cp-grid">
 		<div>
 			<span class="cp-tag">DM-32UV · MD-380 · MD-UV380</span>
-			<p class="cp-dev">Experimental: Baofeng DM-1701, not tested yet and looking for testers. In development: Baofeng DM-36</p>
+			<p class="cp-dev">Experimental: Baofeng DM-1701 and DM-36, not tested yet and looking for testers</p>
 			<h1 class="cp-title">Capsule+</h1>
 			<div class="cp-notice" role="note"><strong>Update to v1.3.4</strong> It includes the fix for a freeze in v1.3 and v1.3.1: after you changed the visual style, the radio could stop changing channels and ignore the power knob. If yours froze, pull the battery once, install v1.3.4, then pick your visual style again.</div>
 			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV, TYT MD-380 and TYT MD-UV380: dual watch on the home screen, a pop-up window with the location of every incoming call, a Command Center, a satellite tracker and a band scope. Install it from this page over your programming cable. Nothing leaves your computer.</p>
@@ -314,7 +314,7 @@
 	// the last two have no release yet: their column reads "in development"
 	const RADIOS = [["dm32", "DM-32UV"], ["md380-uhf", "MD-380"], ["mduv390-5w", "MD-UV380"],
 		["dm1701", "DM-1701", "Baofeng DM-1701"], ["dm36", "DM-36", "Baofeng DM-36"]];
-	const PRE = new Set(["dm1701"]);	// radios marked experimental: built, not tested on a radio
+	const PRE = new Set(["dm1701", "dm36"]);	// radios marked experimental: built, not tested on a radio
 	const box = document.getElementById("modes-list"), lead = document.getElementById("modes-lead");
 	const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 	fetch("data/releases.json", { cache: "no-cache" }).then((r) => r.json()).then(({ releases }) => {

@@ -18,10 +18,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # the firmware's board: (the site's radio id, its folder under firmware/)
 BOARDS = {"md380": ("md380-uhf", "md380-uhf"), "mduv380": ("mduv390-5w", "uv390"),
-	  "dm1701": ("dm1701", "dm1701")}
+	  "dm1701": ("dm1701", "dm1701"), "dm36": ("dm36", "dm36")}
 # the build each radio entry installs (radios.json fixed_options); releases before v1.2.2 didn't record it, and the
 # default build is exactly that one, so it is written in when missing
-DEFAULT_OPTIONS = {"md380": {"BAND": "uhf"}, "mduv380": {"POWER": "5w"}, "dm1701": {}}
+DEFAULT_OPTIONS = {"md380": {"BAND": "uhf"}, "mduv380": {"POWER": "5w"}, "dm1701": {}, "dm36": {}}
 
 
 def install(man_path):

@@ -124,8 +124,25 @@ jobs:
           echo "$TAG" > data/dm1701-release.txt
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      # the DM-36's experimental image has its own releases (DM36_v*), apart from the other radios'
+      - name: Install the experimental DM-36 image
+        id: dm36
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          REL=$(gh api "repos/$FIRMWARE_REPO/releases?per_page=50" --jq '[.[] | select(.draft | not) | select(.tag_name | test("^DM36_v"))] | max_by(.created_at) // empty | "\(.tag_name) \(.published_at | fromdateiso8601)"')
+          TAG=${REL%% *}
+          if [ -z "$TAG" ] || [ "$TAG" = "$(cat data/dm36-release.txt 2>/dev/null || true)" ]; then exit 0; fi
+          FW="$RUNNER_TEMP/dm36"; mkdir -p "$FW"
+          gh release download "$TAG" --repo "$FIRMWARE_REPO" --dir "$FW"
+          (cd "$FW" && sha256sum -c --ignore-missing SHA256SUMS)
+          RELEASE_TIME=${REL##* } python3 tools/set_tyt_firmware.py "$FW"/capsule-plus-dm36-[0-9]*.json
+          echo "$TAG" > data/dm36-release.txt
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Commit
-        if: steps.latest.outputs.tag != '' || steps.dm1701.outputs.tag != ''
+        if: steps.latest.outputs.tag != '' || steps.dm1701.outputs.tag != '' || steps.dm36.outputs.tag != ''
         run: |
           set -eu
           python3 tools/make_pwa.py || true
@@ -133,5 +150,5 @@ jobs:
           git add -u -- "*.html"
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898900+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Firmware from $FIRMWARE_REPO ${{ steps.latest.outputs.tag }} ${{ steps.dm1701.outputs.tag }}"
+            commit -m "Firmware from $FIRMWARE_REPO ${{ steps.latest.outputs.tag }} ${{ steps.dm1701.outputs.tag }} ${{ steps.dm36.outputs.tag }}"
           git push origin HEAD:main
