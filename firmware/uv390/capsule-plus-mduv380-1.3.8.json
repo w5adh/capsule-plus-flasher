@@ -2,18 +2,18 @@
   "format": "rfoundry-release/1",
   "board": "mduv380",
   "board_name": "TYT MD-UV380",
-  "version": "v1.3.7",
-  "git": "1d979d81",
-  "git_full": "1d979d81d2fb5252723ecab5c0f6b7fec3747727",
+  "version": "v1.3.8",
+  "git": "8d8633ca",
+  "git_full": "8d8633cace756527c3f186e9429e3b42cfb75742",
   "image": {
-    "file": "capsule-plus-mduv380-1.3.7.bin",
-    "size": 683144,
-    "sha256": "8381c664990fb108d6ed10d597bb0c1466920243d16c1b18157aa04ce31811ea"
+    "file": "capsule-plus-mduv380-1.3.8.bin",
+    "size": 690936,
+    "sha256": "9dd6825120187657034b2fc22ea6f33f9504e1d34f72ef3dc6f34ea48475604b"
   },
   "ranges": [
     {
       "addr": "0x0800C000",
-      "size": 683144
+      "size": 690936
     }
   ],
   "sectors": [
