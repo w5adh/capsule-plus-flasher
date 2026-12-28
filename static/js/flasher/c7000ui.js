@@ -16,7 +16,7 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=2bf536b359";
+import { h, t, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=d3360dbe56";
 import { hex, sha256, sleep } from "./bytes.js?v=b13dcbcbc9";
 import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts } from "./link.js?v=0f5bf6e913";
 import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=642d82f26e";
@@ -24,17 +24,17 @@ import * as c7 from "./c7000.js?v=0f7af28430";
 import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=9dea0365cd";
 import { pickProblem } from "./explain.js?v=e09d872692";
 import { upgradeSlot } from "./c7000v1.js?v=75ba733ac5";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=db4072858d";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=44ed38a916";
 import { putBlob, getBlob } from "./codecsave.js?v=83f320043b";
 import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=07bbb478bc";
 import { register } from "./backends.js?v=baeaadb17d";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=cefbb90570";
-import { confirmNoCodec } from "./nocodec.js?v=d5b69327a4";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=a0390eb872";
+import { confirmNoCodec } from "./nocodec.js?v=424f5b859c";
 import { versionText, writable } from "./variant.js?v=aaf5930a92";
 import { Usmart, stockVersion, stockName } from "./usmart.js?v=fad755d292";
 import { Iap, checkInstallImage } from "./iap.js?v=5acb2babec";
 import { BfLoader } from "./bfloader.js?v=d34a59a4ba";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=c65c21c84b";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=db276079f4";
 import * as diag from "../diag.js?v=9d12d6e6c4";
 import { CABLES, fromSerialInfo, isCh340 } from "./adapter.js?v=9e66d8c399";
 import * as crumbs from "./trail.js?v=2f26f0fef5";
@@ -840,7 +840,7 @@ export function checkView() {
 	};
 	const checks = h("ul", { class: "c7-checks" }, item("progmem", t("flash.c7.check.progmem")), item("cal", t("flash.c7.check.cal")),
 		item("q128", t("flash.c7.check.q128")), item("what", t("flash.c7.check.what")), item("codec", t("flash.c7.check.codec")), item("saved", t("flash.c7.check.saved")));
-	const prog = progressBar();
+	const prog = progressBar({ meter: true });
 	const status = h("div");
 	const options = backupOptions(want, { firstInstall: firstInstall || full, full: full && !remembered,
 		text: (k) => t(k === "q128" ? "flash.c7.check.opt_q128_text" : firstInstall ? "flash.c7.check.opt_progmem_first" : "flash.c7.check.opt_progmem_text") });
@@ -866,11 +866,12 @@ export function checkView() {
 		h("div", {}, cableBanner(), h("p", {}, t(viaIap() ? "flash.iap.check_lead" : firstInstall ? "flash.c7.check.lead_first" : "flash.c7.check.lead_update")),
 			firstInstall && !viaIap() && !S().radio.flash.stock_download ? h("div", { class: "notice action" }, h("p", {}, h("b", {}, t("flash.c7.check.only_copy"))), h("p", {}, t("flash.c7.check.only_copy_text"))) : null,
 			skip, options,
-			checks, prog.el, stopRead, status), top.el)));
+			h("div", { class: "cp-check" }, checks, prog.el), prog.warn, stopRead, status), top.el)));
 	// before the reading the choices say what happens; once it starts the progress list takes their place
 	checks.hidden = prog.el.hidden = true;
 	const started = () => {
 		checks.hidden = prog.el.hidden = false;
+		setTimeout(() => prog.el.parentElement.scrollIntoView({ block: "center", behavior: "smooth" }), 250);	// the list and the meter in view
 		options.hidden = true;
 		if (skip) skip.hidden = true;
 	};
@@ -1290,16 +1291,19 @@ export function writeView() {
 		if (d.mode === "none" && !(await confirmNoCodec(() => { S().c7none = false; S().step--; ctx.render(); }))) return;
 		write();
 	}, { primary: true });
-	// Capsule+: the meter in the middle, the sector grid left out
+	// Capsule+: the warning, the meter and the radio's LED side by side, so the step needs no scrolling
 	const box = panel(t("flash.c7.write.title"), h("div", { class: "cp-install" }, cableBanner(),
 		h("dl", { class: "kv-list" },
 			h("dt", {}, t("flash.c7.write.firmware")), h("dd", {}, `${fw.source} (${Math.round(fw.image.length / 1024)} KB)`),
 			h("dt", {}, t("flash.c7.write.codec")), h("dd", {}, what)),
 		d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
-		prog.el, status,
-		h("div", { class: "notice" }, h("p", {}, h("b", {}, t("flash.c7.write.careful"))), h("p", {}, t("flash.c7.write.careful_text"))),
-		romEntry(C(), boardId()) !== null ? h("p", { class: "small muted" }, t("flash.c7.write.rom_flag")) : null,
-		top.el), h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
+		status,
+		h("div", { class: "cp-cols" },
+			h("div", { class: "notice cp-care" }, h("p", {}, h("b", {}, t("flash.c7.write.careful"))), h("p", {}, t("flash.c7.write.careful_text"))),
+			prog.el, top.el),
+		romEntry(C(), boardId()) !== null ? h("p", { class: "small muted" }, t("flash.c7.write.rom_flag")) : null),
+		h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
+	box.classList.add("cp-install-panel");
 	S().forward(go);
 	// an update was asked for with its button: it writes at once, once per cable session (a failed write retries by hand)
 	if (S().task === "update" && d.mode === "keep" && !requireFullBackup() && !c.autoWrite) {
@@ -1311,7 +1315,7 @@ export function writeView() {
 		go.disabled = true;
 		fill(status, );
 		await busy(true);
-		prog.el.scrollIntoView({ block: "center", behavior: "smooth" });
+		setTimeout(() => box.scrollIntoView({ block: "start", behavior: "smooth" }), 250);	// after the banner is in
 		top.set({ led: "busy", screen: screenNow() });
 		const started = ctx.flashStarted({ task: "install", source: fw.origin || "", radio: boardId(), firmware: String(fw.manifest.version || ""),
 			variant: fw.variant || fw.manifest.variant || (fw.manifest.dev_build ? "dev" : ""), features: fw.manifest.features || "", build: fw.build || null });

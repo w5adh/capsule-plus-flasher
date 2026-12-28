@@ -124,12 +124,22 @@ html:root .nav-release .nav-release-label, html:root .nav-release .nav-release-l
 }
 @media (min-width: 761px) { html:root .site-nav a { padding-left: 10px; padding-right: 10px; font-size: .84rem; } html:root .site-nav { gap: 2px; } }
 
-/* The install meter (dom.js gauge): the radio HUD's segmented ring, large, and the step centred under it */
-.cp-install { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
-.cp-install > * { max-width: 640px; }
-.cp-install > .cp-meter, .cp-install > .notice { width: 100%; }
-.cp-install > .notice { text-align: left; }
-.cp-install .radio-top { max-width: 240px; }
+/* The install meter (dom.js gauge): the radio HUD's segmented ring */
+.cp-install { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.cp-install > .notice { width: 100%; max-width: 640px; text-align: left; }
+.cp-install > .kv-list { margin: 0; gap: 0 var(--space-3); font-size: var(--text-sm); }
+.cp-install-panel h2 { margin-bottom: 4px; }
+.cp-install-panel { scroll-margin-top: 66px; }
+.panel.cp-install-panel { padding-block: 14px; }
+.cp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 270px) minmax(0, 1fr); gap: var(--space-4); align-items: center; width: 100%; }
+.cp-cols > .notice { margin: 0; text-align: left; font-size: var(--text-sm); }
+.cp-cols .radio-top { justify-self: center; max-width: 240px; font-size: var(--text-sm); }
+@media (max-width: 860px) { .cp-cols { grid-template-columns: minmax(0, 1fr); justify-items: center; } .cp-cols > .cp-meter { order: -1; width: 100%; } }
+/* Back up and verify: a small meter in the space beside the checklist */
+.cp-check { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.cp-check > .c7-checks { flex: 1 1 240px; margin: 0; }
+.cp-check > .cp-meter { flex: 0 1 260px; }
+.cp-check .cp-gauge { width: min(230px, 100%); }
 .cp-meter { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .cp-meter .progress-stay { text-align: left; }
 .cp-gauge { width: min(440px, 100%); }

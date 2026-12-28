@@ -15,7 +15,7 @@
 //
 // Neither ever writes the vendor loader, so update mode always remains.
 
-import { h, t, notice, button, panel, progressBar } from "./dom.js?v=2bf536b359";
+import { h, t, notice, button, panel, progressBar } from "./dom.js?v=d3360dbe56";
 import { sleep } from "./bytes.js?v=b13dcbcbc9";
 import * as c7 from "./c7000.js?v=0f7af28430";
 import { Usmart, stockName, BUILDS, UNKNOWN_BUILD } from "./usmart.js?v=fad755d292";
@@ -23,9 +23,9 @@ import { trimTail } from "./iap.js?v=5acb2babec";
 import { variantCode, verdict, writable, groups } from "./variant.js?v=aaf5930a92";
 import * as diag from "../diag.js?v=9d12d6e6c4";
 import { CodecError } from "./c7000.js?v=0f7af28430";
-import { errorNotice, reportLine } from "../report.js?v=c65c21c84b";
-import { radioPicture, holdKeys } from "./radiotop.js?v=db4072858d";
-import { confirmNoCodec } from "./nocodec.js?v=d5b69327a4";
+import { errorNotice, reportLine } from "../report.js?v=db276079f4";
+import { radioPicture, holdKeys } from "./radiotop.js?v=44ed38a916";
+import { confirmNoCodec } from "./nocodec.js?v=424f5b859c";
 
 const LISTEN_MS = 180000;	// how long the page waits for update mode
 

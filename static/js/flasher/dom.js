@@ -143,6 +143,7 @@ export function progressBar({ stay = true, meter = false } = {}) {
 	};
 	return {
 		el,
+		warn,	// a layout may place the stay-on-this-page warning apart from the meter
 		set(done, total, label = "") {
 			const pct = total ? Math.round((100 * done) / total) : 0;
 			bar.style.width = pct + "%";

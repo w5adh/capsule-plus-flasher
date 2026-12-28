@@ -7,7 +7,7 @@
 
 import { register } from "./extensions.js?v=f1b127df20";
 import * as diag from "../diag.js?v=9d12d6e6c4";
-import { h, button, progressBar, num as fmtNum } from "../flasher/dom.js?v=2bf536b359";
+import { h, button, progressBar, num as fmtNum } from "../flasher/dom.js?v=d3360dbe56";
 import * as radioid from "../codeplug/sources/radioid.js?v=2aded2eb07";
 import { writeIddb, eraseIddb, convertIddb, addContacts, iddbEnd, iddbSize, iddbRecords } from "../codeplug/sources/output.js?v=bb7744db89";
 import { TEXT_LENGTHS } from "../codeplug/iddb.js?v=0fdbc95323";
