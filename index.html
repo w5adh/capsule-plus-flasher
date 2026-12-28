@@ -129,7 +129,7 @@
 	<div class="wrap cp-grid">
 		<div>
 			<span class="cp-tag">DM-32UV · MD-380 · MD-UV380</span>
-			<p class="cp-dev">Experimental: Baofeng DM-1701 and DM-36, not tested yet and looking for testers</p>
+			<p class="cp-dev">Experimental, looking for testers: Baofeng DM-1701 (not tested yet) and DM-36 (not all modes tested)</p>
 			<h1 class="cp-title">Capsule+</h1>
 			<div class="cp-notice" role="note"><strong>Update to v1.3.4</strong> It includes the fix for a freeze in v1.3 and v1.3.1: after you changed the visual style, the radio could stop changing channels and ignore the power knob. If yours froze, pull the battery once, install v1.3.4, then pick your visual style again.</div>
 			<p class="cp-lead">Tactical HUD firmware for the Baofeng DM-32UV, TYT MD-380 and TYT MD-UV380: dual watch on the home screen, a pop-up window with the location of every incoming call, a Command Center, a satellite tracker and a band scope. Install it from this page over your programming cable. Nothing leaves your computer.</p>
@@ -342,7 +342,7 @@
 		const soon = RADIOS.filter((_, i) => !feats[i]).map(([, n, full]) => full || n);
 		const pre = RADIOS.filter(([id], i) => feats[i] && PRE.has(id)).map(([, n]) => n);
 		lead.textContent = `What each radio's Capsule+ firmware can do, read from the firmware this site installs, so it stays current.` +
-			(pre.length ? ` *The ${pre.join(" and ")} ${pre.length > 1 ? "builds are experimental and have" : "build is experimental and has"} not been tested on a radio. Feedback from testers is welcome.` : "") +
+			(pre.length ? ` *Experimental builds, feedback from testers welcome: ${pre.map((n) => n + (n === "DM-36" ? " (not all modes tested on a radio)" : " (not tested on a radio)")).join(" and ")}.` : "") +
 			(soon.length ? ` Support for the ${soon.join(" and ")} is in development.` : "");
 	}).catch(() => { box.innerHTML = ""; });
 }
