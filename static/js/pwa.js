@@ -4,7 +4,7 @@
 // working with no connection once the site has been visited), offers the browser's own Install action, and reloads
 // once when a new version of the worker takes over outside the editor.
 
-import { t } from "./flasher/dom.js?v=c16ffd9bbf";
+import { t } from "./flasher/dom.js?v=2bf536b359";
 
 const root = document.body.dataset.root || "./";
 

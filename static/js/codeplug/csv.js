@@ -7,12 +7,12 @@
 // their references cleared. A file may hold only some columns: the others keep their values. Problems come back as
 // {row, column, code, params}, and the page words them.
 
-import { parseFreq, parseTone, mhz } from "./fields.js?v=c16ffd9bbf";
-import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf, FM_SQUELCH_OPEN } from "./records.js?v=4a6f63fa1c";
-import { newChannel, newContact, remove, assignNumbers, applyLowFm, listenBand } from "./model.js?v=1fd60e66a2";
-import { setKind } from "./channelmodes.js?v=dfce712279";
+import { parseFreq, parseTone, mhz } from "./fields.js?v=1520ad60f6";
+import { LIMITS, POWER_NAMES, CALL_TYPES, validDtmf, FM_SQUELCH_OPEN } from "./records.js?v=d719f09a11";
+import { newChannel, newContact, remove, assignNumbers, applyLowFm, listenBand } from "./model.js?v=d8da5cf99f";
+import { setKind } from "./channelmodes.js?v=b7e7e9edac";
 import { dstarCallValid } from "./mode_dstar.js";
-import { KINDS, kindName } from "./modes.js?v=d0af9dc2fd";
+import { KINDS, kindName } from "./modes.js?v=6e316f02e8";
 import { callOk } from "./mode_m17.js?v=e54b64a875";
 import { SCRAMBLER_KIND } from "./mode_nxdn.js";
 

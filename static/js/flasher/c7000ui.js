@@ -16,28 +16,28 @@
 // it is written, and a second pass checks them all; a failed or interrupted install is resumed by running it again
 // (only what still differs is written).
 
-import { h, t, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=c16ffd9bbf";
-import { hex, sha256, sleep } from "./bytes.js?v=c16ffd9bbf";
-import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts } from "./link.js?v=7d53ac3c88";
-import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=45dbaf244e";
-import * as c7 from "./c7000.js?v=45dbaf244e";
-import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=45dbaf244e";
-import { pickProblem } from "./explain.js?v=c16ffd9bbf";
-import { upgradeSlot } from "./c7000v1.js?v=45dbaf244e";
-import { radioTop, hasNoScreen } from "./radiotop.js?v=c16ffd9bbf";
-import { putBlob, getBlob } from "./codecsave.js?v=c16ffd9bbf";
-import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=45dbaf244e";
-import { register } from "./backends.js?v=c16ffd9bbf";
-import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=45dbaf244e";
-import { confirmNoCodec } from "./nocodec.js?v=c16ffd9bbf";
-import { versionText, writable } from "./variant.js?v=c16ffd9bbf";
-import { Usmart, stockVersion, stockName } from "./usmart.js?v=45dbaf244e";
-import { Iap, checkInstallImage } from "./iap.js?v=c16ffd9bbf";
-import { BfLoader } from "./bfloader.js?v=c16ffd9bbf";
-import { errorNotice, reportLine, reportButton } from "../report.js?v=c16ffd9bbf";
-import * as diag from "../diag.js?v=c16ffd9bbf";
+import { h, t, notice, button, panel, progressBar, logBox, download, filePicker, localTime, partNames } from "./dom.js?v=2bf536b359";
+import { hex, sha256, sleep } from "./bytes.js?v=b13dcbcbc9";
+import { SerialStream, Link, CableError, probe, serialSupported, serialApi, knownRadioPort, grantedPorts } from "./link.js?v=0f5bf6e913";
+import { Stub, stubImages, univForBoard, StubError, DONE_LED, MEM, ROM_REPEAT, hasRomFlag } from "./stub.js?v=642d82f26e";
+import * as c7 from "./c7000.js?v=0f7af28430";
+import { openVendorFile, describe as describeVendorFile, analysisCandidate, whyNot } from "./vendorfile.js?v=9dea0365cd";
+import { pickProblem } from "./explain.js?v=e09d872692";
+import { upgradeSlot } from "./c7000v1.js?v=75ba733ac5";
+import { radioTop, hasNoScreen } from "./radiotop.js?v=db4072858d";
+import { putBlob, getBlob } from "./codecsave.js?v=83f320043b";
+import { makeBundle, describeFirmware, bundleName } from "./backup.js?v=07bbb478bc";
+import { register } from "./backends.js?v=baeaadb17d";
+import { makeStockRoutes, variantVerdict, noCodecNotice } from "./iapui.js?v=cefbb90570";
+import { confirmNoCodec } from "./nocodec.js?v=d5b69327a4";
+import { versionText, writable } from "./variant.js?v=aaf5930a92";
+import { Usmart, stockVersion, stockName } from "./usmart.js?v=fad755d292";
+import { Iap, checkInstallImage } from "./iap.js?v=5acb2babec";
+import { BfLoader } from "./bfloader.js?v=d34a59a4ba";
+import { errorNotice, reportLine, reportButton } from "../report.js?v=c65c21c84b";
+import * as diag from "../diag.js?v=9d12d6e6c4";
 import { CABLES, fromSerialInfo, isCh340 } from "./adapter.js?v=9e66d8c399";
-import * as crumbs from "./trail.js?v=45dbaf244e";
+import * as crumbs from "./trail.js?v=2f26f0fef5";
 
 const CH340 = 0x1A86;
 const ROM_WAIT = 180000;		// how long the page listens for the boot ROM per try
@@ -1269,8 +1269,7 @@ export function writeView() {
 	if (requireFullBackup() && !backupEnough(c))
 		return panel(t("flash.c7.write.title"), notice(t("flash.dm36.backup_required"), "bad"));
 	const top = radioTop(S().radio, { led: "wait", screen: screenNow() });
-	const map = sectorMap(C());
-	const prog = progressBar();
+	const prog = progressBar({ meter: true, stay: false });	// the step's banner above already warns
 	const status = h("div");
 	// a variant read on the way here (the stock console) that the chosen image doesn't run: nothing is written (one in
 	// development: app.js shows its notice above the step)
@@ -1291,15 +1290,15 @@ export function writeView() {
 		if (d.mode === "none" && !(await confirmNoCodec(() => { S().c7none = false; S().step--; ctx.render(); }))) return;
 		write();
 	}, { primary: true });
-	const box = panel(t("flash.c7.write.title"), h("div", { class: "c7-grid" },
-		h("div", {}, cableBanner(),
-			h("dl", { class: "kv-list" },
-				h("dt", {}, t("flash.c7.write.firmware")), h("dd", {}, `${fw.source} (${Math.round(fw.image.length / 1024)} KB)`),
-				h("dt", {}, t("flash.c7.write.codec")), h("dd", {}, what)),
-			d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
-			h("div", { class: "notice" }, h("p", {}, h("b", {}, t("flash.c7.write.careful"))), h("p", {}, t("flash.c7.write.careful_text"))),
-			romEntry(C(), boardId()) !== null ? h("p", { class: "small muted" }, t("flash.c7.write.rom_flag")) : null,
-			prog.el, status, map.el),
+	// Capsule+: the meter in the middle, the sector grid left out
+	const box = panel(t("flash.c7.write.title"), h("div", { class: "cp-install" }, cableBanner(),
+		h("dl", { class: "kv-list" },
+			h("dt", {}, t("flash.c7.write.firmware")), h("dd", {}, `${fw.source} (${Math.round(fw.image.length / 1024)} KB)`),
+			h("dt", {}, t("flash.c7.write.codec")), h("dd", {}, what)),
+		d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
+		prog.el, status,
+		h("div", { class: "notice" }, h("p", {}, h("b", {}, t("flash.c7.write.careful"))), h("p", {}, t("flash.c7.write.careful_text"))),
+		romEntry(C(), boardId()) !== null ? h("p", { class: "small muted" }, t("flash.c7.write.rom_flag")) : null,
 		top.el), h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
 	S().forward(go);
 	// an update was asked for with its button: it writes at once, once per cable session (a failed write retries by hand)
@@ -1312,6 +1311,7 @@ export function writeView() {
 		go.disabled = true;
 		fill(status, );
 		await busy(true);
+		prog.el.scrollIntoView({ block: "center", behavior: "smooth" });
 		top.set({ led: "busy", screen: screenNow() });
 		const started = ctx.flashStarted({ task: "install", source: fw.origin || "", radio: boardId(), firmware: String(fw.manifest.version || ""),
 			variant: fw.variant || fw.manifest.variant || (fw.manifest.dev_build ? "dev" : ""), features: fw.manifest.features || "", build: fw.build || null });
@@ -1320,7 +1320,6 @@ export function writeView() {
 			await quiet(c);	// a size count still running (backupView) ends before the write uses the stub
 			if (!(await c.stub.attach())) throw new StubError(t("flash.c7.write.lost"));
 			const res = await installWrite(c.stub, C(), boardId(), start, data, (a, st) => {
-				map.set(a, st);
 				if (st === "todo") todo++;
 				if (st === "written") { done++; ctx.flashMark(started, "first_byte"); }
 				prog.set(done, todo, t("flash.c7.write.writing", { done, todo }));
@@ -1446,8 +1445,8 @@ async function bringChannels(c, status, left) {
 	let m, tr, conv;
 	const from = c.calArea ? "backup" : "radio";
 	try {
-		m = await import("./migrate.js?v=45dbaf244e");
-		const { CpsSerial } = await import("../codeplug/transport.js?v=c646c8ea83");
+		m = await import("./migrate.js?v=782e269f40");
+		const { CpsSerial } = await import("../codeplug/transport.js?v=bbfc9ce6e3");
 		tr = new CpsSerial(c.stream, { cable: true });
 		let stock = c.calArea;
 		if (!stock) {

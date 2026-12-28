@@ -5,7 +5,7 @@
 // installed (the "bubble:radio" event app.js sends). It loads only when the visitor starts it. Keys, a hold-to-talk
 // PTT and a simulated call drive it; nothing connects to a radio.
 
-import { STYLES, displaySize } from "./bubble-screen.js?v=10";
+import { STYLES, displaySize } from "./bubble-screen.js?v=f419281afd";
 
 const box = document.querySelector("[data-bubble-emu]");
 const base = new URL("../../", import.meta.url);

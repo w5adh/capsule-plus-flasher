@@ -123,3 +123,26 @@ html:root .nav-release .nav-release-label, html:root .nav-release .nav-release-l
 	html:root .nav-stats .nav-release:first-child { border-left: 0; margin-left: 0; }
 }
 @media (min-width: 761px) { html:root .site-nav a { padding-left: 10px; padding-right: 10px; font-size: .84rem; } html:root .site-nav { gap: 2px; } }
+
+/* The install meter (dom.js gauge): the radio HUD's segmented ring, large, and the step centred under it */
+.cp-install { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
+.cp-install > * { max-width: 640px; }
+.cp-install > .cp-meter, .cp-install > .notice { width: 100%; }
+.cp-install > .notice { text-align: left; }
+.cp-install .radio-top { max-width: 240px; }
+.cp-meter { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cp-meter .progress-stay { text-align: left; }
+.cp-gauge { width: min(440px, 100%); }
+.cp-gauge svg { display: block; width: 100%; height: auto; }
+.cp-seg { fill: none; stroke: var(--surface-2); stroke-width: 20; }
+.cp-seg.on { stroke: var(--accent); filter: drop-shadow(0 0 4px rgb(63 208 238 / 70%)); }
+.cp-seg.tip { stroke: var(--gold); filter: drop-shadow(0 0 6px rgb(255 162 31 / 80%)); }
+.cp-rim, .cp-tick, .cp-ring { fill: none; stroke: var(--border); stroke-width: 2; }
+.cp-dash { stroke-dasharray: 3 7; }
+.cp-gauge.active .cp-dash { animation: cp-turn 8s linear infinite; transform-origin: 160px 160px; }
+.cp-num { fill: var(--text); font: 46px var(--font-display); text-anchor: middle; }
+.cp-end { fill: var(--muted); font: 13px var(--font-display); text-anchor: middle; }
+.cp-gauge.done .cp-seg.on { stroke: var(--ok); filter: drop-shadow(0 0 4px rgb(71 245 138 / 70%)); }
+.cp-gauge.done .cp-num { fill: var(--ok); }
+@keyframes cp-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cp-gauge.active .cp-dash { animation: none; } }

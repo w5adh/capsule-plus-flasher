@@ -2,8 +2,8 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // The flasher page's DOM helpers and strings, shared by app.js and the views beside it (c7000ui.js).
 
-import { note } from "../diag.js?v=c16ffd9bbf";
-import { page, LANG } from "../i18n.js?v=c16ffd9bbf";
+import { note } from "../diag.js?v=9d12d6e6c4";
+import { page, LANG } from "../i18n.js?v=c0ea2b4cfd";
 
 // the page's strings (../i18n.js): t(key, fmt), tOr(key, repository text), num(n) and date(d, options) in its language
 export const { t, num } = page;
@@ -86,13 +86,46 @@ export function stopBars() {
 }
 
 // stay: the warning to keep the page in front, shown only while the bar moves (a radio transfer; false for a download)
-export function progressBar({ stay = true } = {}) {
+// Capsule+: the install meter, the HUD's segmented signal ring grown large. 0 at the lower left, clockwise to 100 at
+// the lower right
+function gauge() {
+	const N = 45, SWEEP = 270, START = 135;	// SVG degrees: 0 is right, clockwise
+	const at = (r, deg) => [160 + r * Math.cos(deg * Math.PI / 180), 160 + r * Math.sin(deg * Math.PI / 180)].map((v) => v.toFixed(2)).join(" ");
+	const arc = (r, a, b) => `M ${at(r, a)} A ${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${at(r, b)}`;
+	const segs = Array.from({ length: N }, (_, i) => {
+		const a = START + (SWEEP * i) / N;
+		return svg("path", { class: "cp-seg", d: arc(124, a + 0.7, a + SWEEP / N - 0.7) });
+	});
+	const ticks = Array.from({ length: 11 }, (_, i) => {
+		const a = START + (SWEEP * i) / 10;
+		return svg("path", { class: "cp-tick", d: `M ${at(141, a)} L ${at(i % 5 ? 147 : 152, a)}` });
+	});
+	const num = svg("text", { class: "cp-num", x: 160, y: 176 }, "0%");
+	const end = (label, deg) => { const [x, y] = at(152, deg).split(" "); return svg("text", { class: "cp-end", x, y: Number(y) + 20 }, label); };
+	const el = h("div", { class: "cp-gauge", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": 0 },
+		svg("svg", { viewBox: "0 0 320 300", "aria-hidden": "true" },
+			svg("path", { class: "cp-rim", d: arc(137, START, START + SWEEP) }), ...ticks, ...segs,
+			svg("circle", { class: "cp-ring", cx: 160, cy: 160, r: 104 }), svg("circle", { class: "cp-ring cp-dash", cx: 160, cy: 160, r: 92 }),
+			num, end("0", START), end("100", START + SWEEP)));
+	return {
+		el,
+		set(pct) {
+			const lit = Math.floor((pct * N) / 100);
+			segs.forEach((s, i) => { s.classList.toggle("on", i < lit); s.classList.toggle("tip", i === lit - 1 && pct < 100); });
+			num.textContent = `${pct}%`;
+			el.classList.toggle("done", pct >= 100);
+		},
+	};
+}
+
+export function progressBar({ stay = true, meter = false } = {}) {
 	const bar = h("span");
 	const text = h("span", { class: "small muted" });
 	const wait = h("span", { class: "small muted progress-wait", role: "status", hidden: true });
-	const track = h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100 }, bar);
+	const dial = meter ? gauge() : null;
+	const track = dial ? dial.el : h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100 }, bar);
 	const warn = stay ? h("p", { class: "notice bad progress-stay", hidden: true }, h("strong", {}, t("flash.stay_on_page"))) : null;
-	const el = h("div", {}, track, text, wait, warn);
+	const el = h("div", { class: meter ? "cp-meter" : "" }, track, text, wait, warn);
 	let timer = null, changed = 0, key = "";
 	const stop = () => {
 		clearInterval(timer);
@@ -100,7 +133,7 @@ export function progressBar({ stay = true } = {}) {
 		running.delete(stop);
 		wait.hidden = true;
 		if (warn) warn.hidden = true;
-		track.className = "progress";
+		track.classList.remove("active");
 	};
 	const tick = () => {
 		if (!el.isConnected) return stop();
@@ -113,13 +146,14 @@ export function progressBar({ stay = true } = {}) {
 		set(done, total, label = "") {
 			const pct = total ? Math.round((100 * done) / total) : 0;
 			bar.style.width = pct + "%";
+			dial?.set(pct);
 			track.setAttribute("aria-valuenow", pct);
-			text.textContent = `${label} ${pct}%`.trim();
+			text.textContent = dial ? label : `${label} ${pct}%`.trim();
 			// any new position or wording counts as life
 			const now = `${done}/${total}/${label}`;
 			if (now !== key) { key = now; changed = Date.now(); wait.hidden = true; }
 			if (pct >= 100) return stop();
-			track.className = "progress active";
+			track.classList.add("active");
 			if (warn) warn.hidden = false;
 			if (!timer) { timer = setInterval(tick, 1000); running.add(stop); }
 		},
