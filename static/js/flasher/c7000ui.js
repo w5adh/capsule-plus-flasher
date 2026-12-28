@@ -82,6 +82,33 @@ export function completeBackup(c, board, programBytes, dataBytes) {
 		c.progmem?.length === programBytes && c.q128?.length === dataBytes;
 }
 const fullBackupSaved = (c) => completeBackup(c, boardId(), progSize(), dataSize());
+// Capsule+: a radio this browser has a full backup of isn't made to read its whole data memory again. It is told apart
+// from others of its model by its factory calibration, which an install doesn't write
+const backedUpKey = () => `c7000-backed-up-${boardId()}`;
+function backedUpRadios() {
+	try {
+		return JSON.parse(localStorage.getItem(backedUpKey())) || {};
+	} catch {
+		return {};
+	}
+}
+async function radioPrint(c) {
+	const cal = c.calFound && c.calCopies?.[0]?.data;
+	return cal ? sha256(cal) : null;
+}
+async function rememberBackup(c) {
+	if (!fullBackupSaved(c)) return;
+	const id = await radioPrint(c);
+	if (!id) return;
+	try {
+		localStorage.setItem(backedUpKey(), JSON.stringify({ ...backedUpRadios(), [id]: c.backupName }));
+	} catch { /* storage refused: the next install reads the whole radio again */ }
+}
+const earlierBackup = async (c) => backedUpRadios()[await radioPrint(c)] || null;
+// Enough of a backup to write an experimental radio: the full one now, or an earlier full one of this radio and the
+// program memory read and saved now
+const backupEnough = (c) => fullBackupSaved(c) ||
+	(!!c.earlier && c.backupSaved === true && c.model === boardId() && c.progmem?.length === progSize());
 const stuckMode = () => !!LOADERS[flash().update_mode]?.stuck;
 const iap = (c) => LOADERS[flash().update_mode].make(c);
 const progSize = () => c7.totalSize(C(), boardId());
@@ -802,7 +829,8 @@ export function checkView() {
 	const full = requireFullBackup();
 	const update = S().task === "update" && !S().updateBackup && !full;
 	const want = (S().c7want ||= update ? { progmem: false, cal: false, q128: false } : backupChoices(firstInstall, hasCal()));
-	if (full) Object.assign(want, { progmem: true, cal: true, q128: true });
+	const remembered = full && Object.keys(backedUpRadios()).length > 0;
+	if (full) Object.assign(want, remembered ? { progmem: true, cal: true } : { progmem: true, cal: true, q128: true });
 	if (viaIap() && !c.analysis) c.analysis = { firmware: "unknown", slot: null, codec: null };
 	const items = {};
 	const item = (key, title) => (items[key] = h("li", { "data-state": "" }, h("span", {}, h("b", {}, title), h("span", { class: "small muted" }))));
@@ -814,7 +842,7 @@ export function checkView() {
 		item("q128", t("flash.c7.check.q128")), item("what", t("flash.c7.check.what")), item("codec", t("flash.c7.check.codec")), item("saved", t("flash.c7.check.saved")));
 	const prog = progressBar();
 	const status = h("div");
-	const options = backupOptions(want, { firstInstall: firstInstall || full, full,
+	const options = backupOptions(want, { firstInstall: firstInstall || full, full: full && !remembered,
 		text: (k) => t(k === "q128" ? "flash.c7.check.opt_q128_text" : firstInstall ? "flash.c7.check.opt_progmem_first" : "flash.c7.check.opt_progmem_text") });
 	const run = button(t("flash.c7.check.run"), () => go(), { primary: true });
 	// A first install may take the codec from the stock file instead of the program memory read: before the reading
@@ -913,6 +941,13 @@ export function checkView() {
 				c.slot = await st.dump("progmem", lay.slot[0], lay.slot[1], { signal: left.signal, onRetry: retrying, progress: bar(t("flash.c7.check.slot")) });
 				say("progmem", "skip", t(skipFirmware ? "flash.c7.check.progmem_stock" : "flash.c7.check.progmem_skipped"));
 			}
+			c.earlier = null;
+			if (full && !want.q128) {
+				say("cal", "run", t("flash.c7.check.reading"));
+				await readCalibration(c, prog);
+				c.earlier = await earlierBackup(c);
+				if (!c.earlier) want.q128 = true;	// not a radio this browser has backed up: read all of it
+			}
 			if (want.q128) {
 				say("q128", "run", t("flash.c7.check.reading"));
 				t0 = performance.now();
@@ -953,6 +988,8 @@ export function checkView() {
 				await saveBundle();
 				say("saved", "ok", t("flash.c7.check.saved_as", { name: c.backupName }));
 			} else say("saved", c.slotBytes ? "ok" : "skip", c.slotBytes ? t("flash.c7.check.saved_slot") : "");
+			await rememberBackup(c);
+			if (c.earlier) say("q128", "skip", t("flash.c7.check.q128_earlier", { name: c.earlier }));
 			await decideView();
 		} catch (e) {
 			if (left.signal.aborted) return;	// the user left the step: nothing to say here, and the stub is the connect step's
@@ -1033,7 +1070,7 @@ export function checkView() {
 			d && d.mode === "none" ? noCodecNotice(c.analysis?.notRead) : null,
 			c.progmem ? h("p", { class: "small" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); saveBundle(); } }, t("flash.c7.check.download_again"))) : null,
 			h("details", { class: "small" }, h("summary", {}, t("flash.c7.log")), c.log.el));
-		const missingBackup = full && !fullBackupSaved(c);
+		const missingBackup = full && !backupEnough(c);
 		if (missingBackup) status.append(notice(t("flash.dm36.backup_required"), "bad"));
 		forward(button(t("flash.nav.to_write"), () => ctx.next(), { primary: true, disabled: !d || missingBackup }));
 		// an update that keeps the codec has nothing to decide here: on to the write, once (Back still shows this step)
@@ -1063,7 +1100,7 @@ export function checkView() {
 	// Coming back to this step: what was read is still here
 	if (c.analysis) {
 		say("progmem", c.progmem ? "ok" : "skip");
-		say("q128", c.q128 ? "ok" : "skip");
+		say("q128", c.q128 ? "ok" : "skip", c.earlier ? t("flash.c7.check.q128_earlier", { name: c.earlier }) : "");
 		say("cal", c.calCopies ? (c.calFound ? "ok" : "bad") : "skip");
 		say("what", "ok", c.rfoundry ? t("flash.c7.check.is_rfoundry", { git: c.rfoundry.git }) : fwName(c));
 		if (c.backupName) say("saved", "ok", t("flash.c7.check.saved_as", { name: c.backupName }));
@@ -1229,7 +1266,7 @@ export function writeView() {
 	const c = session();
 	const fw = S().firmware;
 	const d = c.decision;
-	if (requireFullBackup() && !fullBackupSaved(c))
+	if (requireFullBackup() && !backupEnough(c))
 		return panel(t("flash.c7.write.title"), notice(t("flash.dm36.backup_required"), "bad"));
 	const top = radioTop(S().radio, { led: "wait", screen: screenNow() });
 	const map = sectorMap(C());
