@@ -2,18 +2,18 @@
   "format": "rfoundry-release/1",
   "board": "dm36",
   "board_name": "Baofeng DM-36",
-  "version": "v0.5",
-  "git": "a4d89c8e",
-  "git_full": "a4d89c8e7b6ccd83f5e0846e9984ba83270a87a9",
+  "version": "v0.6",
+  "git": "1c498902",
+  "git_full": "1c498902f2dc234096411f8f579535535a70885a",
   "image": {
-    "file": "capsule-plus-dm36-0.5.bin",
-    "size": 822812,
-    "sha256": "71e41301320025629f652b39020bfd087d3c3c7482f869bc59575ef2d2a20dfa"
+    "file": "capsule-plus-dm36-0.6.bin",
+    "size": 822848,
+    "sha256": "fb117518eb614925c832f6f074b6d478c9259a9987f395e6cecc66b95c9a6cc7"
   },
   "ranges": [
     {
       "addr": "0x0300C000",
-      "size": 822812
+      "size": 822848
     }
   ],
   "sectors": [
