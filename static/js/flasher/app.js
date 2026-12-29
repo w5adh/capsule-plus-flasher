@@ -1171,6 +1171,7 @@ function radioView() {
 		r.flash.experimental && ok ? h("span", { class: "small muted" }, experimentalText(r, "card")) : null,
 		...variantLines(r));
 	}));
+	if (S.task === "install" && !S.sim) list.append(uv32Card());
 	const detect = button(t("flash.radio.detect"), async () => {
 		status.replaceChildren(h("p", { class: "muted" }, t("flash.now.connecting")));
 		try {
@@ -1194,6 +1195,27 @@ function radioView() {
 	S.forward(null);	// picking a radio is the step's action
 	return panel(t("flash.radio.title"), list, null,
 		S.task === "help" ? null : h("p", { class: "small muted detect" }, t("flash.radio.detect_hint"), " ", detect), status);
+}
+
+// The Baofeng UV-32 (Capsule+, analog only): its firmware and its installer are its own page (uv32/), which nothing here
+// can flash. Its card shows the notice first, and only Continue opens that page
+function uv32Card() {
+	return h("button", { class: "choice", type: "button", onclick: uv32Notice },
+		h("img", { src: `${ROOT}static/img/radios/uv32.svg`, alt: "" }), h("strong", {}, "Baofeng UV-32"),
+		h("span", { class: "small" }, t("flash.uv32.experimental")),
+		h("span", { class: "small muted" }, t("flash.uv32.card")));
+}
+
+function uv32Notice() {
+	const dlg = h("dialog", { class: "confirm beta-notice", "aria-labelledby": "uv32-notice-title" },
+		h("h2", { id: "uv32-notice-title", tabindex: "-1", autofocus: true }, t("flash.uv32.title")),
+		h("ul", {}, ["untested", "risk", "stock", "tx"].map((k) => h("li", {}, t(`flash.uv32.${k}`)))),
+		h("div", { class: "confirm-actions" }, button(t("flash.uv32.cancel"), () => dlg.close()),
+			button(t("flash.uv32.go"), () => { location.href = new URL(`${ROOT}uv32/index.html`, document.baseURI).href; }, { primary: true })));
+	dlg.addEventListener("close", () => dlg.remove());
+	document.body.append(dlg);
+	dlg.showModal();
+	dlg.scrollTop = 0;
 }
 
 // A radio card's hardware variants (board.toml [hardware] variants): which codes are supported, which in development,
