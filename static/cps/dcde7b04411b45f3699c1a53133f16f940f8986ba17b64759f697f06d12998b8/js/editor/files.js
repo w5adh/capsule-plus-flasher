@@ -16,8 +16,8 @@ import { classify } from "../codeplug/detect.js";
 import { importStock, STOCK, RDT_MD380 } from "../codeplug/stock_tyt.js";
 import { DM32_STOCK, importStock as importDm32 } from "../codeplug/stock_baofeng.js";
 import { empty, encode } from "../codeplug/model.js";
-import { KEY_BASE, KEY_MAX, MODE_KEY, MODE_LIMITS, P25_LIST_BASE, withoutSecrets } from "../codeplug/channelmodes.js";
-import { LIMITS } from "../codeplug/records.js";
+import { KEY_BASE, KEY_MAX, MODE_KEY, MODE_LIMITS, P25_LIST_BASE, withoutSecrets, tagKey } from "../codeplug/channelmodes.js";
+import { LIMITS, CHEXT_END, hasChExt, hasHighChannels } from "../codeplug/records.js";
 import { isProtectedBackup } from "../codeplug/protected-backup.js";
 import { kvTail, areaForWrite, decodeArea, dedupe, getValue, putArea, KV_ADDR, KV_SIZE } from "../codeplug/kv.js";
 
@@ -41,7 +41,7 @@ const idDbTop = extent;
 
 export function imageFrom(bytes) {
 	if (isRt950Image(bytes)) return imageFromNative(bytes);
-	const keep = Math.max(CODEPLUG_SPAN, Math.min(bytes.length, idDbTop(bytes)));
+	const keep = Math.max(CODEPLUG_SPAN, Math.min(bytes.length, idDbTop(bytes)), hasChExt(bytes) ? CHEXT_END : 0);
 	return CodeplugImage.from(bytes.subarray(0, Math.min(bytes.length, keep)));
 }
 
@@ -54,7 +54,7 @@ export function fromBytes(bytes, board = null, { offerStockAes = false, firmware
 	// A DM-32 full data-flash dump retains its factory codeplug below the RadioFoundry image.
 	// A raw dump has no firmware metadata. Select the upper window only with positive layout evidence.
 	if ((!board || board === "dm32" || board === "dm36") && bytes.length === 0x1000000 && firmwareKind !== "stock" && !offerStockAes) {
-		const window = bytes.subarray(0x700000, board === "dm36" ? 0xE00000 : 0xF00000);
+		const window = bytes.subarray(0x700000, board === "dm36" ? 0xE00000 : 0x1000000);
 		const { layout } = classify(window);
 		if (layout === "openfw" || (layout === "blank" && firmwareKind === "rfoundry"))
 			return { kind: "image", image: imageFrom(window), board };
@@ -132,7 +132,8 @@ export async function openFile(name, bytes) {
 // The bytes Save writes: the image up to the end of its ID database
 export function saveBytes(image) {
 	if (isRt950Image(image.bytes)) return image.bytes.slice();
-	return image.bytes.subarray(0, Math.max(CODEPLUG_SPAN, idDbTop(image.bytes)));
+	// channels above 1024 sit far past the rest: the file holds them only when there are some
+	return image.bytes.subarray(0, Math.max(CODEPLUG_SPAN, idDbTop(image.bytes), hasHighChannels(image.bytes) ? CHEXT_END : 0));
 }
 
 // Browser drafts and support attachments omit secrets; the live model still has them for the radio write.
@@ -246,7 +247,7 @@ export function settingsForWrite(file, radio, model, { fromRadio, stockAes }) {
 			for (const ch of model.channels) {
 				if (!ch.kind || !ch.number) continue;
 				if (ch.system == null || ch.kind === 3)
-					forceKeys.push(MODE_KEY.tag + ch.number - 1);
+					forceKeys.push(tagKey(ch.number));
 				if (ch.kind === 3 && ch.system?.type === 3) {
 					const slot = ch.system.number - 1;
 					p25.add(slot);

@@ -29,7 +29,8 @@ export class FakeCpsRadio {
 	writable(a, n) {
 		const ee = a >= this.base && a + n <= this.base + 0x10000;
 		const fl = a >= this.base + 0x20000 && a + n <= this.end;
-		return ee || fl;
+		const ext = String(this.features).split(",").includes("CH4096") && a >= this.base + 0x8C0000 && a + n <= this.base + 0x900000;	// channels 1025-4096
+		return ee || fl || ext;
 	}
 
 	answer(req) {

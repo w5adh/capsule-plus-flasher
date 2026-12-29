@@ -15,7 +15,7 @@ import { SerialStream, serialSupported, serialApi, RFOUNDRY_USB, browserErrorKey
 import { BluetoothStream, bluetoothSupported } from "../codeplug/bluetooth.js";
 import { CodeplugImage, IDDB_HEADER, EDITOR_REGIONS } from "../codeplug/image.js";
 import { decode, encode, empty, remove, validate, newChannel, newContact, numberAll, assignNumbers } from "../codeplug/model.js";
-import { LIMITS, decodeGeneral } from "../codeplug/records.js";
+import { LIMITS, decodeGeneral, CHEXT, CHEXT_END, hasChExt } from "../codeplug/records.js";
 import { BOOT_IMAGE_EDGE, packBootImage, BOOT_COLOR_EDGE, packBootColor, bootColorForWrite } from "../codeplug/bootimage.js";
 import { CpsSerial, TransportError, estimate, keepIdentity, IDENTITY, iddbRanges } from "../codeplug/transport.js";
 import { FastError } from "../codeplug/fastlink.js";
@@ -1094,7 +1094,8 @@ async function sameCodeplug(c, img) {
 	const at = (x, a, b) => x.bytes.subarray(a, Math.min(b, x.bytes.length));
 	const offset = kvTail(img.bytes);
 	if (offset && !equal(at(now, offset, offset + 0x1000), at(img, offset, offset + 0x1000))) return false;
-	return EDITOR_REGIONS.every(([a, b]) => equal(at(now, a, b), at(img, a, b)));
+	const regions = hasChExt(now.bytes) || hasChExt(img.bytes) ? [...EDITOR_REGIONS, [CHEXT, CHEXT_END]] : EDITOR_REGIONS;
+	return regions.every(([a, b]) => equal(at(now, a, b), at(img, a, b)));
 }
 
 async function authorizeRead(c) {

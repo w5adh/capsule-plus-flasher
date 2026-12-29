@@ -7,7 +7,7 @@ import { isRt950Image } from "./rt950-format.js";
 // records each layout marks as in use, so stock bytes RadioFoundry hasn't overwritten yet don't hide a RadioFoundry codeplug.
 
 import {
-	LIMITS, CH_SIZE, bankBitmap, channelAddr, decodeChannel, zoneLayout, ZONE_BITMAP, ZONE_DATA, CONTACTS,
+	LIMITS, CH_SIZE, hasChExt, bankBitmap, channelAddr, decodeChannel, zoneLayout, ZONE_BITMAP, ZONE_DATA, CONTACTS,
 	CONTACT_SIZE, decodeContact, LIST_COUNTS, LISTS, LIST_SIZE, GENERAL,
 } from "./records.js";
 import { getBcdId } from "./fields.js";
@@ -43,7 +43,7 @@ export function openfwEvidence(b) {
 		if (!call.ok) bad++;
 		else if (call.text && getBcdId(b, GENERAL + 8)) good++;
 	}
-	for (let n = 1; n <= LIMITS.channels; n++) {
+	for (let n = 1; n <= (hasChExt(b) ? LIMITS.channels : LIMITS.baseChannels); n++) {
 		const bank = Math.floor((n - 1) / 128), k = (n - 1) % 128;
 		const bm = bankBitmap(bank) + (k >> 3);
 		if (!has(channelAddr(n), CH_SIZE) || !(b[bm] & (1 << (k & 7))) || erased(channelAddr(n), CH_SIZE)) continue;

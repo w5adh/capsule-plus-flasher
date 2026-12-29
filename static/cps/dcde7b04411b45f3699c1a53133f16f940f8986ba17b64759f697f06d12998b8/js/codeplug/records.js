@@ -13,7 +13,7 @@ import { decodeArea, getKey, getValue, getRecord, KEYS, RECORD_KEYS } from "./kv
 import { BOOT_IMAGE_KEY, bootImageValid, decodeBootColor } from "./bootimage.js";
 
 export const LIMITS = {
-	channels: 1024, zones: 68, zoneChannels: 80, contacts: 1024, rxLists: 76, rxListContacts: 64, baseListContacts: 32,
+	channels: 4096, baseChannels: 1024, zones: 68, zoneChannels: 80, contacts: 1024, rxLists: 76, rxListContacts: 64, baseListContacts: 32,
 	dtmfContacts: 63, aprs: 8, name: 16, radioName: 8, bootText: 16, aprsName: 8, aprsComment: 23, dtmfCode: 16,
 };
 
@@ -27,8 +27,23 @@ const CH_PER_BANK = 128;
 const BANK0 = EE + 0x3780;
 const BANK1 = FL + 0x7B1B0;
 const BANK_STRIDE = 16 + CH_PER_BANK * CH_SIZE;
+// Channels 1025-4096 (the DM-32UV only): at 0xFC0000 of its data flash, image address 0x8C0000, a header sector with
+// the magic "CHX1" and then banks 8-31
+export const CHEXT = 0x8C0000;
+export const CHEXT_MAGIC = [0x43, 0x48, 0x58, 0x31];
+const CHEXT_BANKS = CHEXT + 0x1000;
+export const CHANNEL_BANKS = 32, BASE_BANKS = 8;
+export const CHEXT_END = CHEXT_BANKS + (CHANNEL_BANKS - BASE_BANKS) * BANK_STRIDE;
+// Whether a channel above 1024 is in use in an image
+export function hasHighChannels(b) {
+	if (!hasChExt(b)) return false;
+	for (let bank = BASE_BANKS; bank < CHANNEL_BANKS; bank++) if (b.subarray(bankBitmap(bank), bankBitmap(bank) + 16).some((x) => x)) return true;
+	return false;
+}
+export const hasChExt = (b) => b.length >= CHEXT_END && CHEXT_MAGIC.every((x, i) => b[CHEXT + i] === x);
 
-export const bankBitmap = (bank) => (bank === 0 ? BANK0 : BANK1 + (bank - 1) * BANK_STRIDE);
+export const bankBitmap = (bank) => (bank === 0 ? BANK0 : bank < BASE_BANKS ? BANK1 + (bank - 1) * BANK_STRIDE
+	: CHEXT_BANKS + (bank - BASE_BANKS) * BANK_STRIDE);
 export const channelAddr = (n) => bankBitmap(Math.floor((n - 1) / CH_PER_BANK)) + 16 + ((n - 1) % CH_PER_BANK) * CH_SIZE;
 
 export const GENERAL = EE + 0x00E0;

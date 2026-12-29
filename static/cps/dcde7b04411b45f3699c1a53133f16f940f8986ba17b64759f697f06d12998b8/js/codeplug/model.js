@@ -11,7 +11,7 @@
 import { isRt950Image, decodeRt950Image, encodeRt950Model, rt950Problems, configureRt950Model } from "./rt950-format.js";
 import { CodeplugImage } from "./image.js";
 import {
-	LIMITS, CH_SIZE, DMR_PRIV, bankBitmap, channelAddr, decodeChannel, encodeChannel, zoneLayout, decodeZone, encodeZone,
+	LIMITS, CH_SIZE, DMR_PRIV, CHEXT, CHEXT_END, CHEXT_MAGIC, CHANNEL_BANKS, BASE_BANKS, hasChExt, bankBitmap, channelAddr, decodeChannel, encodeChannel, zoneLayout, decodeZone, encodeZone,
 	ZONE_BITMAP, ZONE_DATA, ZONE_RECORD, CONTACTS, CONTACT_SIZE, decodeContact, encodeContact, LIST_COUNTS, LISTS,
 	LIST_SIZE, decodeList, encodeList, DTMF_CONTACTS, decodeDtmf, encodeDtmf, validDtmf, APRS_BASE, APRS_SIZE,
 	decodeAprs, encodeAprs, decodeGeneral, encodeGeneral, VFO, LUCZ,
@@ -92,6 +92,7 @@ function channelNames(b) {
 }
 
 function channelUsed(b, n) {
+	if (n > LIMITS.baseChannels && !hasChExt(b)) return false;
 	const bank = Math.floor((n - 1) / 128), k = (n - 1) % 128;
 	return (b[bankBitmap(bank) + (k >> 3)] & (1 << (k & 7))) !== 0;
 }
@@ -169,6 +170,9 @@ export function encode(m) {
 	if (m.rt950) return encodeRt950Model(m);
 	numberAll(m);
 	const img = m.base.clone();
+	// The area above 1024: written when a channel needs it, and kept (emptied) where the image already has it
+	const ext = m.channels.some((c) => c.number > LIMITS.baseChannels) || hasChExt(img.bytes);
+	if (ext) img.ensure(CHEXT_END);
 	const b = img.bytes;
 
 	// Channels: records first, then the in-use bitmaps. A channel of a kind keeps its safe stand-in record
@@ -179,7 +183,8 @@ export function encode(m) {
 		bits[(c.number - 1) >> 3] |= 1 << ((c.number - 1) & 7);
 		putChannel(b.subarray(channelAddr(c.number), channelAddr(c.number) + CH_SIZE), c, true);
 	}
-	for (let bank = 0; bank < 8; bank++) b.set(bits.subarray(bank * 16, bank * 16 + 16), bankBitmap(bank));
+	for (let bank = 0; bank < (ext ? CHANNEL_BANKS : BASE_BANKS); bank++) b.set(bits.subarray(bank * 16, bank * 16 + 16), bankBitmap(bank));
+	if (ext) b.set(CHEXT_MAGIC, CHEXT);
 	m.vfo.forEach((c, i) => c && putChannel(b.subarray(VFO[i], VFO[i] + CH_SIZE), c));
 
 	// Zones: packed into slots 0..n-1 in model order, the 80-channel layout. A 16-channel table is rewritten whole

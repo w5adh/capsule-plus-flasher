@@ -14,6 +14,7 @@ import { isRt950Image, keepRt950Identity } from "./rt950-format.js";
 // sectors: a sector the codeplug shares with the radio's own settings (0x6000) keeps them.
 
 import { CodeplugImage, EDITOR_REGIONS, IDDB_HEADER, CODEPLUG_SPAN } from "./image.js";
+import { CHEXT, CHEXT_END, CHEXT_MAGIC, hasChExt, hasHighChannels } from "./records.js";
 import { KV_ADDR, kvTail, kvUpload, decodeArea } from "./kv.js";
 import { readHeader, extent, AREA1, AREA1_SIZE, AREA2 } from "./iddb.js";
 import { GENERAL, BOOT_TEXT } from "./records.js";
@@ -175,6 +176,7 @@ export class CpsSerial {
 		this.rt950 = null;
 		this.compact = features.includes("IDDB_COMPACT");
 		this.colorSplash = features.includes("SPLASH_COLOR");
+		this.ext = features.includes("CH4096");	// channels 1025-4096
 		this.fast = null;
 		if (p.version?.programming_locked === "1") {
 			this.flash = null;
@@ -258,6 +260,7 @@ export class CpsSerial {
 			return image;
 		}
 		const img = await this.fastOr(() => this.fastRead({ iddb, progress, signal, cache }), () => this.cpsRead({ iddb, progress, signal }));
+		if (this.ext) await this.readExt(img, { progress, signal, cache });
 		const offset = kvTail(img.bytes);
 		if (offset) {
 			if (!this.fast?.kvTags || this.fl?.readPin) throw new Error("RFKV continuation needs compatible firmware and full access");
@@ -281,6 +284,22 @@ export class CpsSerial {
 	// The database's ranges after its header, cut at the end of the radio's flash
 	iddbRest(img) {
 		return iddbRanges(img).map(([a, b]) => [Math.max(a, IDDB_HEADER[1]), Math.min(b, this.end)]).filter(([a, b]) => b > a);
+	}
+
+	// Channels above 1024: the area's header block, and the rest of it only when the radio has put channels there
+	async readExt(img, { progress, signal, cache }) {
+		const get = (ranges) => this.fastOr(() => this.fastBlocks(img, ranges, { cache, progress, signal, total: ranges[0][1] - ranges[0][0] }),
+			() => this.cpsGet(img, ranges, { progress, signal }));
+		await get([[CHEXT, CHEXT + 0x1000]]);
+		if (CHEXT_MAGIC.every((x, i) => img.bytes[CHEXT + i] === x)) await get([[CHEXT + 0x1000, Math.ceil(CHEXT_END / 0x1000) * 0x1000]]);
+	}
+
+	// What a write of want over have covers: the codeplug's regions, and the channels above 1024 where either has them
+	regionsFor(want, have) {
+		if (!this.ext || !(hasChExt(want.bytes) || (have && hasChExt(have.bytes)))) return this.regions;
+		want.ensure(CHEXT_END);
+		have?.ensure(CHEXT_END);
+		return [...this.regions, [CHEXT, CHEXT_END]];
 	}
 
 	// The database's header first, so the progress covers the whole read, database too
@@ -325,6 +344,7 @@ export class CpsSerial {
 			if (iddb) throw new Error("RT-950 Pro: downloadable ID databases are not supported.");
 			return this.rt950.plan(want, have);
 		}
+		if (!this.ext && hasHighChannels(want.bytes)) throw new TransportError("channels_too_many");
 		if (kvTail(want.bytes) || kvTail(have?.bytes)) {
 			if (!this.fast?.kvTags || this.rt950 || this.fl?.readPin)
 				throw new Error("RFKV continuation needs compatible DM32 firmware and full programming access");
@@ -348,7 +368,8 @@ export class CpsSerial {
 	}
 
 	cpsPlan(want, have, { iddb = false } = {}) {
-		const plan = changes(want.bytes, have?.bytes ?? null, writeRanges(this.regions));
+		const regions = this.regionsFor(want, have);
+		const plan = changes(want.bytes, have?.bytes ?? null, writeRanges(regions));
 		if (iddb) plan.push(...changes(want.bytes, null, iddbRanges(want)));
 		plan.sort((x, y) => x[0] - y[0]);
 		const bytes = plan.reduce((n, [, runs]) => n + runs.reduce((m, [, d]) => m + d.length, 0), 0);
@@ -395,6 +416,7 @@ export class CpsSerial {
 		if (!this.rt950 && isRt950Image(want.bytes)) throw new Error("RT-950 Pro files can only be written to compatible RT-950 Pro firmware.");
 		if (this.rt950) return this.rt950.write(want, have, { iddb, progress, signal });
 		if (iddb && idDbEnd(want.bytes) > this.end) throw new TransportError("iddb_too_big");
+		if (!this.ext && hasHighChannels(want.bytes)) throw new TransportError("channels_too_many");
 		if (kvTail(want.bytes) || kvTail(have?.bytes)) {
 			if (!this.fast?.kvTags || this.rt950 || this.fl?.readPin)
 				throw new Error("RFKV continuation needs compatible DM32 firmware and full programming access");
@@ -510,7 +532,7 @@ export class CpsSerial {
 	}
 
 	async fastPlan(want, have, { iddb = false } = {}) {
-		const cp = writeRanges(this.regions), db = iddb ? iddbRanges(want) : [];
+		const cp = writeRanges(this.regionsFor(want, have)), db = iddb ? iddbRanges(want) : [];
 		const tail = await kvUpload(want.bytes, a => this.fl.read(a));
 		if (tail) cp.push([tail, tail + BLOCK]);
 		want.ensure(Math.max(...[...cp, ...db].map(([, b]) => b)));
@@ -554,7 +576,7 @@ export class CpsSerial {
 		}
 		// a block the fast protocol refuses (outside what it serves on this radio) goes through the CPS
 		for (const a of refused) {
-			const runs = changes(want.bytes, null, writeRanges(this.regions).filter(([x, y]) => x < a + BLOCK && y > a)
+			const runs = changes(want.bytes, null, writeRanges(this.regionsFor(want, have)).filter(([x, y]) => x < a + BLOCK && y > a)
 				.map(([x, y]) => [Math.max(x, a), Math.min(y, a + BLOCK)]));
 			for (const [sector, r] of runs) await this.writeSector(sector, r);
 		}

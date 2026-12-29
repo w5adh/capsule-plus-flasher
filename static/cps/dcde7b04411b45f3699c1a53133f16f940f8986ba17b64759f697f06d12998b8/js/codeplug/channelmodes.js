@@ -39,6 +39,11 @@ function listCheck(name, numbers) {
 
 const inFamily = (key, base, count) => key >= base && key < base + count;
 const find = (list, n) => list.find((x) => x.number === n) || n;
+// A channel's tag key: 0x0400 + n - 1 up to 1024, then 0x2000 + n - 1025
+const TAG_EXT = 0x2000, TAG_EXT_COUNT = 3072;
+export const tagKey = (n) => (n <= 1024 ? MODE_KEY.tag + n - 1 : TAG_EXT + n - 1025);
+const tagNumber = (key) => (key >= TAG_EXT ? key - TAG_EXT + 1025 : key - MODE_KEY.tag + 1);
+const isTagKey = (key) => inFamily(key, MODE_KEY.tag, MODE_LIMITS.tags) || inFamily(key, TAG_EXT, TAG_EXT_COUNT);
 
 // --- Bytes ---
 
@@ -149,7 +154,7 @@ export function decodeModes(m, b) {
 	}
 	for (const c of m.channels) {
 		c.kind = 0;
-		const raw = getValue(entries, MODE_KEY.tag + c.number - 1), t = decodeTag(raw);
+		const raw = getValue(entries, tagKey(c.number)), t = decodeTag(raw);
 		if (!tagLive(t, c)) continue;
 		const mod = kindRow(t.kind)?.module;
 		Object.assign(c, {
@@ -375,12 +380,12 @@ export function modeEntries(m, entries, baseNames = () => new Map()) {
 	// Tags: one for each channel of a kind, at its number. Another goes when no channel is at its number, or when its
 	// check is the name there or the name the image had there (2.4); else it is stale and kept
 	const tagged = new Map();
-	for (const c of m.channels) if (c.kind && c.number) tagged.set(MODE_KEY.tag + c.number - 1, c);
+	for (const c of m.channels) if (c.kind && c.number) tagged.set(tagKey(c.number), c);
 	const names = new Map(m.channels.filter((c) => c.number).map((c) => [c.number, c.name]));
 	let was = null;
-	for (const e of out.filter((x) => inFamily(x.key, MODE_KEY.tag, MODE_LIMITS.tags))) {
+	for (const e of out.filter((x) => isTagKey(x.key))) {
 		if (tagged.has(e.key)) continue;
-		const n = e.key - MODE_KEY.tag + 1, t = decodeTag(e.value);
+		const n = tagNumber(e.key), t = decodeTag(e.value);
 		was ??= baseNames();
 		if (!names.has(n) || (t && (t.check === nameCheck(names.get(n)) || (was.has(n) && t.check === nameCheck(was.get(n)))))) del(e.key);
 	}
