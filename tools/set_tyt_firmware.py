@@ -24,7 +24,7 @@ BOARDS = {"md380": ("md380-uhf", "md380-uhf"), "mduv380": ("mduv390-5w", "uv390"
 DEFAULT_OPTIONS = {"md380": {"BAND": "uhf"}, "mduv380": {"POWER": "5w"}, "dm1701": {}, "dm36": {}}
 
 
-def install(man_path):
+def install(man_path, cleared):
 	with open(man_path, encoding="utf-8") as f:
 		m = json.load(f)
 	board = m.get("board")
@@ -44,44 +44,50 @@ def install(man_path):
 		sys.exit("refused: %s would carry or reach the codec" % name)
 	out = os.path.join(ROOT, "firmware", folder)
 	os.makedirs(out, exist_ok=True)
-	for old in os.listdir(out):
-		if old.startswith(("rfoundry-", "capsule-plus-")) or old == "SHA256SUMS":
-			os.remove(os.path.join(out, old))
+	# cleared once: a radio's English and Spanish images share its folder
+	if folder not in cleared:
+		cleared.add(folder)
+		for old in os.listdir(out):
+			if old.startswith(("rfoundry-", "capsule-plus-")) or old == "SHA256SUMS":
+				os.remove(os.path.join(out, old))
 	base = name[:-len(".bin")]
 	with open(os.path.join(out, name), "wb") as f:
 		f.write(image)
 	text = json.dumps(m, indent=2) + "\n"
 	with open(os.path.join(out, base + ".json"), "w", encoding="utf-8", newline="\n") as f:
 		f.write(text)
-	with open(os.path.join(out, "SHA256SUMS"), "w", encoding="ascii", newline="\n") as f:
+	with open(os.path.join(out, "SHA256SUMS"), "a", encoding="ascii", newline="\n") as f:
 		f.write("%s  %s\n%s  %s\n" % (sha, name, hashlib.sha256(text.encode()).hexdigest(), base + ".json"))
 	version = m["version"]
 	label = "v" + version.lstrip("v")
-	entry = {"board": radio, "variant": "full", "version": version, "name": "Capsule+ " + label,
+	entry = {"board": radio, "variant": m.get("variant") or "full", "version": version, "name": "Capsule+ " + label,
 		 "git": m.get("git"), "git_time": m.get("git_time") or int(os.environ.get("RELEASE_TIME") or 0) or None, "features": m.get("features", ""), "off": m.get("off"),
 		 "image": "firmware/%s/%s" % (folder, name), "manifest": "firmware/%s/%s.json" % (folder, base),
 		 "size": len(image), "sha256": sha}
-	return radio, entry
+	return (radio, entry["variant"]), entry
 
 
 def main(paths):
-	entries = dict(install(p) for p in paths)
+	cleared = set()
+	entries = dict(install(p, cleared) for p in paths)
+	boards = {radio for radio, _ in entries}
 	catalog = os.path.join(ROOT, "data", "releases.json")
 	with open(catalog, encoding="utf-8") as f:
 		rel = json.load(f)["releases"]
-	rel = [e for e in rel if e["board"] not in entries] + list(entries.values())
+	rel = [e for e in rel if e["board"] not in boards] + sorted(entries.values(), key=lambda e: e["variant"] != "full")
 	with open(catalog, "w", encoding="utf-8", newline="\n") as f:
 		f.write(json.dumps({"releases": rel}, indent=1, ensure_ascii=False) + "\n")
 	radios_path = os.path.join(ROOT, "data", "radios.json")
 	with open(radios_path, encoding="utf-8") as f:
 		radios = json.load(f)
 	for r in radios["radios"]:
-		if r["id"] in entries:
-			r.setdefault("config", {})["full"] = sorted(x for x in entries[r["id"]]["features"].split(",") if x)
+		full = entries.get((r["id"], "full"))
+		if full:
+			r.setdefault("config", {})["full"] = sorted(x for x in full["features"].split(",") if x)
 	with open(radios_path, "w", encoding="utf-8", newline="\n") as f:
 		f.write(json.dumps(radios, indent=1, ensure_ascii=False) + "\n")
-	for radio, e in entries.items():
-		print("%s: %s (%d bytes)" % (radio, e["version"], e["size"]))
+	for (radio, variant), e in entries.items():
+		print("%s %s: %s (%d bytes)" % (radio, variant, e["version"], e["size"]))
 
 
 if __name__ == "__main__":

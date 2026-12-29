@@ -137,7 +137,7 @@ jobs:
           FW="$RUNNER_TEMP/dm36"; mkdir -p "$FW"
           gh release download "$TAG" --repo "$FIRMWARE_REPO" --dir "$FW"
           (cd "$FW" && sha256sum -c --ignore-missing SHA256SUMS)
-          RELEASE_TIME=${REL##* } python3 tools/set_tyt_firmware.py "$FW"/capsule-plus-dm36-[0-9]*.json
+          RELEASE_TIME=${REL##* } python3 tools/set_tyt_firmware.py "$FW"/capsule-plus-dm36-*.json
           echo "$TAG" > data/dm36-release.txt
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
