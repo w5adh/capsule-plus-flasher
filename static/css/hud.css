@@ -156,3 +156,11 @@ html:root .nav-release .nav-release-label, html:root .nav-release .nav-release-l
 .cp-gauge.done .cp-num { fill: var(--ok); }
 @keyframes cp-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cp-gauge.active .cp-dash { animation: none; } }
+
+/* WaveX import: the zone picker */
+.editor-dialog .ed-wavex-tools { display: flex; gap: .5rem; margin-bottom: .5rem; }
+.editor-dialog .ed-wavex-list { max-height: 38vh; overflow-y: auto; border: 1px solid currentColor; border-radius: 6px; padding: .25rem .75rem; }
+.editor-dialog .ed-wavex-list label { display: flex; align-items: center; gap: .6rem; padding: .2rem 0; margin: 0; }
+.editor-dialog .ed-wavex-list input { width: auto; flex: none; }
+.editor-dialog .ed-wavex-list small { margin-left: auto; opacity: .75; }
+.editor-dialog .ed-wavex-total.over { color: #ffb000; font-weight: 700; }
