@@ -16,6 +16,10 @@ Firmware images (firmware/dm32/, firmware/md380-uhf/, firmware/uv390/)
   Source: https://github.com/w5adh/capsule-plus
   The image does not contain the AMBE codec.
 
+Experimental UV-32 firmware and installer (uv32/)
+  Capsule+ for the Baofeng UV-32 by W5ADH. Parts from blowfang (MIT, https://github.com/baitisj/blowfang; its license is
+  on the page). The Michroma typeface (SIL OFL 1.1).
+
 ------------------------------------------------------------------------------------------------------------------------
 Capsule Flasher
 https://github.com/w5adh/w5adh-flasher
