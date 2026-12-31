@@ -59,7 +59,10 @@ const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 
 // A continuation holds only channel mode tags, never identity or key records.
 // The two slots alternate. The sole commit point is the journaled root sector.
 const PRIMARY = 0xF000, ALTERNATE = 0xD000;
-const tag = (e) => e.key >= 0x0400 && e.key < 0x0800;
+// channel tags: channels 1-1024, and 1025 up (Capsule+)
+const tag = (e) => (e.key >= 0x0400 && e.key < 0x0800) || (e.key >= 0x2000 && e.key < 0x2C00);
+// left free in the first page when a second one is used, for what the radio itself writes there
+const RESERVE = 256;
 const page = (b, a) => b.subarray(a, a + KV_SIZE);
 export function kvTail(bytes) {
 	if (!bytes || !MAGIC.every((x, i) => bytes[KV_ADDR + i] === x)) return 0;
@@ -87,7 +90,10 @@ function decodePage(s) {
 	return { state: "valid", entries };
 }
 
-function validTail(s, records, last = 0x03FF) {
+// The radio may write a channel's tag to the head after the continuation was made, so the two aren't ordered
+// against each other: within the continuation the keys rise
+function validTail(s, records) {
+	let last = 0x03FF;
 	if (s.length !== KV_SIZE || s[5] !== KV_HDR || u32(s, 12) || !records.length) return false;
 	for (const e of records) {
 		if (!tag(e) || e.key <= last) return false;
@@ -100,9 +106,9 @@ export function decodeArea(bytes) {
 	const head = decodePage(page(bytes, KV_ADDR)), offset = kvTail(bytes);
 	if (head.state !== "valid" || !offset) return head;
 	const tail = page(bytes, offset), more = decodePage(tail);
-	const last = head.entries.reduce((m, e) => tag(e) ? Math.max(m, e.key) : m, 0x03FF);
-	if (!validTail(tail, more.entries, last)) return { state: "bad", entries: [] };
-	return { state: "valid", entries: head.entries.concat(more.entries) };
+	if (!validTail(tail, more.entries)) return { state: "bad", entries: [] };
+	const have = new Set(head.entries.map((e) => e.key));
+	return { state: "valid", entries: head.entries.concat(more.entries.filter((e) => !have.has(e.key))) };
 }
 
 // An unrecognized page may belong to another layout. Never claim it.
@@ -116,12 +122,12 @@ export function kvCapacity(bytes, records, hdr) {
 		(kvTail(bytes) === 0 && u32(bytes, KV_ADDR + 12) && decodePage(page(bytes, KV_ADDR)).state === "valid"))
 		return free;
 	if (!available(page(bytes, PRIMARY)) && !kvTail(bytes)) return free;
-	let extra = 0;
+	let extra = -RESERVE;
 	for (const e of records.filter(tag).sort((a, b) => b.key - a.key)) {
 		if (extra + 4 + e.value.length > KV_SIZE - KV_HDR) break;
 		extra += 4 + e.value.length;
 	}
-	return free + extra;
+	return free + Math.max(extra, 0);
 }
 
 // Select an inactive page on the connected radio, regardless of the source file's layout.
@@ -134,14 +140,14 @@ export async function kvUpload(bytes, read) {
 	const old = active.state === "valid" ? u32(root, 12) : 0;
 	if (!["valid", "empty"].includes(active.state) || (old && old !== PRIMARY && old !== ALTERNATE))
 		throw new RangeError("Cannot replace an unknown RFKV layout");
-	let target = old === PRIMARY ? ALTERNATE : PRIMARY;
-	if (old) {
-		const installed = await read(old);
-		if (!validTail(installed, decodePage(installed).entries)) throw new RangeError("Damaged RFKV continuation on radio");
-		if (sameBytes(installed, source)) target = old;
+	// Capsule+ writes the one slot: the other overlaps the color startup picture, which would later write over it
+	const target = PRIMARY;
+	if (old !== PRIMARY) {
+		const there = await read(PRIMARY);
+		// an area of ours that a write cut short is written over
+		if (!available(there) && !sameBytes(there.subarray(0, 4), source.subarray(0, 4)))
+			throw new RangeError("RFKV continuation slot is occupied");
 	}
-	if (target !== old && !available(await read(target)))
-		throw new RangeError("RFKV continuation slot is occupied");
 	if (target !== offset) {
 		if (!available(page(bytes, target))) throw new RangeError("File continuation slot is occupied");
 		bytes.set(source, target);
@@ -306,10 +312,15 @@ export function putArea(bytes, entries) {
 		have.set(one);
 		return true;
 	}
-	if (used > kvCapacity(bytes, all, hdr)) throw new RangeError("codeplug settings area full");
+	const room = kvCapacity(bytes, all, hdr);
+	if (used > room) {
+		const tags = all.filter(tag);
+		const size = tags.reduce((n, e) => n + 4 + e.value.length, 0) / (tags.length || 1);
+		throw new RangeError(tags.length ? `too many digital-mode channels: remove about ${Math.ceil((used - room) / size)} of them (codeplug settings area full)` : "codeplug settings area full");
+	}
 	const overflow = all.filter(tag).sort((a, b) => b.key - a.key);
 	let n = 0;
-	while (used > KV_SIZE - hdr) used -= 4 + overflow[n++].value.length;
+	while (n < overflow.length && used > KV_SIZE - hdr - RESERVE) used -= 4 + overflow[n++].value.length;
 	const tail = overflow.slice(0, n).reverse(), first = tail[0].key;
 	const head = encodeArea(all.filter(e => !tag(e) || e.key < first), prev);
 	const second = encodeArea(tail), offset = current || PRIMARY;

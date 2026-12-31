@@ -347,7 +347,7 @@ export class CpsSerial {
 		if (!this.ext && hasHighChannels(want.bytes)) throw new TransportError("channels_too_many");
 		if (kvTail(want.bytes) || kvTail(have?.bytes)) {
 			if (!this.fast?.kvTags || this.rt950 || this.fl?.readPin)
-				throw new Error("RFKV continuation needs compatible DM32 firmware and full programming access");
+				throw new Error("This codeplug has more digital-mode channels than the Capsule+ on this radio can hold. Update the radio's firmware and write again, or remove some digital-mode channels");
 			return this.fastPlan(want, have, { iddb });
 		}
 		return this.fastOr(() => this.fastPlan(want, have, { iddb }), () => this.cpsPlan(want, have, { iddb }));
@@ -419,7 +419,7 @@ export class CpsSerial {
 		if (!this.ext && hasHighChannels(want.bytes)) throw new TransportError("channels_too_many");
 		if (kvTail(want.bytes) || kvTail(have?.bytes)) {
 			if (!this.fast?.kvTags || this.rt950 || this.fl?.readPin)
-				throw new Error("RFKV continuation needs compatible DM32 firmware and full programming access");
+				throw new Error("This codeplug has more digital-mode channels than the Capsule+ on this radio can hold. Update the radio's firmware and write again, or remove some digital-mode channels");
 			return this.fastWrite(want, have, { iddb, progress, signal });
 		}
 		return this.fastOr(() => this.fastWrite(want, have, { iddb, progress, signal }), () => this.cpsWrite(want, have, { iddb, progress, signal }));

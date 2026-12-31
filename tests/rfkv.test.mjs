@@ -92,11 +92,11 @@ function serial(image) {
 	return { client, writes };
 }
 
-test("fast writes alternate slots, retain the old link on disconnect, and refuse legacy or occupied targets", async () => {
+test("fast writes use one slot, keep a readable area on disconnect, and refuse legacy targets", async () => {
 	const radio = CodeplugImage.blank(), { client, writes } = serial(radio);
 	const want = large();
 	client.fast.kvTags = false;
-	await assert.rejects(client.write(want, radio.clone()), /compatible DM32/);
+	await assert.rejects(client.write(want, radio.clone()), /Update the radio/);
 	assert.equal(writes.length, 0);
 	client.fast.kvTags = true;
 	await client.write(want, radio.clone());
@@ -106,19 +106,17 @@ test("fast writes alternate slots, retain the old link on disconnect, and refuse
 	const changed = have.clone(), edited = tags.slice();
 	edited[319] = {key: tags[319].key, value: new Uint8Array(16).fill(123)};
 	putArea(changed.bytes, edited);
-	radio.bytes[0xD010] = 7;
-	await assert.rejects(client.write(changed, have), /occupied/);
-	radio.bytes[0xD010] = 255;
 	const write = client.fl.write;
 	client.fl.write = async (a, b) => {
-		if (a === KV_ADDR) throw new Error("disconnect");
+		if (a === 0xF000) throw new Error("disconnect");
 		await write(a, b);
 	};
 	await assert.rejects(client.write(changed, have), /disconnect/);
-	assert.deepEqual(decodeArea(radio.bytes).entries, tags);
+	assert.equal(decodeArea(radio.bytes).state, "valid");	// nothing lost
 	client.fl.write = write;
+	radio.bytes[0xD010] = 7;	// a color startup picture: its sector is never used
 	await client.write(changed, have);
-	assert.deepEqual(writes.slice(-2), [0xD000, KV_ADDR]);
-	assert.equal(kvTail(radio.bytes), 0xD000);
+	assert.equal(kvTail(radio.bytes), 0xF000);
+	assert.equal(radio.bytes[0xD010], 7);
 	assert.deepEqual(decodeArea((await client.read({iddb:false})).bytes).entries, edited);
 });

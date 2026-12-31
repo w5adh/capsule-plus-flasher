@@ -455,7 +455,9 @@ export function modeAreaUse(m, b, baseNames) {
 	const entries = area.state === "valid" ? dedupe(area.entries) : [];
 	const out = modeEntries(m, entries, baseNames);
 	const hdr = area.state === "valid" ? b[KV_ADDR + 5] : KV_HDR;
-	return { used: out.reduce((n, e) => n + 4 + e.value.length, 0), max: kvCapacity(b, out, hdr) };
+	const tags = out.filter((e) => (e.key >= 0x0400 && e.key < 0x0800) || (e.key >= 0x2000 && e.key < 0x2C00));
+	const size = (list) => list.reduce((n, e) => n + 4 + e.value.length, 0);
+	return { used: size(out), max: kvCapacity(b, out, hdr), tags: tags.length, tagSize: size(tags) / (tags.length || 1) };
 }
 
 // --- Editing ---
@@ -552,8 +554,11 @@ export function validateModes(m, err, warn, { features = null, baseNames } = {})
 		return;
 	}
 	if (!any && !m.general?.bootImage) return;
-	const { used, max } = modeAreaUse(m, m.base.bytes, baseNames);
-	if (used > max) err(S, null, null, "settings_area_full", { used, max });
+	const { used, max, tags, tagSize } = modeAreaUse(m, m.base.bytes, baseNames);
+	if (used > max) {
+		const over = tags ? Math.min(tags, Math.ceil((used - max) / tagSize)) : 0;
+		err(S, null, null, "settings_area_full", { used, max, over });
+	}
 }
 
 // --- The keyring (docs/spec/air-encryption.md 4) ---
