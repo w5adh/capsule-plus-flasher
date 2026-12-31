@@ -43,10 +43,10 @@ td:first-child{white-space:nowrap;cursor:pointer;color:var(--dim);min-width:62px
 <p>For a Baofeng UV-K5 Plus that runs Capsule+. Everything stays on this computer. <a href="index.html">Install page</a> · <a href="../codeplug/index.html">Editor for the DMR radios</a></p>
 <p class="say bad" id="nope" hidden>Reading and writing the radio needs Chrome or Edge on a Windows, Mac or Linux computer. Files work here too.</p>
 <section>
-<div class="bar"><button id="bRead">Read from radio</button><button id="bWrite">Write to radio</button><button class="alt" id="bOpen">Open a file</button><button class="alt" id="bCsv">Save as CSV</button><button class="alt" id="bBin">Save a backup</button><input type="file" id="fOpen" accept=".csv,.bin,.img" hidden></div>
+<div class="bar"><button id="bRead">Read from radio</button><button id="bWrite">Write to radio</button><button class="alt" id="bOpen">Open a file</button><button class="alt" id="bCsv">Save as CSV</button><button class="alt" id="bBin">Save a backup</button><input type="file" id="fOpen" accept=".csv,.bin,.img,.dat" hidden></div>
 <progress id="p" max="1" value="0" hidden></progress>
 <p class="say" id="m" role="status"></p>
-<p class="dim">CSV files are in CHIRP's format, so lists from CHIRP, RepeaterBook and the DM-32UV editor open here. They hold no zones: a backup does.</p>
+<p class="dim">CSV files are in CHIRP's format, so lists from CHIRP, RepeaterBook and the DM-32UV editor open here. They hold no zones: a backup does. A codeplug saved by Baofeng's program for the UV-17 Pro GPS (.dat) opens too, and its areas become zones.</p>
 </section>
 <section><h2>Zones</h2>
 <p class="dim">Hold VM on the radio to choose a zone: Up, Down and scan then stay in it. A channel can be in several. Needs Capsule+ V0.2.0 or later.</p>
@@ -285,13 +285,39 @@ function fromCsv(s){const rows=table(s.replace(/^\uFEFF/,'')),h=rows.shift().map
     out.set(place,{name:name.replace(/[^ -~]/g,'?').slice(0,12),rx:f,tx:dup==='off'?0:dup==='split'?off:dup==='+'?f+off:dup==='-'?f-off:f,txTone:fix(T),rxTone:fix(R),power:p.startsWith('h')||w>=6?'H':p.startsWith('m')||w>=2?'M':'L',narrow:mode[0]==='N',scan:g('Skip')!=='S',busy:false})});
   /* some programs count from 0 */
   const zero=out.has(0),res=[];for(const[k,v]of out){const i=zero?k:k-1;if(i>=0&&i<MAX)res[i]=v;else left.push((v.name||k)+': there is no place '+k)}return{res,left}}
+/* What Baofeng's Windows program saves: .NET BinaryFormatter data ([MS-NRBF]). Only read as plain values. */
+function netData(u){const v=new DataView(u.buffer,u.byteOffset,u.length),td=new TextDecoder(),objs=new Map(),kinds=new Map(),END={};let p=0,root=0;
+  const bad=()=>{throw new Stop('This .dat file is damaged, or is not one that Baofeng\'s program saved.')},u8=()=>v.getUint8(p++),i32=()=>{p+=4;return v.getInt32(p-4,true)},skip=n=>{p+=n;return null},count=()=>{const n=i32();return n<0||n>1e5?bad():n};
+  const str=()=>{let n=0,k=0,b;do{b=u8();n+=(b&127)*2**k;k+=7}while(b&128);if(p+n>u.length)bad();p+=n;return td.decode(u.subarray(p-n,p))};
+  const plain=t=>t===1||t===2||t===10?u8():t===5||t===18?str():t===8||t===15?i32():t===7||t===14?(p+=2,v.getInt16(p-2,true)):t===3?(p+=u8()<128?0:1,null):t===11?skip(4):[6,9,12,13,16].includes(t)?skip(8):bad();
+  const extra=b=>b===0||b===7?u8():b===3?str():b===4?(str(),i32()):0;
+  const one=()=>{const r=rec();return r&&r.none?null:r},fill=(id,k)=>{const o={};objs.set(id,o);for(const[n,b,e]of k)o[n]=b===0?plain(e):one();return o};
+  const list=(id,n)=>{const a=[];objs.set(id,a);while(a.length<n){const r=rec();if(r===END)bad();if(r&&r.none)for(let i=0;i<r.none&&a.length<n;i++)a.push(null);else a.push(r)}return a};
+  const plains=(id,n,t)=>{const a=[];objs.set(id,a);for(let i=0;i<n;i++)a.push(plain(t));return a};
+  function rec(){const t=u8();if(t===12){i32();str();return rec()}if(t===1){const id=i32();return fill(id,kinds.get(i32())??bad())}
+    if(t===4||t===5){const id=i32();str();const n=count(),names=[];for(let i=0;i<n;i++)names.push(str());const bs=names.map(u8),k=names.map((x,i)=>[x,bs[i],extra(bs[i])]);if(t===5)i32();kinds.set(id,k);return fill(id,k)}
+    if(t===6){const id=i32(),s=str();objs.set(id,s);return s}
+    if(t===7){const id=i32(),k=u8(),d=i32();if(d!==1)bad();const n=count();if(k>2)i32();const b=u8(),e=extra(b);return b===0?plains(id,n,e):list(id,n)}
+    if(t===8)return plain(u8());if(t===9)return{ref:i32()};if(t===10)return null;if(t===11)return END;if(t===13)return{none:u8()};if(t===14)return{none:count()};
+    if(t===15){const id=i32(),n=count();return plains(id,n,u8())}if(t===16||t===17){const id=i32();return list(id,count())}return bad()}
+  try{if(u8()!==0)bad();root=i32();skip(12);while(rec()!==END);}catch(e){if(e instanceof RangeError)bad();throw e}
+  const get=x=>x&&x.ref!==undefined?objs.get(x.ref):x;return{root:objs.get(root),get}}
+/* a codeplug of the UV-17 Pro GPS: 10 areas of 100 channels. Each area with channels in it becomes a zone. */
+function fromDat(b){const{root,get}=netData(b),areas=get(root?.channelList),names=get(root?.areaName)??[];if(!Array.isArray(areas)||!Array.isArray(get(areas[0])))throw new Stop('This .dat file has no channels in the way the UV-17 Pro GPS program saves them.');
+  const res=[],left=[],zs=[];areas.forEach((a,ai)=>{let any=false;const id=zs.length+1,area=String(get(names[ai])??'').replace(/[^ -~]/g,'?').trim().slice(0,12)||'AREA '+(ai+1);
+    (get(a)??[]).forEach((c,ci)=>{c=get(c);if(!c)return;const s=k=>String(get(c[k])??'').trim(),rx=parse(s('rxFreq')),tx=parse(s('txFreq')),name=s('name'),who=(name||'channel '+(ci+1))+' in '+area;if(!rx)return;
+      if(!inBand(rx)){left.push(who+': outside the radio\'s range');return}if(res.length>=MAX){left.push(who+': no room');return}
+      const tone=k=>{const v=Chan.toTone(s(k));if(v===undefined){left.push(who+': the tone '+s(k)+' was left out');return''}return Chan.tone(v)},off=tx&&!inBand(tx);if(off)left.push(who+': its transmit frequency, so it only receives');
+      any=true;res.push({name:name.replace(/[^ -~]/g,'?').slice(0,12),rx,tx:off||!tx?0:tx,rxTone:tone('strRxCtsDcs'),txTone:tone('strTxCtsDcs'),power:['H','L','M'][c.txPower]??'L',narrow:c.bandwide===1,scan:c.scanAdd===1,busy:c.busyLock===1,z:[id]})});
+    if(any)zs.push({id,name:area})});return{res,left,zones:zs}}
 $('bOpen').onclick=()=>$('fOpen').click();
 $('fOpen').onchange=async()=>{const f=$('fOpen').files[0];$('fOpen').value='';if(!f)return;try{const b=new Uint8Array(await f.arrayBuffer());let next,left=[],nz=null;
-    if(/\.csv$/i.test(f.name)){const r=fromCsv(new TextDecoder().decode(b));left=r.left;const at=ch.some(Boolean)&&!confirm('OK: replace the channels here with the file\'s.\nCancel: add the file\'s channels after them.');
-      if(at){let j=ch.findLastIndex(Boolean)+1;next=[...ch];for(const c of r.res)if(c){if(j>=MAX){left.push(c.name+': no room');continue}next[j++]=c}}else next=Array.from({length:MAX},(_,i)=>r.res[i]??null)}
+    if(/\.(csv|dat)$/i.test(f.name)){const r=/dat$/i.test(f.name)?fromDat(b):fromCsv(new TextDecoder().decode(b));left=r.left;const at=ch.some(Boolean)&&!confirm('OK: replace the channels here with the file\'s.\nCancel: add the file\'s channels after them.');
+      if(at){let j=ch.findLastIndex(Boolean)+1;next=[...ch];if(r.zones){const up=Math.max(0,...zones.map(z=>z.id)),fit=r.zones.slice(0,32-zones.length);r.zones.slice(fit.length).forEach(z=>left.push('zone '+z.name+': the radio holds 32'));nz=[...zones,...fit.map(z=>({...z,id:z.id+up}))];for(const c of r.res)c.z=c.z.map(x=>x+up).filter(x=>nz.some(z=>z.id===x))}
+        for(const c of r.res)if(c){if(j>=MAX){left.push(c.name+': no room');continue}next[j++]=c}}else{next=Array.from({length:MAX},(_,i)=>r.res[i]??null);nz=r.zones??null}}
     else{const ours=dec(b.slice(0,8))==='CPK5CH01',d=ours?b.slice(8):b;if(!(ours&&d.length>=32000&&d.length<=32000+Zones.SIZE||d.length===65536||d.length>=0x8380&&d.length<0x9000))throw new Stop('This is not a backup of a UV-K5 Plus.');
       next=Array.from({length:MAX},(_,i)=>Chan.read(d.slice(i*32,i*32+32),!ours));nz=ours?Zones.read(d.slice(32000),next):[]}
-    change(()=>{ch=next;if(nz)zones=nz;sel.clear()});log(left.join('\n'));say('Opened '+f.name+': '+ch.filter(Boolean).length+' channels.'+(left.length?' Left out: '+left.slice(0,4).join('; ')+(left.length>4?'; and '+(left.length-4)+' more (see the technical log)':'')+'.':'')+(was?'':' To write them, read the radio first.'),left.length?'amb':'ok')}
+    change(()=>{ch=next;if(nz)zones=nz;sel.clear()});log(left.join('\n'));say('Opened '+f.name+': '+ch.filter(Boolean).length+' channels'+(nz?.length?' and '+nz.length+' zones':'')+'.'+(left.length?' Left out: '+left.slice(0,4).join('; ')+(left.length>4?'; and '+(left.length-4)+' more (see the technical log)':'')+'.':'')+(was?'':' To write them, read the radio first.'),left.length?'amb':'ok')}
   catch(e){log(String(e.stack||e));say(e instanceof Stop?e.message:'That file could not be read: '+e.message,'bad')}};
 $('bCsv').onclick=()=>{const n='UV-K5-Plus-channels-'+today()+'.csv';saveFile(n,toCsv(),'text/csv');say('Saved '+n+'.','ok')};
 $('bBin').onclick=()=>{const z=Zones.write(zones,ch),b=new Uint8Array(32008+z.length).fill(255);b.set(enc('CPK5CH01'));b.set(z,32008);ch.forEach((c,i)=>b.set(Chan.write(c),8+i*32));const n='UV-K5-Plus-channels-'+today()+'.bin';saveFile(n,b);say('Saved '+n+'.','ok')};
