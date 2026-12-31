@@ -27,7 +27,7 @@ summary{cursor:pointer;min-height:44px;padding:10px 0}
 #log{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);max-height:260px;overflow:auto;background:#030a12;padding:12px;margin-top:8px}
 
 main{max-width:1280px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.bar button{margin:0;padding:0 14px}.bar input{flex:1 1 180px;max-width:320px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.bar button{margin:0;padding:0 14px}.bar input:not([type=checkbox]){flex:1 1 180px;max-width:320px}
 input[type=text],input[type=search],select{font:inherit;color:var(--ink);background:#04101a;border:1px solid var(--ln);border-radius:4px;min-height:40px;padding:4px 8px}
 .wrap{overflow:auto;max-height:70vh;margin-top:14px;border:1px solid var(--ln)}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
@@ -37,6 +37,7 @@ td select option{background:#04101a}
 td input[type=text]:hover,td select:hover{border-color:var(--ln)}tr.on td{background:#123a55}td .bad{border-color:var(--bad)!important;background:#3a1220!important}
 td:first-child{white-space:nowrap;cursor:pointer;color:var(--dim);min-width:62px}td.c{text-align:center}td select{min-width:98px}td.dim{white-space:nowrap}
 #probs{color:var(--bad)}#probs button{all:unset;color:var(--bad);text-decoration:underline;cursor:pointer;display:block;padding:4px 0}
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.zones button{margin:0;min-height:40px;padding:0 12px}.zones button[aria-pressed=false]{background:none;color:var(--acc);border:1px solid var(--ln)}
 </style></head><body><main>
 <h1>UV-K5 Plus channels</h1>
 <p>For a Baofeng UV-K5 Plus that runs Capsule+. Everything stays on this computer. <a href="index.html">Install page</a> · <a href="../codeplug/index.html">Editor for the DMR radios</a></p>
@@ -45,11 +46,16 @@ td:first-child{white-space:nowrap;cursor:pointer;color:var(--dim);min-width:62px
 <div class="bar"><button id="bRead">Read from radio</button><button id="bWrite">Write to radio</button><button class="alt" id="bOpen">Open a file</button><button class="alt" id="bCsv">Save as CSV</button><button class="alt" id="bBin">Save a backup</button><input type="file" id="fOpen" accept=".csv,.bin,.img" hidden></div>
 <progress id="p" max="1" value="0" hidden></progress>
 <p class="say" id="m" role="status"></p>
-<p class="dim">CSV files are in CHIRP's format, so lists from CHIRP, RepeaterBook and the DM-32UV editor open here.</p>
+<p class="dim">CSV files are in CHIRP's format, so lists from CHIRP, RepeaterBook and the DM-32UV editor open here. They hold no zones: a backup does.</p>
+</section>
+<section><h2>Zones</h2>
+<p class="dim">Hold VM on the radio to choose a zone: Up, Down and scan then stay in it. A channel can be in several. Needs Capsule+ V0.2.0 or later.</p>
+<div class="zones" id="zs" role="group" aria-label="Zones"></div>
+<div class="bar" id="zt" hidden><input type="text" id="zn" maxlength="12" aria-label="Name of the zone"><button class="alt" id="bZin">Put chosen channels in</button><button class="alt" id="bZout">Take chosen channels out</button><button class="alt" id="bZl">Move left</button><button class="alt" id="bZr">Move right</button><button class="alt" id="bZdel">Delete zone</button><label class="tick" style="margin:0"><input type="checkbox" id="zo"><span>Show only this zone</span></label></div>
 </section>
 <section>
 <div class="bar"><button class="alt" id="bAdd">Add</button><button class="alt" id="bDup">Duplicate</button><button class="alt" id="bUp">Move up</button><button class="alt" id="bDown">Move down</button><button class="alt" id="bDel">Delete</button><button class="alt" id="bUndo">Undo</button><input type="search" id="q" placeholder="Find" aria-label="Find a channel"><span class="dim" id="n"></span></div>
-<div class="wrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Name</th><th scope="col">Receive MHz</th><th scope="col">Transmit MHz</th><th scope="col">Shift</th><th scope="col">TX tone</th><th scope="col">RX tone</th><th scope="col">Power</th><th scope="col">Width</th><th scope="col">Scan</th></tr></thead><tbody id="t"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Name</th><th scope="col">Receive MHz</th><th scope="col">Transmit MHz</th><th scope="col">Shift</th><th scope="col">TX tone</th><th scope="col">RX tone</th><th scope="col">Power</th><th scope="col">Width</th><th scope="col">Scan</th><th scope="col" id="zh">Zones</th></tr></thead><tbody id="t"></tbody></table></div>
 <div id="probs"></div>
 <p class="dim">Click a number to choose a channel, Shift-click for several. Transmit: leave it empty for receive only. Tones: 88.5, D023N or D023I. Capsule+ still blocks transmitting outside the limits set in the radio.</p>
 </section>
@@ -156,6 +162,15 @@ const Plus={
     if(!same(back,p))throw new Stop('What was read back is not what was written.')},
 };
 
+/* ---- zones: place 20. A channel carries the numbers (ids) of its zones in `z` ---- */
+const Zones={AT:0x1EC000,PLACE:20,SIZE:16+32*144,
+  read(b,ch){if(dec(b.slice(0,4))!=='CPZ1'||b[4]>32)return[];const zs=[];
+    for(let i=0;i<b[4];i++){const r=b.slice(16+i*144,160+i*144),id=i+1;let n=0;while(n<12&&r[n]>=32&&r[n]<127)n++;zs.push({id,name:dec(r.slice(0,n))});
+      ch.forEach((c,k)=>{if(c&&r[16+(k>>3)]>>(k&7)&1)(c.z??=[]).push(id)})}return zs},
+  write(zs,ch){const b=new Uint8Array(this.SIZE);b.set(enc('CPZ1'));b[4]=zs.length;zs.forEach((z,i)=>{const o=16+i*144;b.set(enc(z.name.replace(/[^ -~]/g,'?').slice(0,12)),o);
+      ch.forEach((c,k)=>{if(c?.z?.includes(z.id))b[o+16+(k>>3)]|=1<<(k&7)})});return b.slice(0,16+zs.length*144)},
+};
+
 /* ---- a stored channel: 32 bytes ---- */
 const DCS=[23,25,26,31,32,36,43,47,51,53,54,65,71,72,73,74,114,115,116,122,125,131,132,134,143,145,152,155,156,162,165,172,174,205,212,223,225,226,243,244,245,246,251,252,255,261,263,265,266,271,274,306,311,315,325,331,332,343,346,351,356,364,365,371,411,412,413,423,431,432,445,446,452,454,455,462,464,465,466,503,506,516,523,526,532,546,565,606,612,624,627,631,632,645,654,662,664,703,712,723,731,732,734,743,754];
 const CTCSS=[67,69.3,71.9,74.4,77,79.7,82.5,85.4,88.5,91.5,94.8,97.4,100,103.5,107.2,110.9,114.8,118.8,123,127.3,131.8,136.5,141.3,146.2,151.4,156.7,159.8,162.2,165.5,167.9,171.3,173.8,177.3,179.9,183.5,186.2,189.9,192.8,196.6,199.5,203.5,206.5,210.7,218.1,225.7,229.1,233.6,241.8,250.3,254.1];
@@ -182,7 +197,7 @@ const Chan={
 };
 
 const MAX=999;
-let ch=Array(MAX).fill(null),was=null,sel=new Set(),last=-1,undo=[],busy=false,dirty=false;
+let ch=Array(MAX).fill(null),was=null,zones=[],zone=0,wasZ=null,sel=new Set(),last=-1,undo=[],busy=false,dirty=false;
 log=s=>{$('log').textContent+=s+'\n';$('log').scrollTop=1e9};
 function say(t,c=''){$('m').textContent=t;$('m').className='say '+c;log('* '+t)}
 const mhz=hz=>hz?(hz/1e6).toFixed(5).replace(/0$/,''):'';
@@ -193,32 +208,43 @@ const CHECK={name:c=>c.name.length>12?'has a name over 12 letters':/[^ -~]/.test
   rx:c=>!Number.isFinite(c.rx)||!inBand(c.rx)?'receives outside the radio\'s range':'',tx:c=>c.tx&&(!Number.isFinite(c.tx)||!inBand(c.tx))||Number.isNaN(c.tx)?'transmits outside the radio\'s range':'',
   txTone:c=>Chan.toTone(c.txTone)===undefined?'has a TX tone the radio doesn\'t have':'',rxTone:c=>Chan.toTone(c.rxTone)===undefined?'has an RX tone the radio doesn\'t have':''};
 const problems=()=>ch.flatMap((c,i)=>c?Object.entries(CHECK).filter(([,f])=>f(c)).map(([k,f])=>({i,k,t:f(c)})):[]);
-function change(f){undo.push(ch.map(c=>c&&{...c}));if(undo.length>100)undo.shift();f();dirty=true;draw()}
-const shown=()=>{const q=$('q').value.trim().toLowerCase();return ch.map((c,i)=>i).filter(i=>ch[i]&&(!q||(i+1+' '+ch[i].name+' '+mhz(ch[i].rx)+' '+mhz(ch[i].tx)+' '+ch[i].txTone).toLowerCase().includes(q)))};
+function change(f){undo.push({ch:ch.map(c=>c&&{...c,z:[...c.z??[]]}),zones:zones.map(z=>({...z}))});if(undo.length>100)undo.shift();f();dirty=true;draw()}
+const shown=()=>{const q=$('q').value.trim().toLowerCase();return ch.map((c,i)=>i).filter(i=>ch[i]&&(!zone||!$('zo').checked||ch[i].z?.includes(zone))&&(!q||(i+1+' '+ch[i].name+' '+mhz(ch[i].rx)+' '+mhz(ch[i].tx)+' '+ch[i].txTone).toLowerCase().includes(q)))};
 const esc=s=>String(s).replace(/[&<>"]/g,x=>'&#'+x.charCodeAt()+';');
 const shift=c=>!c.tx?'RX only':!Number.isFinite(c.tx-c.rx)?'':c.tx===c.rx?'':(c.tx>c.rx?'+':'-')+(Math.abs(c.tx-c.rx)/1e6).toFixed(3);
-function draw(){const rows=shown();
+const zname=id=>zones.find(z=>z.id===id)?.name||'?';
+function drawZones(){if(zone&&!zones.some(z=>z.id===zone))zone=0;
+  $('zs').innerHTML=[`<button data-z="0" aria-pressed="${!zone}">All channels</button>`,...zones.map(z=>`<button data-z="${z.id}" aria-pressed="${z.id===zone}">${esc(z.name||'(no name)')} (${ch.filter(c=>c?.z?.includes(z.id)).length})</button>`),zones.length<32?'<button data-z="new" aria-pressed="false">+ New zone</button>':''].join('');
+  $('zt').hidden=!zone;if(zone&&document.activeElement!==$('zn'))$('zn').value=zname(zone);const at=zones.findIndex(z=>z.id===zone);$('bZl').disabled=at<1;$('bZr').disabled=at<0||at===zones.length-1;$('bZin').disabled=$('bZout').disabled=!sel.size;$('zh').textContent=zone?'In '+zname(zone):'Zones'}
+function draw(){drawZones();const rows=shown();
   $('t').innerHTML=rows.map(i=>{const c=ch[i],b=k=>CHECK[k](c)?' class="bad" title="'+esc(CHECK[k](c))+'"':'',inp=(k,v,x='')=>`<input type="text" data-k="${k}" value="${esc(v)}"${b(k)} aria-label="${k} of channel ${i+1}" ${x}>`;
     return`<tr data-i="${i}"${sel.has(i)?' class="on"':''}><td>${i+1}</td><td>${inp('name',c.name,'maxlength="12"')}</td><td>${inp('rx',Number.isNaN(c.rx)?'?':mhz(c.rx),'inputmode="decimal"')}</td><td>${inp('tx',Number.isNaN(c.tx)?'?':mhz(c.tx),'inputmode="decimal"')}</td><td class="dim">${shift(c)}</td><td>${inp('txTone',c.txTone,'list="tones"')}</td><td>${inp('rxTone',c.rxTone,'list="tones"')}</td>`+
-      `<td><select data-k="power" aria-label="power of channel ${i+1}">${[['H','High'],['M','Medium'],['L','Low']].map(([v,n])=>`<option value="${v}"${v===c.power?' selected':''}>${n}</option>`).join('')}</select></td><td><select data-k="narrow" aria-label="width of channel ${i+1}"><option value="">Wide</option><option value="1"${c.narrow?' selected':''}>Narrow</option></select></td><td class="c"><input type="checkbox" data-k="scan"${c.scan?' checked':''} aria-label="scan channel ${i+1}"></td></tr>`}).join('')||'<tr><td colspan="10">No channels yet. Read the radio, open a file, or press Add.</td></tr>';
+      `<td><select data-k="power" aria-label="power of channel ${i+1}">${[['H','High'],['M','Medium'],['L','Low']].map(([v,n])=>`<option value="${v}"${v===c.power?' selected':''}>${n}</option>`).join('')}</select></td><td><select data-k="narrow" aria-label="width of channel ${i+1}"><option value="">Wide</option><option value="1"${c.narrow?' selected':''}>Narrow</option></select></td><td class="c"><input type="checkbox" data-k="scan"${c.scan?' checked':''} aria-label="scan channel ${i+1}"></td>`+(zone?`<td class="c"><input type="checkbox" data-k="z"${c.z?.includes(zone)?' checked':''} aria-label="channel ${i+1} in ${esc(zname(zone))}"></td>`:`<td class="dim">${esc((c.z??[]).map(zname).join(', '))}</td>`)+'</tr>'}).join('')||`<tr><td colspan="11">${ch.some(Boolean)?'Nothing here matches.':'No channels yet. Read the radio, open a file, or press Add.'}</td></tr>`;
   const n=ch.filter(Boolean).length,ps=problems();$('n').textContent=n+' of '+MAX+' channels'+(sel.size?', '+sel.size+' chosen':'');
   $('probs').innerHTML=ps.slice(0,8).map(p=>`<button data-i="${p.i}">Channel ${p.i+1} ${esc(p.t)}.</button>`).join('')+(ps.length>8?`and ${ps.length-8} more`:'');
   for(const id of['bDup','bUp','bDown','bDel'])$(id).disabled=busy||!sel.size;$('bUndo').disabled=busy||!undo.length;$('bWrite').disabled=busy||!$('nope').hidden||!was||ps.length>0;$('bRead').disabled=busy||!$('nope').hidden;$('bCsv').disabled=$('bBin').disabled=!n||ps.length>0;
   $('bWrite').title=!was?'Read the radio first, so that nothing in it is lost':''}
 $('t').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('tr').dataset.i,v=e.target.type==='checkbox'?e.target.checked:e.target.value;
   change(()=>{const c=ch[i];if(k==='rx'){const old=c.rx,n=parse(v);if(c.tx&&Number.isFinite(old)&&Number.isFinite(n))c.tx=c.tx-old+n;c.rx=n||NaN}else if(k==='tx')c.tx=parse(v);else if(k==='narrow')c.narrow=!!v;
-    else if(k==='txTone'||k==='rxTone'){const t=Chan.toTone(v);c[k]=t===undefined?v:Chan.tone(t)}else if(k==='name')c.name=v.trimEnd();else c[k]=v})});
+    else if(k==='txTone'||k==='rxTone'){const t=Chan.toTone(v);c[k]=t===undefined?v:Chan.tone(t)}else if(k==='z')c.z=v?[...c.z??[],zone]:c.z.filter(x=>x!==zone);else if(k==='name')c.name=v.trimEnd();else c[k]=v})});
 $('t').addEventListener('click',e=>{const td=e.target.closest('td'),tr=e.target.closest('tr');if(!td||!tr?.dataset.i||td.cellIndex)return;const i=+tr.dataset.i;
   if(e.shiftKey&&last>=0){for(const j of shown())if(j>=Math.min(i,last)&&j<=Math.max(i,last))sel.add(j)}else if(e.ctrlKey||e.metaKey)sel.has(i)?sel.delete(i):sel.add(i);else{const only=sel.has(i)&&sel.size===1;sel.clear();if(!only)sel.add(i)}last=i;draw()});
 $('probs').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i===undefined)return;$('q').value='';sel=new Set([+i]);draw();$('t').querySelector(`tr[data-i="${i}"]`)?.scrollIntoView({block:'center'})});
 $('q').oninput=draw;
 const free=from=>{for(let i=from;i<MAX;i++)if(!ch[i])return i;return ch.indexOf(null)};
-$('bAdd').onclick=()=>{const i=free(sel.size?Math.max(...sel)+1:ch.findLastIndex(Boolean)+1);if(i<0)return say('All 999 places are taken.','bad');change(()=>{ch[i]=fresh();sel=new Set([i])});$('t').querySelector(`tr[data-i="${i}"] input`)?.focus()};
-$('bDup').onclick=()=>change(()=>{const to=[];for(const i of[...sel].sort((a,b)=>a-b)){const j=free(Math.max(...sel)+1);if(j<0||!ch[i])break;ch[j]={...ch[i]};to.push(j)}sel=new Set(to)});
+$('bAdd').onclick=()=>{const i=free(sel.size?Math.max(...sel)+1:ch.findLastIndex(Boolean)+1);if(i<0)return say('All 999 places are taken.','bad');change(()=>{ch[i]=fresh();if(zone)ch[i].z=[zone];sel=new Set([i])});$('t').querySelector(`tr[data-i="${i}"] input`)?.focus()};
+$('bDup').onclick=()=>change(()=>{const to=[];for(const i of[...sel].sort((a,b)=>a-b)){const j=free(Math.max(...sel)+1);if(j<0||!ch[i])break;ch[j]={...ch[i],z:[...ch[i].z??[]]};to.push(j)}sel=new Set(to)});
 $('bDel').onclick=()=>change(()=>{for(const i of sel)ch[i]=null;sel.clear()});
 const move=d=>change(()=>{const s=[...sel].sort((a,b)=>(a-b)*-d);if(s.some(i=>i+d<0||i+d>=MAX))return;for(const i of s)[ch[i],ch[i+d]]=[ch[i+d],ch[i]];sel=new Set(s.map(i=>i+d))});
 $('bUp').onclick=()=>move(-1);$('bDown').onclick=()=>move(1);
-$('bUndo').onclick=()=>{ch=undo.pop();sel.clear();draw()};
+$('bUndo').onclick=()=>{({ch,zones}=undo.pop());sel.clear();draw()};
+$('zs').onclick=e=>{const z=e.target.dataset?.z;if(!z)return;if(z==='new'){const id=Math.max(0,...zones.map(x=>x.id))+1;change(()=>{zones.push({id,name:'ZONE '+(zones.length+1)});zone=id});$('zn').focus();$('zn').select()}else{zone=+z;draw()}};
+$('zn').onchange=()=>{const v=$('zn').value.replace(/[^ -~]/g,'').trim().toUpperCase();if(v)change(()=>{zones.find(z=>z.id===zone).name=v});$('zn').value=zname(zone)};
+$('zo').onchange=draw;
+const member=on=>change(()=>{for(const i of sel)if(ch[i])ch[i].z=[...(ch[i].z??[]).filter(x=>x!==zone),...(on?[zone]:[])]});
+$('bZin').onclick=()=>member(true);$('bZout').onclick=()=>member(false);
+const zmove=d=>change(()=>{const a=zones.findIndex(z=>z.id===zone);[zones[a],zones[a+d]]=[zones[a+d],zones[a]]});$('bZl').onclick=()=>zmove(-1);$('bZr').onclick=()=>zmove(1);
+$('bZdel').onclick=()=>change(()=>{for(const c of ch)if(c?.z)c.z=c.z.filter(x=>x!==zone);zones=zones.filter(z=>z.id!==zone);zone=0});
 
 /* ---- the radio ---- */
 async function radio(f){if(busy)return;busy=true;draw();let c=null;const bar=$('p');try{c=await Cable.pick();bar.hidden=false;bar.value=0;say('Waiting for the radio…');
@@ -226,17 +252,19 @@ async function radio(f){if(busy)return;busy=true;draw();let c=null;const bar=$('
   catch(e){log(String(e.stack||e));say(e instanceof Stop?e.message:e.name==='NotFoundError'?'No port was chosen.':'Something went wrong: '+e.message,'bad')}
   if(c){if(!c.dead)await Plus.end(c);await c.close()}bar.hidden=true;busy=false;draw()}
 async function readAll(c,step){const out=[];for(let i=0;i<1000;i++){out.push(await Plus.ask(c,0x52,i*32));step((i+1)/1000)}return out}
-$('bRead').onclick=()=>{if(dirty&&!confirm('Your changes here are not in the radio yet. Read over them?'))return;return radio(async(c,step)=>{say('Reading…');const all=await readAll(c,step);was=all;undo=[];sel.clear();ch=all.slice(0,MAX).map(b=>Chan.read(b));dirty=false;say('Read '+ch.filter(Boolean).length+' channels.','ok')})};
+$('bRead').onclick=()=>{if(dirty&&!confirm('Your changes here are not in the radio yet. Read over them?'))return;return radio(async(c,step)=>{say('Reading…');const all=await readAll(c,x=>step(x*.9)),z=await Plus.raw(c,Zones.AT,Math.ceil(Zones.SIZE/64)*64,x=>step(.9+x*.1));was=all;undo=[];sel.clear();ch=all.slice(0,MAX).map(b=>Chan.read(b));zones=Zones.read(z,ch);wasZ=Zones.write(zones,ch);dirty=false;say('Read '+ch.filter(Boolean).length+' channels and '+zones.length+' zones.','ok')})};
 /* The radio wipes 128 places at a time when the first of them is written, so all 128 are sent. */
 $('bWrite').onclick=()=>radio(async(c,step)=>{const want=[...ch.map(x=>Chan.write(x)),was[999]??Chan.blank()];say('Comparing with the radio…');const now=await readAll(c,x=>step(x*.3));
   const blocks=[];for(let s=0;s<1000;s+=128)if(want.slice(s,s+128).some((b,i)=>!same(b,now[s+i])))blocks.push(s);
-  if(!blocks.length){was=now;dirty=false;return say('The radio already has exactly these channels.','ok')}
+  const z=Zones.write(zones,ch),newZ=!same(z,wasZ);
+  if(!blocks.length&&!newZ){was=now;dirty=false;return say('The radio already has exactly these channels.','ok')}
   const keep=new Uint8Array(32000);now.forEach((b,i)=>keep.set(b,i*32));try{localStorage.setItem('capsule-k5plus-before',btoa(dec(keep)))}catch{}
   say('Writing. Don\'t unplug the cable…');let n=0,all=blocks.reduce((a,s)=>a+Math.min(128,1000-s),0);
   try{for(const s of blocks)for(let i=s;i<Math.min(s+128,1000);i++){await Plus.ask(c,0x57,i*32,want[i],4000);step(.3+.4*++n/all)}}
   catch(e){throw new Stop('The write stopped part way, so some channels in the radio may be missing. They are all still here: press Write to radio again. '+e.message)}
+  if(newZ){say('Writing the zones…');try{await Plus.load(c,Zones.PLACE,z,()=>{});wasZ=z}catch(e){was=null;throw new Stop((/refused/.test(e.message)?'This radio\'s Capsule+ has no zones yet: install V0.2.0 or later first, then read and write again. The channels were written, the zones were not. Save a backup here first, so that you keep them. ':'The zones were not written. Read the radio and try again. ')+e.message)}}
   say('Checking…');const back=await readAll(c,x=>step(.7+.3*x)),bad=back.findIndex((b,i)=>!same(b,want[i]));
-  if(bad>=0)throw new Stop('Channel '+(bad+1)+' reads back differently. Press Write to radio again.');was=back;dirty=false;say('Written and checked: '+ch.filter(Boolean).length+' channels. The radio restarts.','ok')});
+  if(bad>=0)throw new Stop('Channel '+(bad+1)+' reads back differently. Press Write to radio again.');was=back;dirty=false;say('Written and checked: '+ch.filter(Boolean).length+' channels and '+zones.length+' zones. The radio restarts.','ok')});
 
 /* ---- files ---- */
 const HEAD='Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE'.split(',');
@@ -258,15 +286,15 @@ function fromCsv(s){const rows=table(s.replace(/^\uFEFF/,'')),h=rows.shift().map
   /* some programs count from 0 */
   const zero=out.has(0),res=[];for(const[k,v]of out){const i=zero?k:k-1;if(i>=0&&i<MAX)res[i]=v;else left.push((v.name||k)+': there is no place '+k)}return{res,left}}
 $('bOpen').onclick=()=>$('fOpen').click();
-$('fOpen').onchange=async()=>{const f=$('fOpen').files[0];$('fOpen').value='';if(!f)return;try{const b=new Uint8Array(await f.arrayBuffer());let next,left=[];
+$('fOpen').onchange=async()=>{const f=$('fOpen').files[0];$('fOpen').value='';if(!f)return;try{const b=new Uint8Array(await f.arrayBuffer());let next,left=[],nz=null;
     if(/\.csv$/i.test(f.name)){const r=fromCsv(new TextDecoder().decode(b));left=r.left;const at=ch.some(Boolean)&&!confirm('OK: replace the channels here with the file\'s.\nCancel: add the file\'s channels after them.');
       if(at){let j=ch.findLastIndex(Boolean)+1;next=[...ch];for(const c of r.res)if(c){if(j>=MAX){left.push(c.name+': no room');continue}next[j++]=c}}else next=Array.from({length:MAX},(_,i)=>r.res[i]??null)}
-    else{const ours=dec(b.slice(0,8))==='CPK5CH01',d=ours?b.slice(8):b;if(!(ours&&d.length===32000||d.length===65536||d.length>=0x8380&&d.length<0x9000))throw new Stop('This is not a backup of a UV-K5 Plus.');
-      next=Array.from({length:MAX},(_,i)=>Chan.read(d.slice(i*32,i*32+32),!ours))}
-    change(()=>{ch=next;sel.clear()});log(left.join('\n'));say('Opened '+f.name+': '+ch.filter(Boolean).length+' channels.'+(left.length?' Left out: '+left.slice(0,4).join('; ')+(left.length>4?'; and '+(left.length-4)+' more (see the technical log)':'')+'.':'')+(was?'':' To write them, read the radio first.'),left.length?'amb':'ok')}
+    else{const ours=dec(b.slice(0,8))==='CPK5CH01',d=ours?b.slice(8):b;if(!(ours&&d.length>=32000&&d.length<=32000+Zones.SIZE||d.length===65536||d.length>=0x8380&&d.length<0x9000))throw new Stop('This is not a backup of a UV-K5 Plus.');
+      next=Array.from({length:MAX},(_,i)=>Chan.read(d.slice(i*32,i*32+32),!ours));nz=ours?Zones.read(d.slice(32000),next):[]}
+    change(()=>{ch=next;if(nz)zones=nz;sel.clear()});log(left.join('\n'));say('Opened '+f.name+': '+ch.filter(Boolean).length+' channels.'+(left.length?' Left out: '+left.slice(0,4).join('; ')+(left.length>4?'; and '+(left.length-4)+' more (see the technical log)':'')+'.':'')+(was?'':' To write them, read the radio first.'),left.length?'amb':'ok')}
   catch(e){log(String(e.stack||e));say(e instanceof Stop?e.message:'That file could not be read: '+e.message,'bad')}};
 $('bCsv').onclick=()=>{const n='UV-K5-Plus-channels-'+today()+'.csv';saveFile(n,toCsv(),'text/csv');say('Saved '+n+'.','ok')};
-$('bBin').onclick=()=>{const b=new Uint8Array(32008).fill(255);b.set(enc('CPK5CH01'));ch.forEach((c,i)=>b.set(Chan.write(c),8+i*32));const n='UV-K5-Plus-channels-'+today()+'.bin';saveFile(n,b);say('Saved '+n+'.','ok')};
+$('bBin').onclick=()=>{const z=Zones.write(zones,ch),b=new Uint8Array(32008+z.length).fill(255);b.set(enc('CPK5CH01'));b.set(z,32008);ch.forEach((c,i)=>b.set(Chan.write(c),8+i*32));const n='UV-K5-Plus-channels-'+today()+'.bin';saveFile(n,b);say('Saved '+n+'.','ok')};
 $('tones').innerHTML=[...CTCSS.map(t=>t.toFixed(1)),...DCS.map(d=>'D'+String(d).padStart(3,'0')+'N')].map(t=>`<option value="${t}">`).join('');
 $('nope').hidden='serial' in navigator;draw();
 addEventListener('beforeunload',e=>{if(busy||dirty)e.preventDefault()});
