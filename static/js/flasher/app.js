@@ -330,11 +330,13 @@ async function noteReadout(data) {
 }
 
 // Capsule+'s install counter (tools/counter, data/site.json counter_url): one for each install that finishes, never in
-// practice mode. Only the +1 is sent, nothing about the radio or the user; fire and forget
+// practice mode. Only the +1 and the radio model are sent, nothing about the user; fire and forget
 function countInstall() {
 	const url = S.data.site.counter_url;
 	if (!url || S.sim) return;
-	fetch(new URL("hit", url), { method: "POST", keepalive: true }).catch(() => {});
+	const hit = new URL("hit", url);
+	if (S.board?.id) hit.searchParams.set("model", S.board.id);
+	fetch(hit, { method: "POST", keepalive: true }).catch(() => {});
 }
 
 // Fire and forget: a flash never waits for these or fails because of them. The vendor firmware known by now goes along
