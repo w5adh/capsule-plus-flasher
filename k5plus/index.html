@@ -242,6 +242,8 @@ async function install(){const img=b64(FW.bin);if(await sha(img)!==FW.sha)throw 
   if(!await Loader.there(C,30))throw new Stop('No radio in update mode was found, and nothing was written. Switch it off, hold both side keys, switch it on (the screen stays dark), and press Install again.');
   mode='loader';say('m3','Installing. Don\'t touch the cable or the switch…');$('p3').hidden=false;
   try{await Loader.write(C,img,x=>$('p3').value=x)}catch(e){throw new Stop('The install stopped part way. Leave the cable in and press Install again; it is written from the start. '+e.message)}
+  // add one to the install counter: the number and the model, nothing else
+  fetch('https://capsule-counter.w5adh-us.workers.dev/plus/hit?model=k5plus',{method:'POST',keepalive:true}).catch(()=>{});
   mode='plus';say('m3','Written. If Capsule+ doesn\'t appear by itself, switch the radio off and on, without holding any keys. Then go to step 4.','ok')}
 $('bIns').onclick=()=>doing('m3',install);
 $('bStuck').onclick=()=>doing('m1',async()=>{await connect();say('m1','Looking for update mode…');

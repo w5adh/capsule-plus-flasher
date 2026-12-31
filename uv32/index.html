@@ -203,7 +203,10 @@ async function ready(id){if(mode==='loader'){try{await ask(1,0,enc('BOOTLOADER')
 const half='The install stopped part way. Leave the cable in, press "It\'s stuck in update mode", and it will be written again from the start. ';
 $('bIns').onclick=()=>doing('m3',async()=>{const img=Uint8Array.from(atob(FW.data),c=>c.charCodeAt(0));if(await sha(img)!==FW.sha)throw new Stop('This page is damaged. Get a fresh copy. Nothing was written.');
   await ready('m3');say('m3','Installing. Don\'t touch the cable or the switch…');
-  try{await write(img,$('p3'),'m3')}catch(e){mode='';throw new Stop(half+(e.message||''))}await after('m3')});
+  try{await write(img,$('p3'),'m3')}catch(e){mode='';throw new Stop(half+(e.message||''))}
+  // add one to the install counter: the number and the model, nothing else
+  fetch('https://capsule-counter.w5adh-us.workers.dev/plus/hit?model=uv32',{method:'POST',keepalive:true}).catch(()=>{});
+  await after('m3')});
 $('bStuck').onclick=()=>doing('m1',async()=>{const k=known();
   if(!k)throw new Stop('This page hasn\'t met a UV-32 on this computer yet, and in update mode a radio can\'t say what it is. Switch it off and on, then use Connect and check.');
   await connect();say('m1','Looking for update mode…');
