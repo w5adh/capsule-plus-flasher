@@ -1694,6 +1694,7 @@
      "CRASH_SCREEN",
      "DEBUGLINK",
      "DIAG",
+     "DIGITAL_RX_TRIM",
      "DMR",
      "DMR_ARS",
      "DMR_EMERGENCY",
