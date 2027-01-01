@@ -106,8 +106,8 @@
 .cp-fbnote { font-size: .82rem; color: var(--faint); margin: 14px 0 0; }
 @media (max-width: 560px) { .cp-share { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } }
-#kraken .cp-styles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (max-width: 760px) { #kraken .cp-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 761px) { #kraken .cp-styles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #kraken .cp-styles { grid-template-columns: repeat(10, minmax(104px, 1fr)); } }
 .kr-banner { display: block; background: linear-gradient(90deg, #04121c, #0d3a47); border-bottom: 1px solid #1d4654; color: #f2f7ee; text-decoration: none; }
 .kr-banner .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
 .kr-banner img { width: 96px; height: auto; flex: none; }
