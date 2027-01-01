@@ -106,6 +106,15 @@
 .cp-fbnote { font-size: .82rem; color: var(--faint); margin: 14px 0 0; }
 @media (max-width: 560px) { .cp-share { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cp-grid, .cp-release { grid-template-columns: minmax(0, 1fr); } }
+#kraken .cp-styles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 760px) { #kraken .cp-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kr-banner { display: block; background: linear-gradient(90deg, #04121c, #0d3a47); border-bottom: 1px solid #1d4654; color: #f2f7ee; text-decoration: none; }
+.kr-banner .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+.kr-banner img { width: 96px; height: auto; flex: none; }
+.kr-name { font: 800 2.2rem/1 "Barlow Semi Condensed", "Saira Semi Condensed", "Arial Narrow", sans-serif; color: #4fe0c6; flex: none; }
+.kr-say { max-width: 62ch; color: #b9d0d0; line-height: 1.45; }
+.kr-say u { color: #ff7a45; white-space: nowrap; }
+@media (max-width: 640px) { .kr-banner .wrap { flex-wrap: wrap; gap: 10px; } .kr-banner img { width: 72px; } .kr-say { flex-basis: 100%; } }
 </style>
 </head>
 <body data-root="./" data-home="./">
@@ -117,11 +126,19 @@
 			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
 		</div>
 		<nav id="site-nav" class="site-nav" aria-label="Main">
-			<a href="index.html" aria-current="page">Home</a><a href="flash/index.html">Flasher</a><a href="codeplug/index.html">Codeplug editor</a><a href="emulator/index.html">Emulator</a><a href="satellite/index.html">Satellites</a>
+			<a href="index.html" aria-current="page">Home</a><a href="flash/index.html">Flasher</a><a href="codeplug/index.html">Codeplug editor</a><a href="emulator/index.html">Emulator</a><a href="satellite/index.html">Satellites</a><a href="https://w5adh.github.io/kraken/">Kraken</a>
 		</nav>
 	</div>
 </header>
 <main id="main">
+
+<a class="kr-banner" href="https://w5adh.github.io/kraken/">
+	<span class="wrap">
+		<img src="static/img/capsule-plus/kraken/octopus.svg" alt="" width="520" height="316">
+		<span class="kr-name">Kraken</span>
+		<span class="kr-say">Something new is surfacing: we're building Kraken, firmware for analog radios, starting with the Baofeng UV-17 Pro GPS. It's early and hasn't run on a real radio yet. <u>Take a look</u></span>
+	</span>
+</a>
 
 <section class="cp-hero">
 	<div class="wrap cp-grid">
@@ -163,7 +180,7 @@
 		<li data-on="all" style="--fc:#ffa21f"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="15" height="9"/><circle cx="24" cy="10" r="5"/><rect x="4" y="18" width="11" height="9"/><rect x="18" y="18" width="10" height="9"/></svg></span><div><h3>Quick HUD</h3><p>The settings you change on the go in big tiles: mode, a power gauge, slot, color code, squelch and more.</p></div></li>
 		<li data-on="all" style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 24a11 11 0 1 1 18 0"/><path d="M16 16l5-5"/></svg></span><div><h3>Round signal meter</h3><p>A meter that climbs around a ring, with the S-unit and dBm in the middle, on the home screen and in the call window.</p></div></li>
 		<li data-on="all" style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 8h22M5 16h22M5 24h22"/><path d="M9 6v4M9 14v4M9 22v4"/></svg></span><div><h3>Built to be read</h3><p>Big, bold Michroma text, icons on the menu, numbered rows and a title on every screen. Fewer items per page, easier to see.</p></div></li>
-		<li data-on="all" style="--fc:#bf5af2"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="11" height="10" rx="3"/><rect x="17" y="5" width="11" height="10" rx="3"/><rect x="4" y="17" width="11" height="10" rx="3"/><rect x="17" y="17" width="11" height="10" rx="3"/></svg></span><div><h3>Visual styles</h3><p>Keep the HUD in its original cyan or in Amber, Night Vision, Red Alert, Ice or Violet, or switch to Capsule's rounded Bubble look in any of its 17 color schemes. Every Capsule+ screen follows the style you pick. Try them in the emulator.</p></div></li>
+		<li data-on="all" style="--fc:#bf5af2"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="11" height="10" rx="3"/><rect x="17" y="5" width="11" height="10" rx="3"/><rect x="4" y="17" width="11" height="10" rx="3"/><rect x="17" y="17" width="11" height="10" rx="3"/></svg></span><div><h3>Visual styles</h3><p>Keep the HUD in its original cyan or in Amber, Night Vision, Red Alert, Ice or Violet, or switch to Capsule's rounded Bubble look in any of its 17 color schemes, or the new Kraken style in ten colors. Every Capsule+ screen follows the style you pick. Try them in the emulator.</p></div></li>
 		<li data-on="dm32" style="--fc:#ff4d5e"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/></svg></span><div><h3>Español</h3><p>A second image with the radio in Spanish. For English, install the main image.</p></div></li>
 		<li data-on="dm32" style="--fc:#3fd0ee"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 24l6-6 4 4 10-12"/><circle cx="24" cy="8" r="3"/><path d="M4 28h24"/></svg></span><div><h3>Satellite data page</h3><p>Pick up to 10 FM satellites and load their orbit data into the radio over the cable, from AMSAT's daily bulletin or your own file.</p></div></li>
 		<li data-on="site" style="--fc:#47f58a"><span class="cp-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="17"/><path d="M12 27h8M16 23v4"/><path d="M11 14l3 3 6-6"/></svg></span><div><h3>Install from your browser</h3><p>Install, back up and edit the codeplug from this site. Nothing leaves your computer, and the site sends nothing anywhere.</p></div></li>
@@ -194,7 +211,7 @@
 <section class="cp-section" id="bubble">
 	<div class="wrap">
 		<h2>Every Capsule style, on Capsule+</h2>
-		<p>All 17 of the original Capsule's Bubble color schemes come with Capsule+, from Charcoal and Tan to Matrix, Oklahoma and Drive Day/Night. Pick one under Settings › Display › Visual style, and every Capsule+ screen follows it, the Incoming RX window and Command Center included. These are pictures from the firmware itself.</p>
+		<p>All 17 of the original Capsule's Bubble color schemes come with Capsule+, from Charcoal and Tan to Matrix, Oklahoma and Drive Day/Night. Pick Bubble under Settings › Display › Style, then its Color, and every Capsule+ screen follows it, the Incoming RX window and Command Center included. These are pictures from the firmware itself.</p>
 		<div class="cp-styles">
 			<figure class="cp-style"><img src="static/img/capsule-plus/styles/charcoal.png" alt="Capsule+ Dual watch in the Charcoal style" width="240" height="320" loading="lazy"><figcaption>Charcoal<span>Dual watch</span></figcaption></figure>
 			<figure class="cp-style"><img src="static/img/capsule-plus/styles/tan.png" alt="Capsule+ Main menu in the Tan style" width="240" height="320" loading="lazy"><figcaption>Tan<span>Main menu</span></figcaption></figure>
@@ -204,6 +221,25 @@
 			<figure class="cp-style"><img src="static/img/capsule-plus/styles/redline.png" alt="Capsule+ Main menu in the Redline style" width="240" height="320" loading="lazy"><figcaption>Redline<span>Main menu</span></figcaption></figure>
 			<figure class="cp-style"><img src="static/img/capsule-plus/styles/drivenight.png" alt="Capsule+ Incoming RX in the Drive Night style" width="240" height="320" loading="lazy"><figcaption>Drive Night<span>Incoming RX</span></figcaption></figure>
 			<figure class="cp-style"><img src="static/img/capsule-plus/styles/driveday.png" alt="Capsule+ Dual watch in the Drive Day style" width="240" height="320" loading="lazy"><figcaption>Drive Day<span>Dual watch</span></figcaption></figure>
+		</div>
+	</div>
+</section>
+
+<section class="cp-section" id="kraken">
+	<div class="wrap">
+		<h2>The Kraken style</h2>
+		<p>New in Capsule+ v1.5.0: a third style with rounded cards, a tentacle signal meter and ten colors, borrowed from our <a href="https://w5adh.github.io/kraken/">Kraken firmware</a>. Choose it under Settings › Display › Style, then pick a Color. These are pictures from the firmware itself.</p>
+		<div class="cp-styles">
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/deepsea.png" alt="Capsule+ Dual watch in the Kraken Deep Sea color" width="240" height="320" loading="lazy"><figcaption>Deep Sea<span>Dual watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/daylight.png" alt="Capsule+ Incoming RX in the Kraken Daylight color" width="240" height="320" loading="lazy"><figcaption>Daylight<span>Incoming RX</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/bloodtide.png" alt="Capsule+ Transmitting in the Kraken Blood Tide color" width="240" height="320" loading="lazy"><figcaption>Blood Tide<span>Transmitting</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/ice.png" alt="Capsule+ Single watch in the Kraken Ice color" width="240" height="320" loading="lazy"><figcaption>Ice<span>Single watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/ink.png" alt="Capsule+ Find in the Kraken Ink color" width="240" height="320" loading="lazy"><figcaption>Ink<span>Find</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/kelp.png" alt="Capsule+ Quick in the Kraken Kelp color" width="240" height="320" loading="lazy"><figcaption>Kelp<span>Quick</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/nightwatch.png" alt="Capsule+ Dual watch in the Kraken Night Watch color" width="240" height="320" loading="lazy"><figcaption>Night Watch<span>Dual watch</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/sandbar.png" alt="Capsule+ Receiving FM in the Kraken Sandbar color" width="240" height="320" loading="lazy"><figcaption>Sandbar<span>Receiving FM</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/treasure.png" alt="Capsule+ Incoming RX in the Kraken Treasure color" width="240" height="320" loading="lazy"><figcaption>Treasure<span>Incoming RX</span></figcaption></figure>
+			<figure class="cp-style"><img src="static/img/capsule-plus/kraken/violet.png" alt="Capsule+ Last heard in the Kraken Deep Violet color" width="240" height="320" loading="lazy"><figcaption>Deep Violet<span>Last heard</span></figcaption></figure>
 		</div>
 	</div>
 </section>
