@@ -1,1 +1,1 @@
-CapsulePlus_v1.5.0
+CapsulePlus_v1.5.1
