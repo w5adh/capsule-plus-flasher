@@ -2,13 +2,13 @@
   "format": "rfoundry-release/1",
   "board": "dm1701",
   "board_name": "Baofeng DM-1701",
-  "version": "v1.5.2",
-  "git": "2ee26e34",
-  "git_full": "2ee26e342cdfc349fc390071e339b1d447818707",
+  "version": "v1.5.3",
+  "git": "03c49391",
+  "git_full": "03c49391b7d1fcd44d95cc6699c2f1b77faae8dd",
   "image": {
-    "file": "capsule-plus-dm1701-1.5.2.bin",
+    "file": "capsule-plus-dm1701-1.5.3.bin",
     "size": 701084,
-    "sha256": "f17ba95374f49e4531c85d4d3121f5db0d9b3a67cc074b2d30e2e455ade92302"
+    "sha256": "aeb2e3254d49c9530b92b89b7f2349940d807306f4dd08998af7f2517b0facf5"
   },
   "ranges": [
     {
